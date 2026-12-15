@@ -19,12 +19,14 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono"
 .dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
 .blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}
 .neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
-.note{color:var(--mute);font-size:13px}.err{color:var(--bad)}
+.note{color:var(--mute);font-size:13px}
+.terms input[type=text]{background:#16161b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;width:min(320px,100%)}
+.terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}.err{color:var(--bad)}
 </style></head><body><div class="wrap">
 <h1 id="h">Troopod Diagnostics</h1><p class="sub" id="sub">Loading…</p>
 <div class="card" id="conn" hidden></div>
 <div id="main"></div>
-<p class="note">Read-only: daily totals (orders, visitors, add to cart), never customer data. New data every night at 02:00 IST. Every link is “coincides with”, never “caused by”.</p>
+<p class="note">Read-only: daily totals (orders, visitors, add to cart), never customer data. New data every night at 02:00 IST. Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html" style="color:var(--acc2)">Data processing terms</a> · <a href="legal/privacy.html" style="color:var(--acc2)">Privacy</a> · <a href="legal/security.html" style="color:var(--acc2)">Security</a></p>
 </div>
 <script>
 const FN='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-shopify';
@@ -39,12 +41,29 @@ function table(rows){return `<table><tr><th>When</th><th>What</th><th>Type</th><
   return `<tr><td class="n">${d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date)}</td>
   <td>${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${p}%</span></td>
   <td><span class="b ${esc(k)}">${K[k]||esc(k)}</span></td><td>${esc(d.grade||'–')}</td><td>${esc(d.explanation)}</td></tr>`}).join('')}</table>`}
-(async()=>{
-  if(!t){$('#sub').innerHTML='<span class="err">Open this page from the Troopod Diagnostics app in your Shopify admin.</span>';return}
-  history.replaceState(null,'',location.pathname);
+function terms(j){
+  $('#h').textContent='Before we read anything';
+  $('#sub').textContent=j.shop;
+  $('#main').innerHTML=`<div class="card terms"><p>Troopod Diagnostics reads only daily totals from your store’s reports (orders, sales, sessions, add to cart) to find and explain dips and jumps. It never reads shopper names, emails, phones or addresses, and nothing is read until you accept.</p>
+   <p>Please read the <a href="${j.terms_url}" target="_blank" style="color:var(--acc2)">data processing terms</a>, the <a href="${j.privacy_url}" target="_blank" style="color:var(--acc2)">privacy policy</a> and the <a href="${j.security_url}" target="_blank" style="color:var(--acc2)">security policy</a> (version ${esc(j.terms_version)}).</p>
+   <label><input type="checkbox" id="ok"> <span>I accept the data processing terms on behalf of this store.</span></label>
+   <p><input type="text" id="nm" placeholder="Your name" maxlength="120"></p>
+   <button id="go" disabled>Accept and start</button> <span id="msg" class="note"></span></div>`;
+  const upd=()=>$('#go').disabled=!($('#ok').checked&&$('#nm').value.trim());
+  $('#ok').onchange=upd;$('#nm').oninput=upd;
+  $('#go').onclick=async()=>{ $('#go').disabled=true;$('#msg').textContent='Saving…';
+    const r=await fetch(FN+'/accept?t='+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({version:j.terms_version,name:$('#nm').value})});
+    const k=await r.json().catch(()=>({}));
+    if(!r.ok){$('#msg').innerHTML='<span class="err">'+esc(k.error||r.status)+'</span>';$('#go').disabled=false;return}
+    load(); };
+}
+if(!t){$('#sub').innerHTML='<span class="err">Open this page from the Troopod Diagnostics app in your Shopify admin.</span>'}
+else{history.replaceState(null,'',location.pathname);load()}
+async function load(){
   let j;try{const r=await fetch(FN+'/data?t='+encodeURIComponent(t));j=await r.json();if(!r.ok)throw new Error(j.error||r.status)}
   catch(e){$('#sub').innerHTML='<span class="err">'+esc(e.message)+'</span>';return}
   if(!j.connected){$('#sub').textContent='Not connected yet.';return}
+  if(j.needs_terms){ terms(j); return }
   const c=(j.connections||[]).find(x=>x.provider==='shopify')||{};
   $('#h').textContent=(j.brand?.name||'')+' · dips and jumps';
   $('#sub').textContent=j.brand?.domain||j.shop;
@@ -60,5 +79,5 @@ function table(rows){return `<table><tr><th>When</th><th>What</th><th>Type</th><
   const d=j.detections||[],main=d.filter(x=>x.kind!=='blip'),bl=d.filter(x=>x.kind==='blip');
   $('#main').innerHTML=`<h2>Events (${main.length})</h2>${main.length?table(main):'<p class="note">Nothing yet. The engine needs about 6 weeks of history to learn this store’s normal.</p>'}
    ${bl.length?`<details><summary>Blips (${bl.length}): 1–2 day moves, back to normal the next day</summary>${table(bl)}</details>`:''}`;
-})();
+}
 </script></body></html>

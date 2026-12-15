@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Troopod Diagnostics · Security and incident response policy</title></head><body><div class="wrap">
+<h1>Security and incident response policy</h1><p class="meta">Troopod Diagnostics · Version 2026-12-16 · Owner: Troopod AI PM · Reviewed every 6 months</p>
+<h2>1. Minimum data</h2><p>The app requests one scope, read_reports, and only queries daily totals. No shopper-level records are requested, so none can leak.</p>
+<h2>2. Encryption</h2><p>All traffic uses TLS. The database (Supabase, Postgres) is encrypted at rest (AES-256), and so are its backups. Access tokens and app credentials live in Supabase Vault (encrypted), never in tables, code or files.</p>
+<h2>3. Access control</h2>
+<ul><li>The data schema is not exposed through the public API; row-level security is on and only server functions (service role) can read it.</li>
+<li>Server functions require a secret key or a Shopify-signed request; the merchant view uses a signed link that expires in one hour.</li>
+<li>Staff access to the Supabase project, Shopify Dev Dashboard and GitHub is limited to named Troopod staff who need it, reviewed every quarter and removed on leaving.</li></ul>
+<h2>4. Passwords and sign-in</h2><p>Staff accounts with access (Supabase, Shopify Partners / Dev Dashboard, GitHub, Google) must use a unique password of at least 12 characters from a password manager and two-factor authentication. Shared accounts are not allowed.</p>
+<h2>5. Access logging</h2><p>Every read of a store's data is written to an access log with time, actor and action: nightly pulls, the merchant's own views, analysis runs, deletions and webhook requests. Logs are kept for 400 days.</p>
+<h2>6. Test and production data</h2><p>Development stores are flagged as test. Their data is stored in a separate schema (diag_test) and never mixed with real store data; real store data is never copied into test environments or onto laptops.</p>
+<h2>7. Data loss prevention</h2>
+<ul><li>No export or download of store data exists in the app; analysis runs on short-lived servers that keep nothing.</li>
+<li>Secrets are never printed, logged or committed; repositories are checked before every push.</li>
+<li>Daily database backups (Supabase) protect against accidental deletion.</li>
+<li>Retention jobs delete data that is no longer needed (see the <a href="privacy.html">privacy policy</a>).</li></ul>
+<h2>8. Incident response</h2>
+<ol><li><b>Detect and report:</b> anyone who suspects an incident tells the owner at once.</li>
+<li><b>Contain within 1 hour:</b> rotate the app secret and the server key, revoke affected tokens, disable the affected function.</li>
+<li><b>Assess:</b> use the access log to establish what data, which stores and what time span.</li>
+<li><b>Notify within 72 hours:</b> affected merchants, Shopify (as its Partner terms require) and authorities where the law requires.</li>
+<li><b>Fix and review:</b> correct the cause, write a short report, update this policy.</li></ol>
+</div></body></html>
