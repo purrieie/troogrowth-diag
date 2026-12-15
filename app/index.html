@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Troopod Diagnostics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0A0A0C;--panel:#111114;--line:#222229;--ink:#ECEAF2;--mute:#8e8c9a;--acc:#8B6BF7;--acc2:#b9a6ff;--ok:#4fd1a5;--warn:#f5c451;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
+h1{font-size:28px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px;color:var(--mute)}
+.pill b{color:var(--ink);font-weight:500}.pill.ok{border-color:#2c5f50}.pill.bad{border-color:#6b2d2d;color:var(--bad)}
+h2{font-size:17px;font-weight:600;margin:26px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono",monospace;white-space:nowrap}
+.b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;border:1px solid}
+.dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
+.blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}
+.neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
+.note{color:var(--mute);font-size:13px}.err{color:var(--bad)}
+</style></head><body><div class="wrap">
+<h1 id="h">Troopod Diagnostics</h1><p class="sub" id="sub">Loading…</p>
+<div class="card" id="conn" hidden></div>
+<div id="main"></div>
+<p class="note">Read-only: daily totals (orders, visitors, add to cart), never customer data. New data every night at 02:00 IST. Every link is “coincides with”, never “caused by”.</p>
+</div>
+<script>
+const FN='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-shopify';
+const t=new URLSearchParams(location.hash.slice(1)).get('t');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
+const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
+const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level'};
+function table(rows){return `<table><tr><th>When</th><th>What</th><th>Type</th><th>Grade</th><th>Why (coincides with)</th></tr>${rows.map(d=>{
+  const k=d.kind||d.direction,p=Number(d.size_pct);
+  return `<tr><td class="n">${d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date)}</td>
+  <td>${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${p}%</span></td>
+  <td><span class="b ${esc(k)}">${K[k]||esc(k)}</span></td><td>${esc(d.grade||'–')}</td><td>${esc(d.explanation)}</td></tr>`}).join('')}</table>`}
+(async()=>{
+  if(!t){$('#sub').innerHTML='<span class="err">Open this page from the Troopod Diagnostics app in your Shopify admin.</span>';return}
+  history.replaceState(null,'',location.pathname);
+  let j;try{const r=await fetch(FN+'/data?t='+encodeURIComponent(t));j=await r.json();if(!r.ok)throw new Error(j.error||r.status)}
+  catch(e){$('#sub').innerHTML='<span class="err">'+esc(e.message)+'</span>';return}
+  if(!j.connected){$('#sub').textContent='Not connected yet.';return}
+  const c=(j.connections||[]).find(x=>x.provider==='shopify')||{};
+  $('#h').textContent=(j.brand?.name||'')+' · dips and jumps';
+  $('#sub').textContent=j.brand?.domain||j.shop;
+  const h=j.history||{},pd=j.pulled||{};
+  $('#conn').hidden=false;
+  $('#conn').innerHTML=`<div class="pills">
+   <span class="pill ${c.status==='active'?'ok':'bad'}">Shopify <b>${esc(c.status||'–')}</b></span>
+   <span class="pill">Pulled via app <b>${pd.days||0} days</b>${pd.days?` (${fd(pd.first_day)} – ${fd(pd.last_day)})`:''}</span>
+   <span class="pill">Engine history <b>${h.days||0} days</b>${h.days?` (${fd(h.first_day)} – ${fd(h.last_day)})`:''}</span>
+   <span class="pill">${c.backfilled_at?'History <b>complete</b>':'History <b>still coming in</b>'}</span>
+   ${j.brand?.source_label?`<span class="pill">Sources <b>${esc(j.brand.source_label)}</b></span>`:''}
+  </div>${c.last_error?`<p class="err" style="margin:10px 0 0">Last error: ${esc(c.last_error)}</p>`:''}`;
+  const d=j.detections||[],main=d.filter(x=>x.kind!=='blip'),bl=d.filter(x=>x.kind==='blip');
+  $('#main').innerHTML=`<h2>Events (${main.length})</h2>${main.length?table(main):'<p class="note">Nothing yet. The engine needs about 6 weeks of history to learn this store’s normal.</p>'}
+   ${bl.length?`<details><summary>Blips (${bl.length}): 1–2 day moves, back to normal the next day</summary>${table(bl)}</details>`:''}`;
+})();
+</script></body></html>
