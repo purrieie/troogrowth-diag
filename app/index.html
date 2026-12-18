@@ -98,7 +98,7 @@ async function load(){
   $('#conn').hidden=false;
   $('#conn').innerHTML=`<div class="pills">
    <span class="pill ${c.status==='active'?'ok':'bad'}">Shopify <b>${esc(c.status||'–')}</b></span>
-   <span class="pill">Pulled via app <b>${pd.days||0} days</b>${pd.days?` (${fd(pd.first_day)} – ${fd(pd.last_day)})`:''}</span>
+   <span class="pill">Pulled via app ${pd.days?`<b>${fd(pd.first_day)} – ${fd(pd.last_day)}</b>`:'<b>nothing yet</b>'}</span>
    <span class="pill">Engine history <b>${h.days||0} days</b>${h.days?` (${fd(h.first_day)} – ${fd(h.last_day)})`:''}</span>
    <span class="pill">${c.backfilled_at?'History <b>complete</b>':'History <b>still coming in</b>'}</span>
    ${j.brand?.source_label?`<span class="pill">Sources <b>${esc(j.brand.source_label)}</b></span>`:''}
