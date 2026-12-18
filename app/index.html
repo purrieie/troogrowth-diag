@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono",monospace;white-space:nowrap}
 .b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;border:1px solid}
 .dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
-.blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}
+.blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
 .neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
 .note{color:var(--mute);font-size:13px}
 .ev{border-bottom:1px solid var(--line)}.ev summary{list-style:none;display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;align-items:center;padding:11px 6px;cursor:pointer}
@@ -44,10 +44,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
 const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
-const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level'};
+const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery'};
 // one line per event; the full engine reasoning opens on tap
 function short(d){
   const e=String(d.explanation||''),out=[];
+  const r=e.match(/so this is (still \d+% below|\d+% above) that level/);
+  if(d.kind==='recovery'&&r)out.push(`not growth: ${r[1]} the earlier level`);
   const m=e.match(/\(([\d,.%]+) vs normal ([\d,.%]+)\)/)||e.match(/ ([\d.]+%) vs normal ([\d.]+%)/);
   if(m)out.push(`${m[1]} vs normal ${m[2]}`);
   if(/conversion-led/.test(e))out.push('from conversion');else if(/traffic-led/.test(e))out.push('from more/fewer visitors');else if(/mixed \(/.test(e))out.push('visitors + conversion');
