@@ -20,6 +20,15 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono"
 .blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}
 .neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
 .note{color:var(--mute);font-size:13px}
+.ev{border-bottom:1px solid var(--line)}.ev summary{list-style:none;display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;align-items:center;padding:11px 6px;cursor:pointer}
+.ev summary::-webkit-details-marker{display:none}.ev summary:hover{background:#15151a}
+.ev .when{font-family:"DM Mono",monospace;font-size:13px;color:var(--mute);white-space:nowrap}
+.ev .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ev .chev{color:var(--mute);transition:transform .15s}.ev[open] .chev{transform:rotate(90deg)}
+.ev .g{font-family:"DM Mono",monospace;font-size:12px;color:var(--mute);margin-left:6px}
+.ev ul{margin:0 0 14px;padding:4px 18px 4px 34px;color:#c9c7d3;font-size:13.5px}.ev li{margin:3px 0}
+.head{display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;padding:0 6px 6px;color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line)}
+@media(max-width:720px){.ev summary,.head{grid-template-columns:1fr auto}.ev .when{grid-column:1/-1}.ev .why{grid-column:1/-1;white-space:normal}.ev .chev,.head{display:none}}
 .terms input[type=text]{background:#16161b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;width:min(320px,100%)}
 .terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}.err{color:var(--bad)}
 </style></head><body><div class="wrap">
@@ -36,11 +45,27 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
 const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
 const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level'};
-function table(rows){return `<table><tr><th>When</th><th>What</th><th>Type</th><th>Grade</th><th>Why (coincides with)</th></tr>${rows.map(d=>{
+// one line per event; the full engine reasoning opens on tap
+function short(d){
+  const e=String(d.explanation||''),out=[];
+  const m=e.match(/\(([\d,.%]+) vs normal ([\d,.%]+)\)/)||e.match(/ ([\d.]+%) vs normal ([\d.]+%)/);
+  if(m)out.push(`${m[1]} vs normal ${m[2]}`);
+  if(/conversion-led/.test(e))out.push('from conversion');else if(/traffic-led/.test(e))out.push('from more/fewer visitors');else if(/mixed \(/.test(e))out.push('visitors + conversion');
+  if(/likely seasonal/.test(e))out.push('same time last year too');
+  if(d.calendar_label)out.push(String(d.calendar_label).split(';')[0].replace(/^(overlaps|near) /,'near ').replace(/ \(.*?\)/g,''));
+  return out.join(' · ')||'see details';
+}
+const G={A:'A: strong link',B:'B: likely link',C:'C: possible link',Unexplained:'no clear cause'};
+function table(rows){return `<div class="head"><span>When</span><span>What</span><span>Type</span><span>Why (coincides with)</span><span></span></div>${rows.map(d=>{
   const k=d.kind||d.direction,p=Number(d.size_pct);
-  return `<tr><td class="n">${d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date)}</td>
-  <td>${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${p}%</span></td>
-  <td><span class="b ${esc(k)}">${K[k]||esc(k)}</span></td><td>${esc(d.grade||'–')}</td><td>${esc(d.explanation)}</td></tr>`}).join('')}</table>`}
+  const pts=String(d.explanation||'').split(/(?<=[.:])\s+(?=[A-Z])/).filter(Boolean);
+  return `<details class="ev"><summary>
+   <span class="when">${d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date)}</span>
+   <span>${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${Math.round(p)}%</span></span>
+   <span><span class="b ${esc(k)}">${K[k]||esc(k)}</span></span>
+   <span class="why">${esc(short(d))}<span class="g" title="${esc(G[d.grade]||'')}">· ${esc(d.grade||'–')}</span></span>
+   <span class="chev">›</span></summary>
+   <ul>${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}).join('')}`}
 function terms(j){
   $('#h').textContent='Before we read anything';
   $('#sub').textContent=j.shop;
