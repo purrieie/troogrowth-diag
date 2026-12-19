@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <title>Troopod Diagnostics</title>
 <script>(function(){var m=null;try{m=localStorage.getItem('tp-theme')}catch(e){}if(m!=='light'&&m!=='dark')m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',m)})()</script>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* tokens: Troopod purple is the only accent; green / amber / red only carry meaning */
 :root{color-scheme:light;--bg:#F7F6FA;--panel:#FFFFFF;--panel2:#F7F6FA;--line:#E2DFEA;--rule:#040010;--ink:#040010;--ink2:#33303F;--mute:#5A5766;--acc:#9100DF;--acc2:#7A00BD;--acc-soft:#F3E6FB;--btn:#9100DF;--ok:#1E7A4E;--warn:#8F5A06;--bad:#A33B2E;--ok-soft:#E4F3EB;--warn-soft:#FBF0DC;--bad-soft:#F8E7E4;--c-main:#9100DF;--c-dim:#CFCAD9;--c-part:#D5A6F0;--c-ref:#040010;--hover:rgba(4,0,16,.07);--shadow:0 6px 24px rgba(40,10,70,.14)}
@@ -263,6 +263,54 @@ button.tr:hover{background:var(--hover)}
 @media (max-width:900px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.kn{font-size:20px}.srcw{grid-template-columns:1fr}.dn{margin:0 auto}.pn{padding:14px}.rw .rv{min-width:74px}}
 @media (prefers-reduced-motion:reduce){.first .cd,.first .pn,.cwrap .la,.cwrap .ar,.br>i,.dn circle,.dw-b,.live::before,.sk{animation:none}.dw-p,.dw-bg,.sg>i,.cd{transition:none}}
+
+/* ===== type: Geist for reading, Bricolage Grotesque for numbers and headings, Geist Mono for small figures ===== */
+:root{--f-ui:"Geist",system-ui,sans-serif;--f-dis:"Bricolage Grotesque","Geist",system-ui,sans-serif;--f-num:"Geist Mono",ui-monospace,monospace}
+body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wrap,.top-in{max-width:1400px}
+.brand{font-family:var(--f-dis);font-size:18px;letter-spacing:-.01em}#store{font-size:15px}
+.sg button{font-size:14px;padding:6px 13px;min-height:34px}
+.live{font-size:13.5px}#theme{font-size:14px}
+.cd{padding:16px 18px 12px;gap:6px}
+.kl{font-size:14px}
+.kn{font-family:var(--f-dis);font-size:clamp(26px,2.3vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.dl{font-family:var(--f-num);font-size:12.5px;font-weight:600;padding:2px 7px;letter-spacing:-.02em}
+.spk{height:42px}
+.ph h3{font-family:var(--f-dis);font-size:18px;font-weight:650;letter-spacing:-.015em}
+.pn{padding:18px 20px}
+.rw{padding:13px 4px;gap:14px}
+.rw .rt{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.rw .rt small{font-size:13.5px;margin-top:3px}
+.rw .rv{font-family:var(--f-dis);font-size:18px;letter-spacing:-.02em;min-width:104px}
+.rw .rv small{font-family:var(--f-ui);font-size:12.5px;letter-spacing:0}
+.rw .rk{font-family:var(--f-num);font-size:13px}
+.tg{font-size:12.5px;padding:2px 7px}
+.sr{font-size:15px;padding:9px 2px}
+.tr{font-size:15px;padding:10px 4px}.tr.hd,.th{font-size:13px}
+.cell b{font-family:var(--f-num);font-weight:600;font-size:14.5px;letter-spacing:-.02em}
+.tt{font-size:13.5px}.tt b{font-size:12.5px}.tt span{font-family:var(--f-num);letter-spacing:-.02em}.tt em{font-family:var(--f-ui)}
+.lg2{font-size:13.5px}
+.cwrap .c-ax{font-size:13px;font-family:var(--f-num);letter-spacing:-.02em}
+.ser .c-ax,.ser .c-tx,.s-ml,.s-la,.s-lb{font-size:12.5px}
+.dn .dn-n{font-family:var(--f-dis);font-size:6px}.dn .dn-l{font-size:3.1px}
+.emp{font-size:15px}
+.bc{font-size:14px}
+.dw-p{width:min(700px,100%)}
+.dw-b{padding:22px}
+.dw-b h2{font-family:var(--f-dis);font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:4px 0 10px}
+.dw-b .ey{font-size:13.5px}
+.dw-b .big b{font-family:var(--f-dis);font-size:40px;letter-spacing:-.03em}
+.dw-b .big small{font-size:15px}
+.dw-b h4,.do h4{font-size:13px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.do{padding:14px 16px}.do p.dh{font-family:var(--f-dis);font-size:19px;line-height:1.25;letter-spacing:-.015em}.do p:not(.dh){font-size:15px;line-height:1.5}
+.dw-b details.more summary{font-size:15px}.dw-b details.more ul{font-size:15px;line-height:1.5}
+.dw-b .kv{font-size:15.5px}.dw-b .kv dd{font-family:var(--f-num);font-size:14.5px;letter-spacing:-.02em}
+.dw-b .st{font-size:15px}.dw-b .st h3{font-family:var(--f-dis);font-size:17px}
+.dx{font-size:14.5px}.note{font-size:14px}#pop{font-size:14px}
+@media (max-width:560px){body{font-size:15.5px}.kn{font-size:25px}.dw-b h2{font-size:23px}.dw-b .big b{font-size:32px}.rw .rv{font-size:16px;min-width:82px}}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
+.g3 .srcw{grid-template-columns:minmax(0,1fr);gap:18px;margin:auto 0}.g3 .dn{width:190px;height:190px;margin:0 auto}
+#mch{margin:auto 0}
 </style></head><body>
 <header class="top"><div class="top-in"><span class="brand"><b>Troopod</b> Diagnostics</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
@@ -766,7 +814,7 @@ const KP=['net','orders','visits','conv','aov','atc'];
 const S=(a,lo,hi)=>{let s=0;for(let i=Math.max(0,lo);i<hi;i++)s+=a[i]||0;return s};
 const MV={net:(d,a,b)=>S(d.net,a,b),orders:(d,a,b)=>S(d.orders,a,b),visits:(d,a,b)=>S(d.visits,a,b),
   conv:(d,a,b)=>S(d.orders,a,b)/(S(d.visits,a,b)||1),aov:(d,a,b)=>S(d.net,a,b)/(S(d.orders,a,b)||1),atc:(d,a,b)=>S(d.carts,a,b)/(S(d.visits,a,b)||1)};
-const MF={net:inr,orders:v=>nf(Math.round(v)),visits:v=>nf(Math.round(v)),conv:v=>(v*100).toFixed(2)+'%',aov:v=>inr(Math.round(v)),atc:v=>(v*100).toFixed(1)+'%',n:v=>nf(Math.round(v)),p:v=>(v*100).toFixed(1)+'%'};
+const MF={net:inr,orders:v=>nf(Math.round(v)),visits:v=>v>=1e5?(v/1e5).toFixed(2)+' L':nf(Math.round(v)),conv:v=>(v*100).toFixed(2)+'%',aov:v=>inr(Math.round(v)),atc:v=>(v*100).toFixed(1)+'%',n:v=>nf(Math.round(v)),p:v=>(v*100).toFixed(1)+'%'};
 const ML={net:'Revenue',orders:'Orders',visits:'Visitors',conv:'Conversion',aov:'Order value',atc:'Add-to-cart'};
 const HOW={net:'Net sales from Shopify: gross sales minus discounts and returns.',orders:'Orders placed on the online store, every checkout.',
   visits:'Sessions counted by Shopify. Shopify changed how it counts sessions in Sep 2026, so a last-year comparison of visitors is not like for like.',
@@ -796,7 +844,7 @@ const inf=(t,h)=>`<button type="button" class="inf" aria-label="About ${esc(t)}"
 // one line chart: this period, the compared period, a crosshair that follows the cursor, events as dots on the baseline
 const CHS={};
 function bigChart(id,a,b,lb,f,o={}){
-  const W=800,H=o.h||250,X0=6,X1=794,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
+  const W=o.w||800,H=o.h||250,X0=6,X1=W-6,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
   let hi=Math.max(...all,1e-9),lo=o.rate?Math.min(...all):0;const pad=(hi-lo)*.1||hi*.1;hi+=pad;if(o.rate)lo=Math.max(0,lo-pad);
   const x=i=>X0+(X1-X0)*i/Math.max(1,n-1),y=v=>Y1-((isFinite(v)?v:lo)-lo)/(hi-lo)*(Y1-Y0);
   const P=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
@@ -830,7 +878,7 @@ const itRow=(i,n,big)=>{const all=OPP.items,v=Math.abs(i.value_month??i.value_on
 
 function trendHtml(){const k=CM,lo=ND()-R,first=dISO(lo),last=dISO(ND()-1);
   const marks=EVS.map((d,n)=>({d,n})).filter(x=>x.d.metric===EM[k]&&x.d.start_date<=last&&x.d.end_date>=first).map(x=>({i:Math.max(0,Math.round((Date.parse(x.d.start_date)-Date.parse(first))/864e5)),ev:x.n,dir:evDir(x.d),t:evT(x.d)+' · '+evD(x.d)}));
-  return bigChart('main',ser(k),ser(k,off()),labs(),MF[k],{rate:k==='conv'||k==='atc'||k==='aov',marks,click:i=>dayDw(ND()-R+i),label:ML[k]+' per day',h:300})
+  return bigChart('main',ser(k),ser(k,off()),labs(),MF[k],{rate:k==='conv'||k==='atc'||k==='aov',marks,click:i=>dayDw(ND()-R+i),label:ML[k]+' per day',h:350})
    +`<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span><span><i class="l3"></i>Dip</span><span><i class="l4"></i>Jump</span></div>`}
 function tabHtml(){const it=OPP.items||[];
   if(TAB==='ev'){const a=EVS.map((d,i)=>({d,i})).filter(x=>EF==='all'||evDir(x.d)===EF);return a.length?a.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">No events match.</p>'}
@@ -844,7 +892,7 @@ function pagesHtml(){const P=dd().pages||{},a=ND()-R,b=ND(),o=off(),V=Math.max(1
     <span class="pgn" title="${esc(x.p)}">${esc(pgName(x.p,x.x))}</span><span class="cell"><b>${nf(x.v)}</b><span class="br"><i style="width:${Math.max(2,x.v/V*100)}%"></i></span></span><span>${x.pv?dl(x.v,x.pv):'<span class="dl">new</span>'}</span>
     <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span>${CH}</button>`).join('')}</div></div>`}
 function srcHtml(){const Sx=dd().sources||{},a=ND()-R,b=ND(),o=off(),tot=Object.values(Sx).reduce((t,x)=>t+S(x.v,a,b),0)||1;
-  const parts=Object.entries(Sx).map(([k,x])=>({k,x,v:S(x.v,a,b),pv:S(x.v,a-o,b-o),r:S(x.a,a,b)/(S(x.v,a,b)||1)})).filter(p=>p.v>0).sort((p,q)=>q.v-p.v);let c=0;
+  const parts=Object.entries(Sx).map(([k,x])=>({k,x,v:S(x.v,a,b),pv:S(x.v,a-o,b-o),r:S(x.a,a,b)/(S(x.v,a,b)||1)})).filter(p=>p.v>=.005*tot).sort((p,q)=>q.v-p.v);let c=0;
   return `<div class="srcw"><svg class="dn" viewBox="0 0 42 42" role="img" aria-label="Share of visits by source">${parts.map((p,i)=>{const sh=p.v/tot*100,s=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="var(--k${i%6})" stroke-width="5" stroke-dasharray="${sh.toFixed(2)} ${(100-sh).toFixed(2)}" stroke-dashoffset="${(25-c).toFixed(2)}" data-src="${esc(p.k)}"><title>${esc(p.k)} ${sh.toFixed(0)}%</title></circle>`;c+=sh;return s}).join('')}
     <text x="21" y="21" class="dn-n">${tot>=1e5?(tot/1e5).toFixed(1)+' L':nf(tot)}</text><text x="21" y="25.5" class="dn-l">visits</text></svg>
    <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}</b><span>${(p.v/tot*100).toFixed(0)}% · ${(p.r*100).toFixed(0)}% cart</span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
@@ -876,7 +924,7 @@ function closeDw(to){DS.length=to==null?0:to+1;hidePop();paintDw()}
 const moneyFor=f=>{const a=(OPP.items||[]).filter(f);return a.length?`<h4>What to do about it</h4>${a.map((i,n)=>itRow(i,n)).join('')}`:''};
 function kpiDw(k){const c=cur(k),p=prv(k),first=dISO(ND()-R),evs=EVS.map((d,i)=>({d,i})).filter(x=>x.d.metric===EM[k]&&x.d.end_date>=first);
   openDw(ML[k],`<p class="ey">Last ${R} days vs ${cmpL()}</p><h2>${ML[k]}</h2><div class="big"><b>${MF[k](c)}</b>${dl(c,p)}</div>
-   <div class="pn">${bigChart('dk',ser(k),ser(k,off()),labs(),MF[k],{rate:k!=='net'&&k!=='orders'&&k!=='visits',click:i=>dayDw(ND()-R+i),h:230})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
+   <div class="pn">${bigChart('dk',ser(k),ser(k,off()),labs(),MF[k],{rate:k!=='net'&&k!=='orders'&&k!=='visits',click:i=>dayDw(ND()-R+i),h:230,w:620})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
    ${kv([['This period',MF[k](c)],['Compared period',MF[k](p)],['Best day',MF[k](Math.max(...ser(k)))],['Worst day',MF[k](Math.min(...ser(k)))]])}
    <details class="more"><summary>How it’s counted</summary><p>${HOW[k]}</p></details>
    <h4>Events in this period</h4>${evs.length?evs.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">Nothing unusual in this period.</p>'}`)}
@@ -896,13 +944,13 @@ function itDw(n){const i=(OPP.items||[])[n];if(!i)return;
    ${i.page&&i.page.startsWith('/')?`<details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(i.page)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`:''}`)}
 function srcDw(k){const x=(dd().sources||{})[k];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),st=cur('atc');
   openDw(k,`<p class="ey">Traffic source · last ${R} days vs ${cmpL()}</p><h2 style="text-transform:capitalize">${esc(k)}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
-   <div class="pn">${bigChart('ds',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:220})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
+   <div class="pn">${bigChart('ds',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:220,w:620})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
    ${kv([['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×']])}
    ${moneyFor(i=>/source/.test(i.kind)&&i.title.toLowerCase().includes(k.toLowerCase()))}`)}
 function pgDw(p){const x=(dd().pages||{})[p];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);
   openDw(pgName(p,x),`<p class="ey">${esc(p)}</p><h2>${esc(pgName(p,x))}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
-   <div class="pn"><div class="ph"><h3>Visits per day</h3></div>${bigChart('dp1',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:200})}</div>
-   <div class="pn"><div class="ph"><h3>Add-to-cart rate</h3></div>${bigChart('dp2',serX(x,'a'),serX(x,'a',o),labs(),MF.p,{h:200,rate:true})}</div>
+   <div class="pn"><div class="ph"><h3>Visits per day</h3></div>${bigChart('dp1',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:200,w:620})}</div>
+   <div class="pn"><div class="ph"><h3>Add-to-cart rate</h3></div>${bigChart('dp2',serX(x,'a'),serX(x,'a',o),labs(),MF.p,{h:200,rate:true,w:620})}</div>
    ${kv([['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%']])}
    ${moneyFor(i=>i.page===p)}
    <details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(p)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`)}
