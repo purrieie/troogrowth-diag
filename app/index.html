@@ -344,9 +344,10 @@ function diagnosePage(j){
      <p class="note">A change on these dates <i>coincides with</i> the drop. It is not proof it caused it.</p></div>`)}
   else if(brk)html.push(`<div class="st"><h3><i>4</i>What changed in the store</h3><p class="note">${sc.missing?'The store has not approved reading its change history yet.':esc(sc.error||'Not available.')}</p></div>`);
   // result
-  if(brk){const lost=rec.reduce((a,w)=>a+w.pv*Math.max(0,usual-w.edge),0),wk=rec.length,mo=lost/wk*30/7*per;
+  // ₹: the last 4 weeks, edge gap vs usual, scaled to 30 days (same rule as the money finder, so both show one number)
+  if(brk){const l4=W.slice(-4),lost=l4.reduce((a,w)=>a+w.pv*(usual-w.edge),0),wk=4,mo=lost/28*30*per;
     html.push(`<div class="st v"><h3>Result</h3><p>This page used to add to cart <b>${pt(usual)}</b> above the rest of the store. Since <b>${sd(brk.start)}</b> it runs <b>${pt(recEdge)}</b>: it lost its edge${recEdge<0?' and now converts below the average page':''}.</p>
-     <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/wk*30/7)} fewer add-to-carts a month).${OPP?' This replaces the money finder’s first estimate, which compared with a window that included sale peaks.':''}</p>
+     <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/28*30)} fewer add-to-carts a month, from the last 4 weeks).</p>
      <p class="note">Everything here <i>coincides with</i> the drop; none of it is proven to have caused it. Check the white rows in step 4 first.</p></div>`)}
   return html.join('');
 }
