@@ -303,7 +303,7 @@ function diagnosePage(j){
   if(W.length<8)return'<p class="note">Not enough weeks of data for this page yet.</p>';
   W.forEach(w=>w.edge=w.rate-w.rest);
   // weeks inside an engine-found orders/conversion jump (sales, festive peaks) are marked: a 'before' that sits on a peak flatters the page
-  const peak=w=>(j.detections||[]).some(d=>d.direction==='jump'&&d.kind!=='slow_change'&&d.start_date<=w.end&&d.end_date>=w.start);
+  const peak=w=>(j.detections||[]).some(d=>d.direction==='jump'&&d.kind!=='slow_change'&&d.kind!=='blip'&&d.start_date<=w.end&&d.end_date>=w.start);
   W.forEach(w=>w.peak=peak(w));
   // its usual edge: visit-weighted, on calm weeks only, before the last 8 weeks
   const calm=W.filter(w=>w.w>=8&&!w.peak),cv=calm.reduce((a,w)=>a+w.pv,0);
