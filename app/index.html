@@ -38,9 +38,19 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono"
 @media(max-width:720px){.dx{margin-left:6px}.dxo{margin-left:0}}
 .terms input[type=text]{background:#16161b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;width:min(320px,100%)}
 .terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}.err{color:var(--bad)}
+.money{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:8px 0 14px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);font:inherit}
+.tile span{display:block;color:var(--mute);font-size:12.5px}.tile b{display:block;font-size:26px;font-weight:600;letter-spacing:-.01em;margin:4px 0 2px}.tile small{color:var(--mute);font-size:12px}
+button.tile{cursor:pointer}button.tile:hover{border-color:#3b3160}button.tile.on{border-color:var(--acc);background:#15121f}.tile.sv b{color:var(--warn)}.tile.gr b{color:var(--ok)}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 6px;margin:0 0 14px}.rev svg{width:100%;height:auto;display:block}
+.op{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}.op summary{list-style:none;display:grid;grid-template-columns:1fr auto 18px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.op summary::-webkit-details-marker{display:none}.op .amt{font-family:"DM Mono",monospace;font-size:14px;white-space:nowrap}.op .t{font-weight:500}.op .t small{display:block;color:var(--mute);font-weight:400;font-size:12.5px;margin-top:2px}
+.op[open] .chev{transform:rotate(90deg)}.op .chev{color:var(--mute);transition:transform .15s}.op dl{margin:0;padding:0 14px 12px;display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13.5px}.op dt{color:var(--mute)}.op dd{margin:0;color:#c9c7d3}
+.sure{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--mute)}.sure.high{border-color:#2c5f50;color:var(--ok)}
+@media(max-width:720px){.money{grid-template-columns:1fr}.op dl{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <h1 id="h">Troopod Diagnostics</h1><p class="sub" id="sub">Loading…</p>
 <div class="card" id="conn" hidden></div>
+<div id="money"></div>
 <div id="main"></div>
 <p class="note">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html" style="color:var(--acc2)">Data processing terms</a> · <a href="legal/privacy.html" style="color:var(--acc2)">Privacy</a> · <a href="legal/security.html" style="color:var(--acc2)">Security</a></p>
 </div>
@@ -242,5 +252,38 @@ async function load(){
   const d=j.detections||[],main=d.filter(x=>x.kind!=='blip'),bl=d.filter(x=>x.kind==='blip');
   $('#main').innerHTML=`<h2>Events (${main.length})</h2>${main.length?table(main):'<p class="note">Nothing yet. The engine needs about 6 weeks of history to learn this store’s normal.</p>'}
    ${bl.length?`<details><summary>Blips (${bl.length}): 1–2 day moves, back to normal the next day</summary>${table(bl)}</details>`:''}`;
+  loadMoney();
 }
+
+// ---- Money finder: what leaks and what already works, from this store's own data (engine/opps.py)
+const inr=v=>{if(v==null)return'–';const a=Math.abs(v);return '₹'+(a>=1e7?(v/1e7).toFixed(2)+' Cr':a>=1e5?(v/1e5).toFixed(1)+' L':Math.round(v).toLocaleString('en-IN'))};
+const KN={dead_page:'Traffic to a page that can’t sell',worse_page:'Page converting worse',copy_page:'Duplicate page',stock_out:'Running out of stock',discounts:'Discounts',returns:'Returns',
+  star_page:'Page that converts best',star_source:'Best traffic source',rising:'Product on the rise',past_win:'Worked before'};
+let OPP=null,OPEN=null;
+async function loadMoney(){
+  try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&opps=1`);OPP=await r.json();if(!r.ok||OPP.none||OPP.error){OPP=null}}catch(e){OPP=null}
+  drawMoney();
+}
+function drawMoney(){
+  const o=OPP;if(!o){$('#money').innerHTML='';return}
+  const it=o.items||[],sv=it.filter(i=>i.type==='save'),gr=it.filter(i=>i.type==='grow');
+  const ms=(o.months||[]).slice(-12),mx=Math.max(1,...ms.map(m=>m.net)),bw=840/Math.max(ms.length,1);
+  const now=new Date().toISOString().slice(0,7);
+  const bars=ms.map((m,i)=>{const h=m.net/mx*120,part=m.month===now||m.month===o.window[1].slice(0,7)&&m.days<28;
+    return `<rect x="${i*bw+6}" y="${140-h}" width="${bw-12}" height="${h}" rx="3" fill="${part?'#3b3160':'#8b6bf7'}"/><text x="${i*bw+bw/2}" y="${134-h}" text-anchor="middle" font-size="11" fill="#c9c7d3">${inr(m.net).replace('₹','')}</text><text x="${i*bw+bw/2}" y="158" text-anchor="middle" font-size="11" fill="#8e8c9a">${new Date(m.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${part?'*':''}</text>`}).join('');
+  const list=a=>a.length?a.map(i=>`<details class="op"><summary><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}<span class="sure ${i.sure==='high'?'high':''}">${i.sure==='high'?'very likely':'likely'}</span></small></span>
+     <span class="amt ${i.type==='save'?'':'pos'}">${i.value_month!=null?'~'+inr(i.value_month)+'/mo':inr(i.value_once)+' that time'}</span><span class="chev">›</span></summary>
+     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl></details>`).join('')
+     :'<p class="note">Nothing found here this month.</p>';
+  const L=o.last30||{};
+  $('#money').innerHTML=`<h2>Money finder</h2>
+   <div class="money">
+    <div class="tile"><span>Revenue, last 30 days</span><b>${inr(L.net_sales)}</b><small>${nf(L.orders)} orders · ${inr(L.per_cart)} per add-to-cart</small></div>
+    <button class="tile sv ${OPEN==='save'?'on':''}" data-o="save"><span>Potential savings</span><b>~${inr(o.save_month)}<small> /month</small></b><small>${sv.length} leak${sv.length===1?'':'s'} found · tap for details</small></button>
+    <button class="tile gr ${OPEN==='grow'?'on':''}" data-o="grow"><span>Revenue to unlock</span><b>~${inr(o.grow_month)}<small> /month</small></b><small>${gr.length} thing${gr.length===1?'':'s'} already working · tap for details</small></button>
+   </div>
+   ${OPEN?`<div>${list(OPEN==='save'?sv:gr)}<p class="note">${OPEN==='save'?'Each leak is read from this store’s own numbers (its own past, or its own average), never from other brands.':'Each item is something this store already does well. Amounts assume more of the same traffic, at this store’s own value per add-to-cart.'} Every number is approximate and <i>coincides with</i> the pattern, it is not a promise.${o.ga4?' '+esc(o.ga4)+'.':''}</p></div>`:''}
+   <div class="rev"><svg viewBox="0 0 840 166">${bars}</svg><p class="note" style="margin:2px 0 6px">Net sales per month (Shopify)${ms.some(m=>m.days<28)?' · * month so far':''}. Last checked ${fd(o.window[1])}${o.stock_day?' · stock read '+fd(o.stock_day):''}.</p></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b)return;OPEN=OPEN===b.dataset.o?null:b.dataset.o;drawMoney()});
 </script></body></html>
