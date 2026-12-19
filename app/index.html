@@ -284,7 +284,7 @@ function drawMoney(){
     return `<rect x="${i*bw+6}" y="${140-h}" width="${bw-12}" height="${h}" rx="3" fill="${part?'#3b3160':'#8b6bf7'}"/><text x="${i*bw+bw/2}" y="${134-h}" text-anchor="middle" font-size="11" fill="#c9c7d3">${inr(m.net).replace('₹','')}</text><text x="${i*bw+bw/2}" y="158" text-anchor="middle" font-size="11" fill="#8e8c9a">${new Date(m.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${part?'*':''}</text>`}).join('');
   const list=a=>a.length?a.map(i=>`<details class="op"><summary><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}<span class="sure ${i.sure==='high'?'high':''}">${i.sure==='high'?'very likely':'likely'}</span></small></span>
      <span class="amt ${i.type==='save'?'':'pos'}">${i.value_month!=null?'~'+inr(i.value_month)+'/mo':inr(i.value_once)+' that time'}</span><span class="chev">›</span></summary>
-     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl>${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}" style="margin-left:14px">Diagnose this page step by step</button><div class="dxo" style="margin-left:14px"></div>`:''}</details>`).join('')
+     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}${(i.facts||[]).length?`<ul style="margin:8px 0 0 18px;padding:0">${i.facts.map(f=>`<li style="margin:3px 0">${esc(f)}</li>`).join('')}</ul>`:''}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl>${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}" style="margin-left:14px">Diagnose this page step by step</button><div class="dxo" style="margin-left:14px"></div>`:''}</details>`).join('')
      :'<p class="note">Nothing found here this month.</p>';
   const L=o.last30||{};
   $('#money').innerHTML=`<h2>Money finder</h2>
@@ -356,9 +356,9 @@ function diagnosePage(j){
   else if(brk)html.push(`<div class="st"><h3><i>4</i>What changed in the store</h3><p class="note">${sc.missing?'The store has not approved reading its change history yet.':esc(sc.error||'Not available.')}</p></div>`);
   // result
   // ₹: the last 4 weeks, edge gap vs usual, scaled to 30 days (same rule as the money finder, so both show one number)
-  if(brk){const l4=W.slice(-4),lost=l4.reduce((a,w)=>a+w.pv*(usual-w.edge),0),wk=4,mo=lost/28*30*per;
+  if(brk){const l4=W.slice(-2),lost=l4.reduce((a,w)=>a+w.pv*(usual-w.edge),0),wk=2,mo=lost/14*30*per;
     html.push(`<div class="st v"><h3>Result</h3><p>This page used to add to cart <b>${pt(usual)}</b> above the rest of the store. Since <b>${sd(brk.start)}</b> it runs <b>${pt(recEdge)}</b>: it lost its edge${recEdge<0?' and now converts below the average page':''}.</p>
-     <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/28*30)} fewer add-to-carts a month, from the last 4 weeks).</p>
+     <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/14*30)} fewer add-to-carts a month, at the last 2 weeks’ pace).</p>
      <p class="note">Everything here <i>coincides with</i> the drop; none of it is proven to have caused it. Check the white rows in step 4 first.</p></div>`)}
   return html.join('');
 }
