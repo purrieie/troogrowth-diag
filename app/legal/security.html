@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Troopod Diagnostics · Security and incident response policy</title></head><body><div class="wrap">
-<h1>Security and incident response policy</h1><p class="meta">Troopod Diagnostics · Version 2026-12-16 · Owner: Troopod AI PM · Reviewed every 6 months</p>
-<h2>1. Minimum data</h2><p>The app requests one scope, read_reports, and only queries daily totals. No shopper-level records are requested, so none can leak.</p>
+<h1>Security and incident response policy</h1><p class="meta">Troopod Diagnostics · Version 2026-12-19 · Owner: Troopod AI PM · Reviewed every 6 months</p>
+<h2>1. Minimum data</h2><p>The app requests only read scopes: read_reports for daily totals, and read_products, read_discounts, read_inventory, read_themes and read_marketing_events for the store's change history. It has no write scope and no customer or order scope. No shopper-level records are requested, so none can leak.</p>
 <h2>2. Encryption</h2><p>All traffic uses TLS. The database (Supabase, Postgres) is encrypted at rest (AES-256), and so are its backups. Access tokens and app credentials live in Supabase Vault (encrypted), never in tables, code or files.</p>
 <h2>3. Access control</h2>
 <ul><li>The data schema is not exposed through the public API; row-level security is on and only server functions (service role) can read it.</li>

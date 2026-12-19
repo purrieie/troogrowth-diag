@@ -42,7 +42,7 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono"
 <h1 id="h">Troopod Diagnostics</h1><p class="sub" id="sub">Loading…</p>
 <div class="card" id="conn" hidden></div>
 <div id="main"></div>
-<p class="note">Read-only: daily totals (orders, visitors, add to cart), never customer data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html" style="color:var(--acc2)">Data processing terms</a> · <a href="legal/privacy.html" style="color:var(--acc2)">Privacy</a> · <a href="legal/security.html" style="color:var(--acc2)">Security</a></p>
+<p class="note">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html" style="color:var(--acc2)">Data processing terms</a> · <a href="legal/privacy.html" style="color:var(--acc2)">Privacy</a> · <a href="legal/security.html" style="color:var(--acc2)">Security</a></p>
 </div>
 <script>
 const FN='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-shopify';
@@ -147,6 +147,27 @@ function diagnose(j){
    ${E.calendar_label?`<tr><td>Calendar</td><td>${esc(E.calendar_label)}</td></tr>`:'<tr><td>Calendar</td><td class="note">No sale or holiday in this window.</td></tr>'}
    ${ly?`<tr><td>Last year</td><td>Same days last year: ${pc(ly.pct)} against their normal${ly.same_pattern?' (same pattern: likely seasonal)':''}.</td></tr>`:''}
    ${seg.map(([k,v])=>`<tr><td>${esc(k.split(':').pop().replace('_',' '))}</td><td>${esc(v.value)}: ${nf(v.actual,v.measure==='sessions'?0:1)} vs normal ${nf(v.normal,1)}${v.share_of_change!=null?` · ${Math.round(Math.min(v.share_of_change,1)*100)}% of the change vs ${Math.round((v.usual_share||0)*100)}% usual share`:''}${v.counted?' · <b>stands out</b>':''}</td></tr>`).join('')}</table></div>`);
+  // 9 what changed in the store (Shopify change log, read live)
+  const sc=j.changes||{},sn=span>=14?9:8;
+  if(!sc.available){html.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">${sc.missing&&sc.missing.length?'Not connected yet: the store has to approve the app’s new read-only permissions once (open the app from Shopify admin).':esc(sc.error||'Change log not available.')}</p></div>`)}
+  else{
+    const dd=x=>x?x.slice(0,10):'',when=x=>{const d=dd(x);return d<s?`<span class="note">${fd(d)} (before)</span>`:fd(d)};
+    const AC={create:'added',destroy:'deleted',published:'published',unpublished:'unpublished',update:'edited'},TY={PRODUCT:'Product',PRODUCT_VARIANT:'Variant / price',COLLECTION:'Collection',DISCOUNT_NODE:'Discount',PAGE:'Page'};
+    const old=addD(new Date().toISOString().slice(0,10),-365)>sc.from;
+    const rows=[];
+    (sc.discounts||[]).forEach(x=>{if(dd(x.starts)>=sc.from)rows.push([dd(x.starts),'Discount started',x.title]);if(x.ends&&dd(x.ends)<=sc.to)rows.push([dd(x.ends),'Discount ended',x.title])});
+    (sc.themes||[]).forEach(x=>rows.push([dd(x.created)>=sc.from?dd(x.created):dd(x.updated),x.role==='MAIN'?'Live theme changed':'Theme edited ('+x.role.toLowerCase()+')',x.name]));
+    (sc.marketing||[]).forEach(x=>rows.push([dd(x.starts),'Marketing: '+String(x.type||'').toLowerCase().replace(/_/g,' '),[x.what,x.source].filter(Boolean).join(' · ')]));
+    const big=(sc.activity||[]).filter(a=>a.action!=='update'||a.type==='PRODUCT_VARIANT'||a.type==='DISCOUNT_NODE');
+    const grp={};big.forEach(a=>{const k=dd(a.at)+'|'+(TY[a.type]||a.type)+' '+(AC[a.action]||a.action);(grp[k]??=[]).push(a.what||'(untitled)')});
+    Object.entries(grp).forEach(([k,v])=>{const[d,l]=k.split('|');rows.push([d,l,[...new Set(v)].slice(0,4).join(', ')+(new Set(v).size>4?` +${new Set(v).size-4} more`:'')])});
+    rows.sort((a,b)=>a[0]<b[0]?-1:1);
+    const edits=(sc.activity||[]).length-big.length,errs=Object.keys(sc.errors||{});
+    html.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">Read live from Shopify, read-only: ${fd(sc.from)} (2 weeks before) to ${fd(sc.to)}.${old?' Shopify keeps only 1 year of change history, so older days may be missing.':''}</p>
+     ${rows.length?`<table><tr><th>Day</th><th>Change</th><th>What</th></tr>${rows.slice(0,40).map(r=>`<tr><td>${when(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>${rows.length>40?`<p class="note">+${rows.length-40} more changes.</p>`:''}`:'<p>No product, discount, theme or marketing changes in this window.</p>'}
+     ${edits?`<p class="note">Plus ${edits} small edits (product text, images, tags) not listed.</p>`:''}
+     ${errs.length?`<p class="note">Could not read: ${esc(errs.join(', '))}.</p>`:''}
+     <p class="note">A change on these dates <i>coincides with</i> the event. It is not proof it caused it.</p></div>`)}
   // verdict
   const kind=steady===false&&E.kind==='new_level'?'bursts':E.kind;
   html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
