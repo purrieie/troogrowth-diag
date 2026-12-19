@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono",monospace;white-space:nowrap}
 .b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;border:1px solid}
 .dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
-.blip,.watch,.new_level{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
+.blip,.watch,.new_level,.bursts{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
 .neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
 .note{color:var(--mute);font-size:13px}
 .ev{border-bottom:1px solid var(--line)}.ev summary{list-style:none;display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;align-items:center;padding:11px 6px;cursor:pointer}
@@ -29,6 +29,13 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono"
 .ev ul{margin:0 0 14px;padding:4px 18px 4px 34px;color:#c9c7d3;font-size:13.5px}.ev li{margin:3px 0}
 .head{display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;padding:0 6px 6px;color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line)}
 @media(max-width:720px){.ev summary,.head{grid-template-columns:1fr auto}.ev .when{grid-column:1/-1}.ev .why{grid-column:1/-1;white-space:normal}.ev .chev,.head{display:none}}
+.dx{background:none;border:1px solid var(--acc);color:var(--acc2);border-radius:8px;padding:7px 14px;font:500 13.5px inherit;cursor:pointer;margin:0 0 14px 34px;min-height:36px}.dx:hover{background:#1a1626}.dx:disabled{opacity:.5;cursor:default}
+.dxo{margin:0 6px 18px 34px}.st{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px;background:#0e0e12}
+.st h3{font-size:14.5px;font-weight:600;margin:0 0 6px}.st h3 i{font-style:normal;display:inline-block;width:21px;height:21px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-size:12px;line-height:21px;margin-right:8px}
+.st p{margin:4px 0;color:#c9c7d3;font-size:13.5px}.st table{font-size:13px;margin-top:6px}.st td,.st th{padding:5px 8px}.st tr.past td{color:var(--ink)}.st tr.calm td{color:var(--mute)}
+.kp{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.kp div{background:#16151c;border-radius:9px;padding:8px 11px;min-width:110px}.kp span{display:block;font-size:12px;color:var(--mute)}.kp b{font-size:17px;font-weight:600}
+.st.v{border-color:var(--acc)}.st svg{width:100%;height:auto;display:block;margin-top:6px}.lg{font-size:12px;color:var(--mute)}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px}
+@media(max-width:720px){.dx{margin-left:6px}.dxo{margin-left:0}}
 .terms input[type=text]{background:#16161b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;width:min(320px,100%)}
 .terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}.err{color:var(--bad)}
 </style></head><body><div class="wrap">
@@ -44,7 +51,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
 const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
-const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery'};
+const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery',bursts:'Short bursts'};
 // one line per event; the full engine reasoning opens on tap
 function short(d){
   const e=String(d.explanation||''),out=[];
@@ -67,7 +74,85 @@ function table(rows){return `<div class="head"><span>When</span><span>What</span
    <span><span class="b ${esc(k)}">${K[k]||esc(k)}</span></span>
    <span class="why">${esc(short(d))}<span class="g" title="${esc(G[d.grade]||'')}">· ${esc(d.grade||'–')}</span></span>
    <span class="chev">›</span></summary>
-   <ul>${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}).join('')}`}
+   <ul>${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <button class="dx" data-s="${esc(d.start_date)}" data-e="${esc(d.end_date)}" data-m="${esc(d.metric)}">Diagnose step by step</button><div class="dxo"></div></details>`}).join('')}`}
+// ---- Diagnose: fetch this event's stored daily totals + the engine's normal, run the steps here, show each one
+const DX='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-diagnose';
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('.dx');if(!b)return;
+  const out=b.nextElementSibling;b.disabled=true;out.innerHTML='<p class="note">Running the diagnosis on this event’s data…</p>';
+  try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&start=${b.dataset.s}&end=${b.dataset.e}&metric=${b.dataset.m}`);const j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);out.innerHTML=diagnose(j);b.textContent='Run again'}
+  catch(e){out.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+  b.disabled=false;
+});
+const nf=(v,dp=0)=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:dp,minimumFractionDigits:dp});
+const pc=v=>v==null||!isFinite(v)?'–':(v>0?'+':'')+Math.round(v*100)+'%';
+const sd=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function diagnose(j){
+  const E=j.event,m=E.metric,s=E.start_date,e=E.end_date,dg=(E.top_segments||{}).diagnosis||{},sign=E.direction==='dip'?-1:1;
+  const N={};let tier='';(j.baselines||[]).forEach(b=>{(N[b.date]??={})[b.metric]=+b.normal;tier=b.tier||tier});
+  const D=(j.days||[]).map(r=>({...r,orders:+r.orders||0,sessions:+r.sessions||0,atc:r.atc==null?null:+r.atc,revenue:+r.revenue||0}));
+  const ok=r=>!r.tracking_issue&&N[r.date]&&N[r.date].orders!=null&&N[r.date].sessions!=null;
+  const val=rs=>{const o=rs.reduce((a,r)=>a+r.orders,0),v=rs.reduce((a,r)=>a+r.sessions,0);return m==='orders'?o:m==='sessions'?v:(v?o/v:0)};
+  const nor=rs=>{const o=rs.reduce((a,r)=>a+N[r.date].orders,0),v=rs.reduce((a,r)=>a+N[r.date].sessions,0);return m==='orders'?o:m==='sessions'?v:(v?o/v:0)};
+  const fv=v=>m==='conversion'?(v*100).toFixed(2)+'%':nf(v);
+  const W=D.filter(r=>r.date>=s&&r.date<=e),C=W.filter(ok),F=W.filter(r=>r.tracking_issue);
+  const A=val(C),Nn=nor(C),P=Nn?A/Nn-1:null,line=+dg.line||0,crossed=P!=null&&P*sign>=line;
+  const span=W.length,html=[];
+  // 1 raw
+  const ch=D.filter(r=>r.date>=addD(s,-35)&&r.date<=addD(e,28)),key=m==='sessions'?'sessions':'orders';
+  const mx=Math.max(1,...ch.map(r=>r[key]),...ch.filter(r=>N[r.date]).map(r=>N[r.date][key]));
+  const bw=840/ch.length;let svg='',ln='';
+  ch.forEach((r,i)=>{const h=150*r[key]/mx,x=i*bw,inw=r.date>=s&&r.date<=e;
+    svg+=`<rect x="${x+.5}" y="${160-h}" width="${Math.max(bw-1,1)}" height="${h}" fill="${r.tracking_issue?'#ff7a7a':inw?'#8B6BF7':'#4a4460'}"><title>${esc(r.date)}: ${nf(r[key])}${r.tracking_note?' · '+esc(r.tracking_note):''}</title></rect>`;
+    if(N[r.date])ln+=`${ln?'L':'M'}${x+bw/2},${160-150*N[r.date][key]/mx}`});
+  svg+=`<path d="${ln}" fill="none" stroke="#f5c451" stroke-width="1.6"/>`;
+  const rawA=val(W);
+  html.push(`<div class="st"><h3><i>1</i>Data from Shopify</h3><p>${span} days in this event, ${sd(s)} – ${sd(e)}. Raw ${M[m].toLowerCase()} over all of them: <b>${fv(rawA)}</b>.</p>
+   <svg viewBox="0 0 840 165">${svg}</svg><div class="lg"><i style="background:#8B6BF7"></i>${key} in the event<i style="background:#4a4460"></i>before / after<i style="background:#ff7a7a"></i>set aside<i style="background:#f5c451"></i>normal</div></div>`);
+  // 2 set aside
+  html.push(`<div class="st"><h3><i>2</i>Set aside days that aren’t real demand</h3>${F.length?`<table><tr><th>Day</th><th>Orders</th><th>Why</th></tr>${F.map(r=>`<tr><td>${sd(r.date)}</td><td class="n">${nf(r.orders)}</td><td>${esc(r.tracking_note||'tracking break')}</td></tr>`).join('')}</table>
+   <p>Left out of both the actual and the normal. ${C.length} clean days remain.</p>`:`<p>No day in this window was flagged. All ${C.length} days count.</p>`}</div>`);
+  // 3 normal
+  const meth=tier==='micro'?'This store is small (under 15 orders a day), so the normal uses <b>weekly totals</b>: the 6 clean weeks before each day, best and worst week dropped, the rest averaged.':'The normal for each day is the <b>same weekday</b> in the 6 clean weeks before, highest and lowest dropped, the rest averaged.';
+  html.push(`<div class="st"><h3><i>3</i>What normal was</h3><p>${meth} Sale days, flagged days and earlier events are never used.</p>
+   <p>Normal over the ${C.length} clean days: <b>${fv(Nn)}</b>${m!=='conversion'&&C.length?` (about ${nf(Nn/C.length,1)} a day)`:''}.</p></div>`);
+  // 4 size
+  html.push(`<div class="st"><h3><i>4</i>Is the gap big enough?</h3><div class="kp"><div><span>Actual</span><b>${fv(A)}</b></div><div><span>Normal</span><b>${fv(Nn)}</b></div><div><span>Change</span><b class="${P<0?'neg':'pos'}">${pc(P)}</b></div><div><span>Line it had to cross</span><b>±${Math.round(line*100)}%</b></div></div>
+   <p>${crossed?(Math.abs(P)<line*1.25?'It crosses the line, but only just.':'It is well past the line.'):'Today it no longer crosses the line on these numbers.'}</p></div>`);
+  // 5 weeks
+  let steady=null;
+  if(span>=14){const wk=[];for(let a=s;a<=e;a=addD(a,7)){const b2=addD(a,6)<e?addD(a,6):e,rs=C.filter(r=>r.date>=a&&r.date<=b2);if(rs.length){const x=val(rs),n=nor(rs),p=n?x/n-1:null;wk.push({a,b:b2,d:rs.length,x,n,p,past:p!=null&&p*sign>=line})}}
+    const full=wk.filter(w=>w.d>=4),past=full.filter(w=>w.past);steady=full.length>=3?past.length*2>full.length:null;
+    html.push(`<div class="st"><h3><i>5</i>Was it steady, week by week?</h3><table><tr><th>Week</th><th>Clean days</th><th>Actual</th><th>Normal</th><th>Change</th></tr>${wk.map(w=>`<tr class="${w.past?'past':'calm'}"><td>${sd(w.a)} – ${sd(w.b)}</td><td class="n">${w.d}</td><td class="n">${fv(w.x)}</td><td class="n">${fv(w.n)}</td><td class="n ${w.past?(w.p<0?'neg':'pos'):''}">${pc(w.p)}</td></tr>`).join('')}</table>
+     <p>${steady==null?'Too few full weeks to judge.':steady?`<b>Steady:</b> ${past.length} of ${full.length} weeks were past the line.`:`<b>Not steady:</b> only ${past.length} of ${full.length} weeks were past the line. It reads as short bursts, not a new level.`}</p></div>`)}
+  // 6 before / after
+  const bef=D.filter(r=>r.date>=addD(s,-28)&&r.date<s&&ok(r)),aft=D.filter(r=>r.date>e&&r.date<=addD(e,28)&&ok(r));
+  const ba=(rs,lab)=>rs.length?`<div><span>${lab} (${rs.length} days)</span><b class="${(val(rs)/nor(rs)-1)<0?'neg':'pos'}">${pc(nor(rs)?val(rs)/nor(rs)-1:null)}</b></div>`:`<div><span>${lab}</span><b>no data yet</b></div>`;
+  const aP=aft.length&&nor(aft)?val(aft)/nor(aft)-1:null;
+  html.push(`<div class="st"><h3><i>6</i>Before and after</h3><div class="kp">${ba(bef,'4 weeks before')}${ba(aft,'4 weeks after')}</div>
+   <p>${aP==null?'Nothing after the event yet.':Math.abs(aP)<line?'After the event it went back close to normal.':(aP*sign>0?'It stayed past the line after the event.':'After the event it swung the other way.')}</p></div>`);
+  // 7 visitors vs conversion
+  const sp=dg.split||{},fu=dg.funnel,mv=dg.mix_vs_rate,bt=dg.buying_traffic;
+  if(m!=='sessions'||fu){html.push(`<div class="st"><h3><i>${span>=14?7:6}</i>Visitors or conversion?</h3><div class="kp">${sp.sessions_pct!=null?`<div><span>Visitors</span><b class="${sp.sessions_pct<0?'neg':'pos'}">${pc(sp.sessions_pct)}</b></div>`:''}${sp.conversion!=null?`<div><span>Conversion</span><b>${(sp.conversion_normal*100).toFixed(2)}% → ${(sp.conversion*100).toFixed(2)}%</b></div>`:''}${fu?`<div><span>Add to cart</span><b>${(fu.atc_rate_normal*100).toFixed(1)}% → ${(fu.atc_rate*100).toFixed(1)}%</b></div><div><span>Cart → order</span><b>${(fu.cart_to_order_normal*100).toFixed(1)}% → ${(fu.cart_to_order*100).toFixed(1)}%</b></div>`:''}</div>
+    ${m==='orders'?`<p>Orders = visitors × conversion. Engine’s split: visitors ${Math.round((sp.traffic_share||0)*100)}%, conversion ${Math.round((sp.conversion_share||0)*100)}% of the change (${esc(E.led_by)}-led).</p>`:''}
+    ${mv&&mv.mix_share>=0.15?`<p><b>Traffic mix:</b> ${Math.round(Math.min(mv.mix_share,1)*100)}% of the ${esc(mv.rate)} rate change comes from visitors shifting between ${esc(String(mv.dimension).replace('_',' '))}s, not from each one converting differently.</p>`:''}
+    ${bt?`<p><b>Visitors that weren’t buying:</b> ${esc(bt.page)} had ${nf(bt.sessions)} visits vs a normal ${nf(bt.sessions_normal)} and adds to cart on ${(bt.cart_rate*100).toFixed(2)}% of visits.</p>`:''}</div>`)}
+  // 8 what lines up
+  const seg=Object.entries(E.top_segments||{}).filter(([k,v])=>v&&typeof v==='object'&&!Array.isArray(v)&&v.value!=null&&k!=='diagnosis');
+  const ly=dg.last_year;
+  html.push(`<div class="st"><h3><i>${span>=14?8:7}</i>What else lines up</h3><table>
+   ${E.calendar_label?`<tr><td>Calendar</td><td>${esc(E.calendar_label)}</td></tr>`:'<tr><td>Calendar</td><td class="note">No sale or holiday in this window.</td></tr>'}
+   ${ly?`<tr><td>Last year</td><td>Same days last year: ${pc(ly.pct)} against their normal${ly.same_pattern?' (same pattern: likely seasonal)':''}.</td></tr>`:''}
+   ${seg.map(([k,v])=>`<tr><td>${esc(k.split(':').pop().replace('_',' '))}</td><td>${esc(v.value)}: ${nf(v.actual,v.measure==='sessions'?0:1)} vs normal ${nf(v.normal,1)}${v.share_of_change!=null?` · ${Math.round(Math.min(v.share_of_change,1)*100)}% of the change vs ${Math.round((v.usual_share||0)*100)}% usual share`:''}${v.counted?' · <b>stands out</b>':''}</td></tr>`).join('')}</table></div>`);
+  // verdict
+  const kind=steady===false&&E.kind==='new_level'?'bursts':E.kind;
+  html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
+   <p>Type: <b>${K[kind]||esc(kind)}</b> · Grade <b>${esc(E.grade)}</b>: ${esc(G[E.grade]||'')}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
+  return html.join('');
+}
 function terms(j){
   $('#h').textContent='Before we read anything';
   $('#sub').textContent=j.shop;
