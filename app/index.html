@@ -152,11 +152,11 @@ function diagnose(j){
   if(!sc.available){html.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">${sc.missing&&sc.missing.length?'Not connected yet: the store has to approve the app’s new read-only permissions once (open the app from Shopify admin).':esc(sc.error||'Change log not available.')}</p></div>`)}
   else{
     const dd=x=>x?x.slice(0,10):'',when=x=>{const d=dd(x);return d<s?`<span class="note">${fd(d)} (before)</span>`:fd(d)};
-    const AC={create:'added',destroy:'deleted',published:'published',unpublished:'unpublished',update:'edited'},TY={PRODUCT:'Product',PRODUCT_VARIANT:'Variant / price',COLLECTION:'Collection',DISCOUNT_NODE:'Discount',PAGE:'Page'};
+    const AC={create:'added',destroy:'deleted',published:'published',unpublished:'unpublished',update:'edited',status_changed:'status changed'},TY={PRODUCT:'Product',PRODUCT_VARIANT:'Variant / price',COLLECTION:'Collection',DISCOUNT_NODE:'Discount',PAGE:'Page'};
     const old=addD(new Date().toISOString().slice(0,10),-365)>sc.from;
     const rows=[];
     (sc.discounts||[]).forEach(x=>{if(dd(x.starts)>=sc.from)rows.push([dd(x.starts),'Discount started',x.title]);if(x.ends&&dd(x.ends)<=sc.to)rows.push([dd(x.ends),'Discount ended',x.title])});
-    (sc.themes||[]).forEach(x=>rows.push([dd(x.created)>=sc.from?dd(x.created):dd(x.updated),x.role==='MAIN'?'Live theme changed':'Theme edited ('+x.role.toLowerCase()+')',x.name]));
+    (sc.themes||[]).forEach(x=>{const nw=dd(x.created)>=sc.from;rows.push([nw?dd(x.created):dd(x.updated),x.role==='MAIN'?(nw?'New live theme':'Live theme last edited'):(nw?'Theme added ('+x.role.toLowerCase()+')':'Theme last edited ('+x.role.toLowerCase()+')'),x.name])});
     (sc.marketing||[]).forEach(x=>rows.push([dd(x.starts),'Marketing: '+String(x.type||'').toLowerCase().replace(/_/g,' '),[x.what,x.source].filter(Boolean).join(' · ')]));
     const big=(sc.activity||[]).filter(a=>a.action!=='update'||a.type==='PRODUCT_VARIANT'||a.type==='DISCOUNT_NODE');
     const grp={};big.forEach(a=>{const k=dd(a.at)+'|'+(TY[a.type]||a.type)+' '+(AC[a.action]||a.action);(grp[k]??=[]).push(a.what||'(untitled)')});
