@@ -3,57 +3,278 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Troopod Diagnostics</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script>(function(){var m=null;try{m=localStorage.getItem('tp-theme')}catch(e){}if(m!=='light'&&m!=='dark')m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',m)})()</script>
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0A0A0C;--panel:#111114;--line:#222229;--ink:#ECEAF2;--mute:#8e8c9a;--acc:#8B6BF7;--acc2:#b9a6ff;--ok:#4fd1a5;--warn:#f5c451;--bad:#ff7a7a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
-h1{font-size:28px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}.sub{color:var(--mute);margin:0 0 22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px}
-.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px;color:var(--mute)}
-.pill b{color:var(--ink);font-weight:500}.pill.ok{border-color:#2c5f50}.pill.bad{border-color:#6b2d2d;color:var(--bad)}
-h2{font-size:17px;font-weight:600;margin:26px 0 10px}
+/* tokens: Troopod purple is the only accent; green / amber / red only carry meaning */
+:root{color-scheme:light;--bg:#F7F6FA;--panel:#FFFFFF;--panel2:#F7F6FA;--line:#E2DFEA;--rule:#040010;--ink:#040010;--ink2:#33303F;--mute:#5A5766;--acc:#9100DF;--acc2:#7A00BD;--acc-soft:#F3E6FB;--btn:#9100DF;--ok:#1E7A4E;--warn:#8F5A06;--bad:#A33B2E;--ok-soft:#E4F3EB;--warn-soft:#FBF0DC;--bad-soft:#F8E7E4;--c-main:#9100DF;--c-dim:#CFCAD9;--c-part:#D5A6F0;--c-ref:#040010;--hover:rgba(4,0,16,.07);--shadow:0 6px 24px rgba(40,10,70,.14)}
+[data-theme=dark]{color-scheme:dark;--bg:#0B0911;--panel:#13101B;--panel2:#1A1625;--line:#2B2639;--rule:#6B6580;--ink:#F1EEF7;--ink2:#CFCBDA;--mute:#9F9BAE;--acc:#A640F0;--acc2:#CB93F8;--acc-soft:#25153A;--btn:#9100DF;--ok:#4CC38A;--warn:#E3A93C;--bad:#F08172;--ok-soft:#12291F;--warn-soft:#2B2110;--bad-soft:#301715;--c-main:#A640F0;--c-dim:#423B57;--c-part:#5B2C84;--c-ref:#F1EEF7;--hover:rgba(255,255,255,.08);--shadow:0 6px 24px rgba(0,0,0,.55)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scrollbar-color:var(--line) transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Spline Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+::selection{background:var(--acc-soft);color:var(--ink)}
+button{font:inherit;color:inherit;touch-action:manipulation}a{color:var(--acc2);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:active{transform:scale(.98)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:14px;height:54px}
+.brand{white-space:nowrap}.brand b{font-weight:700}
+#store{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-left:14px;border-left:1px solid var(--line)}#store:empty{display:none}
+.top .sp{flex:1}#asof{color:var(--mute);font-size:13px;white-space:nowrap}
+#theme{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}#theme:hover{border-color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:15px;font-weight:600;margin:0;letter-spacing:0}.sub{color:var(--mute);margin:0 0 14px;font-size:13.5px}
+h2,.op,.ev{scroll-margin-top:72px}
+h2{font-size:20px;font-weight:700;margin:44px 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.conn{border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 26px}
+.pills{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px}.pill{color:var(--mute)}
+.pill b{color:var(--ink);font-weight:600}.pill.ok b{color:var(--ok)}.pill.bad,.pill.bad b{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 16px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono",monospace;white-space:nowrap}
-.b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;border:1px solid}
-.dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
-.blip,.watch,.new_level,.bursts,.slow_change{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
-.neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
-.note{color:var(--mute);font-size:13px}
-.ev{border-bottom:1px solid var(--line)}.ev summary{list-style:none;display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;align-items:center;padding:11px 6px;cursor:pointer}
-.ev summary::-webkit-details-marker{display:none}.ev summary:hover{background:#15151a}
-.ev .when{font-family:"DM Mono",monospace;font-size:13px;color:var(--mute);white-space:nowrap}
-.ev .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.ev .chev{color:var(--mute);transition:transform .15s}.ev[open] .chev{transform:rotate(90deg)}
-.ev .g{font-family:"DM Mono",monospace;font-size:12px;color:var(--mute);margin-left:6px}
-.ev ul{margin:0 0 14px;padding:4px 18px 4px 34px;color:#c9c7d3;font-size:13.5px}.ev li{margin:3px 0}
-.head{display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;padding:0 6px 6px;color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line)}
-@media(max-width:720px){.ev summary,.head{grid-template-columns:1fr auto}.ev .when{grid-column:1/-1}.ev .why{grid-column:1/-1;white-space:normal}.ev .chev,.head{display:none}}
-.dx{background:none;border:1px solid var(--acc);color:var(--acc2);border-radius:8px;padding:7px 14px;font:500 13.5px inherit;cursor:pointer;margin:0 0 14px 34px;min-height:36px}.dx:hover{background:#1a1626}.dx:disabled{opacity:.5;cursor:default}
-.dxo{margin:0 6px 18px 34px}.st{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px;background:#0e0e12}
-.st h3{font-size:14.5px;font-weight:600;margin:0 0 6px}.st h3 i{font-style:normal;display:inline-block;width:21px;height:21px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-size:12px;line-height:21px;margin-right:8px}
-.st p{margin:4px 0;color:#c9c7d3;font-size:13.5px}.st table{font-size:13px;margin-top:6px}.st td,.st th{padding:5px 8px}.st tr.past td{color:var(--ink)}.st tr.calm td{color:var(--mute)}
-.kp{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.kp div{background:#16151c;border-radius:9px;padding:8px 11px;min-width:110px}.kp span{display:block;font-size:12px;color:var(--mute)}.kp b{font-size:17px;font-weight:600}
-.st.v{border-color:var(--acc)}.st svg{width:100%;height:auto;display:block;margin-top:6px}.lg{font-size:12px;color:var(--mute)}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px}
-@media(max-width:720px){.dx{margin-left:6px}.dxo{margin-left:0}}
-.terms input[type=text]{background:#16161b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;width:min(320px,100%)}
-.terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}.err{color:var(--bad)}
-.money{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:8px 0 14px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);font:inherit}
-.tile span{display:block;color:var(--mute);font-size:12.5px}.tile b{display:block;font-size:26px;font-weight:600;letter-spacing:-.01em;margin:4px 0 2px}.tile small{color:var(--mute);font-size:12px}
-button.tile{cursor:pointer}button.tile:hover{border-color:#3b3160}button.tile.on{border-color:var(--acc);background:#15121f}.tile.sv b{color:var(--warn)}.tile.gr b{color:var(--ok)}
-.rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 6px;margin:0 0 14px}.rev svg{width:100%;height:auto;display:block}
-.op{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}.op summary{list-style:none;display:grid;grid-template-columns:1fr auto 18px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
-.op summary::-webkit-details-marker{display:none}.op .amt{font-family:"DM Mono",monospace;font-size:14px;white-space:nowrap}.op .t{font-weight:500}.op .t small{display:block;color:var(--mute);font-weight:400;font-size:12.5px;margin-top:2px}
-.op[open] .chev{transform:rotate(90deg)}.op .chev{color:var(--mute);transition:transform .15s}.op dl{margin:0;padding:0 14px 12px;display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13.5px}.op dt{color:var(--mute)}.op dd{margin:0;color:#c9c7d3}
-.sure{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--mute)}.sure.high{border-color:#2c5f50;color:var(--ok)}
-@media(max-width:720px){.money{grid-template-columns:1fr}.op dl{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
-<h1 id="h">Troopod Diagnostics</h1><p class="sub" id="sub">Loading…</p>
-<div class="card" id="conn" hidden></div>
+tr:last-child>td{border-bottom:0}th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{white-space:nowrap}
+.neg{color:var(--bad)}.pos{color:var(--ok)}.note{color:var(--mute);font-size:13px;max-width:78ch}.err{color:var(--bad)}
+.lnk{background:none;border:0;padding:0;color:var(--acc2);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.nb{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted var(--mute);text-underline-offset:5px;text-decoration-thickness:1px}.nb:hover{text-decoration-color:var(--acc)}
+.chev{color:var(--mute);transition:transform .15s cubic-bezier(.23,1,.32,1);flex:none}
+/* chips: square-ish tags, each one opens its own explanation */
+.b,.g,.sure{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;border:1px solid transparent;cursor:pointer;line-height:1.5;white-space:nowrap}
+.b:hover,.g:hover,.sure:hover{border-color:currentColor}
+.dip{color:var(--warn);background:var(--warn-soft)}.crash{color:var(--bad);background:var(--bad-soft)}.jump,.spike{color:var(--ok);background:var(--ok-soft)}
+.blip,.watch,.new_level,.bursts,.slow_change,.recovery{color:var(--acc2);background:var(--acc-soft)}
+.g,.sure{color:var(--mute);background:none;border-color:var(--line);font-weight:500}.g{margin-left:6px}
+.sure.high{color:var(--ok);background:var(--ok-soft);border-color:transparent}.sure.low{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+/* briefing */
+.brief{margin:0 0 8px}.brief h2{margin:0 0 2px;font-size:26px}.brief>p{margin:0 0 14px}
+.bl{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.bl li{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:4px 18px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line)}
+.bl .rk{font-weight:700;color:var(--mute)}.bl .ba{font-size:17px;font-weight:600;line-height:1.35}.bl .ba small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
+.bl .bv{font-size:20px;font-weight:700;white-space:nowrap;text-align:right}.bl .bv small{font-size:12.5px;font-weight:500;color:var(--mute)}
+.bl .bw{white-space:nowrap;display:flex;gap:12px;align-items:baseline}
+/* KPI strip: one ruled panel, three cells */
+.money{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.tile{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:16px 18px 14px;text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+.tile:first-child{border-left:0}.tile span{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.tile b{display:block;font-size:28px;font-weight:700;letter-spacing:-.015em;margin:3px 0 1px;line-height:1.2}.tile b small{font-size:13px;font-weight:500;letter-spacing:0}.tile small{color:var(--mute);font-size:12.5px}
+.tile em{display:block;font-style:normal;font-size:12.5px;color:var(--acc2);font-weight:600;margin-top:8px;text-decoration:underline;text-underline-offset:3px}
+.tile:hover{background:var(--panel2)}.tile.on{background:var(--acc-soft);box-shadow:inset 0 -2px 0 var(--acc)}.tile:active{transform:none}.tile:focus-visible{outline-offset:-2px}
+.kx{position:relative;background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:14px 48px 12px 18px;margin:0 0 12px}.kx h3{margin:0 0 6px;font-size:15px}.kx p{margin:4px 0;font-size:13.5px;color:var(--ink2);max-width:78ch}.kx table{font-size:13px;margin:8px 0;max-width:640px}.kx td{padding:5px 8px 5px 0}.kx td.n{text-align:right;font-weight:600}
+.xb{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:6px;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute)}.xb:hover{border-color:var(--acc);color:var(--ink)}
+.rev{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px 12px;margin:0 0 14px}.rev h3{margin:0;font-size:15px;font-weight:600}.rev .note{margin:2px 0 6px}
+#mdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}#mdet .note{margin:6px 0 0}
+/* money items: one ruled list */
+.oph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:34px 0 10px}.oph h3{margin:0;font-size:17px;font-weight:700;flex:1;min-width:180px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}.seg button{border:0;background:none;padding:6px 13px;font-size:13px;font-weight:500;cursor:pointer;min-height:32px;color:var(--ink2)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc2);font-weight:600}
+.opl,.evl{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.op{border-bottom:1px solid var(--line)}.op:last-child{border-bottom:0}
+.op summary{list-style:none;display:grid;grid-template-columns:22px minmax(0,1fr) 168px 14px;gap:14px;align-items:center;padding:14px 16px;cursor:pointer}
+.op summary:hover,.op[open]>summary{background:var(--panel2)}
+.op .rk{color:var(--mute);font-size:13px;font-weight:600}
+.op .t{font-weight:600}.op .t small{display:block;color:var(--mute);font-weight:400;font-size:12.5px;margin-top:3px}.op .t .sure{margin-left:6px}
+.amt{background:none;border:0;padding:2px 0;text-align:right;cursor:pointer;display:block;width:100%}.amt b{display:block;font-size:15px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.amt .rb{display:block;height:4px;margin-top:6px}.amt .rb i{display:block;height:100%;border-radius:2px;background:var(--warn);margin-left:auto;min-width:3px}.op.gr .amt .rb i{background:var(--ok)}.amt:hover b{color:var(--acc2)}
+.op.once .t{font-weight:500;color:var(--ink2)}.op.once .amt b{font-weight:500;color:var(--mute)}.op.once .amt .rb i{background:var(--c-dim)}
+.opb{padding:4px 16px 18px 52px;font-size:14px;color:var(--ink2);max-width:860px}.opb h4{margin:14px 0 3px;font-size:12.5px;font-weight:600;color:var(--mute)}.opb p{margin:0}.opb ul{margin:8px 0 0 18px;padding:0}.opb li{margin:3px 0}
+.do{background:var(--acc-soft);border-radius:8px;padding:11px 14px}.do h4{margin:0 0 2px;color:var(--acc2)}.do p{color:var(--ink);font-size:15px;font-weight:500}
+.opb .dx{margin:16px 0 12px}.opb .dxo{margin:0}
+/* event log */
+.filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.filt .gap{width:8px}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:500;cursor:pointer;min-height:32px;color:var(--ink2)}
+.fc:hover{border-color:var(--acc)}.fc[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2);font-weight:600}
+#fcount{margin-left:auto}
+.ev{border-bottom:1px solid var(--line)}.ev:last-child{border-bottom:0}
+.ev summary,.head{display:grid;grid-template-columns:190px 140px minmax(0,1fr) auto 14px;gap:14px;align-items:center}
+.ev summary{list-style:none;padding:12px 16px;cursor:pointer}
+.ev summary::-webkit-details-marker,.op summary::-webkit-details-marker,.wk summary::-webkit-details-marker{display:none}.ev summary:hover,.ev[open]>summary{background:var(--panel2)}
+.ev .when{font-size:13px;color:var(--mute);white-space:nowrap}.ev .what{font-weight:600}
+.ev .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);font-size:14px}.ev .tags{white-space:nowrap}
+.ev[open]>summary .chev,.op[open]>summary .chev,.wk[open]>summary .chev{transform:rotate(90deg)}
+.ev ul{margin:0 0 14px;padding:10px 18px 0 38px;color:var(--ink2);font-size:13.5px;max-width:90ch}.ev li{margin:3px 0}
+.head{padding:8px 16px;color:var(--mute);font-size:12.5px;border-bottom:1px solid var(--line)}
+.blips>summary{cursor:pointer;color:var(--acc2);margin:20px 0 10px;font-weight:600}
+/* diagnose */
+.dx{background:none;border:1px solid var(--acc);color:var(--acc2);border-radius:6px;padding:7px 14px;font-weight:600;font-size:13.5px;cursor:pointer;margin:0 0 14px 20px;min-height:36px}.dx:hover{background:var(--acc-soft)}.dx:disabled{opacity:.5;cursor:default}
+.dxo{margin:0 16px 18px 20px}.st{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 10px;background:var(--panel);overflow-x:auto}
+.st h3{font-size:14.5px;font-weight:600;margin:0 0 6px}.st h3 i{font-style:normal;display:inline-block;width:21px;height:21px;border-radius:50%;background:var(--btn);color:#fff;text-align:center;font-size:12px;line-height:21px;margin-right:8px}
+.st p{margin:4px 0;color:var(--ink2);font-size:13.5px;max-width:86ch}.st p.note{color:var(--mute)}.st table{font-size:13px;margin-top:6px}.st td,.st th{padding:5px 8px}.st tr.past td{color:var(--ink);font-weight:600}.st tr.calm td{color:var(--mute)}
+.kp{display:flex;flex-wrap:wrap;gap:0;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:fit-content;max-width:100%}.kp div{padding:8px 16px 9px 12px;min-width:112px;border-right:1px solid var(--line)}.kp div:last-child{border-right:0}.kp span{display:block;font-size:12px;color:var(--mute)}.kp b{font-size:17px;font-weight:600}
+.st.v{border-color:var(--rule)}.st.vd{border-color:var(--acc);background:var(--acc-soft);padding:18px 20px}.st.vd h3{color:var(--acc2);font-size:13px}
+.vh{font-size:19px!important;line-height:1.35;margin:2px 0 10px!important;color:var(--ink)!important;font-weight:700;max-width:60ch!important}.vl{margin-top:12px!important;font-weight:600;color:var(--ink)!important}.st.vd ul{margin:4px 0 0 18px;padding:0;color:var(--ink2);font-size:14px;max-width:84ch}.st.vd li{margin:4px 0}.st.vd p.note{color:var(--ink2)}
+.wk{margin:0 0 10px}.wk>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--acc2);font-weight:600;font-size:13.5px;padding:6px 0;margin:0 0 6px}
+.st svg,.rev svg{width:100%;height:auto;display:block;margin-top:6px}.cw{overflow-x:auto}
+.lg{font-size:12px;color:var(--mute);margin:6px 0 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}.lg i:first-child{margin-left:0}
+.lg i.ln{height:2px;width:14px;border-radius:0;vertical-align:3px}.lg i.dash{background:none;border-top:2px dashed var(--mute);height:0;width:14px;border-radius:0;vertical-align:3px}
+.s-main{background:var(--c-main)}.s-dim{background:var(--c-dim)}.s-bad{background:var(--bad)}.s-ref{background:var(--c-ref)}.s-peak{background:var(--warn-soft);border:1px solid var(--warn)}.s-lost{background:var(--bad-soft);border:1px solid var(--bad)}
+/* svg marks read the theme variables, so switching theme needs no redraw */
+svg .c-main{fill:var(--c-main)}svg .c-dim{fill:var(--c-dim)}svg .c-part{fill:var(--c-part)}svg .c-bad{fill:var(--bad)}svg .c-peak{fill:var(--warn-soft)}svg .c-lost{fill:var(--bad-soft)}
+svg .c-tx{fill:var(--ink2);font-size:11px}svg .c-ax{fill:var(--mute);font-size:11px}svg .c-base{stroke:var(--line);stroke-width:1}.s-a{fill:none;stroke:var(--c-main);stroke-width:2;stroke-linejoin:round}.s-b{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}.s-mk{stroke:var(--warn);stroke-width:1;stroke-dasharray:3 3}.s-ml{fill:var(--warn);font-size:11px}.s-la{fill:var(--c-main);font-size:11px;font-weight:600}.s-lb{fill:var(--mute);font-size:11px}.ser{margin:14px 0 4px;max-width:760px}.ser h4{margin:0 0 2px}.do p.dh{font-weight:650;font-size:16px;margin:0 0 6px}.do p:not(.dh){font-weight:400;font-size:13.5px;color:var(--ink2)}
+svg .l-ref{fill:none;stroke:var(--c-ref);stroke-width:2;pointer-events:none}svg .l-rest{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4;pointer-events:none}svg .l-main{fill:none;stroke:var(--c-main);stroke-width:2.5;pointer-events:none}
+svg .d-main{fill:var(--c-main);stroke:var(--panel);stroke-width:2}svg .d-rest{fill:var(--mute);stroke:var(--panel);stroke-width:2}
+svg .hit{fill:transparent}.mk{cursor:pointer;outline:none}.mk:focus-visible .hit{fill:var(--hover);stroke:var(--acc);stroke-width:1.5}
+@media(hover:hover){.mk:hover .hit{fill:var(--hover)}}
+svg.has-sel .mk:not(.sel) .bar{opacity:.35}svg .mk.sel .hit{fill:var(--acc-soft)}
+/* terms */
+.terms input[type=text]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;font:inherit;width:min(320px,100%)}
+.terms label{display:flex;gap:8px;align-items:flex-start;margin:12px 0}.terms button{background:var(--btn);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer}.terms button:disabled{opacity:.4;cursor:default}
+/* popover */
+#pop{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 16px));min-width:170px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:10px 12px;font-size:13px;pointer-events:none}
+#pop.pin{pointer-events:auto;border-color:var(--acc);padding-right:42px}#pop h4{margin:0 0 4px;font-size:13.5px;font-weight:600}#pop p{margin:4px 0;color:var(--ink2)}#pop ul{margin:4px 0 4px 16px;padding:0;color:var(--ink2)}#pop li.cur{color:var(--ink);font-weight:600}
+#pop .px{display:none;position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:none;cursor:pointer;place-items:center;color:var(--mute)}#pop.pin .px{display:grid}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:4px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-weight:600}
+@media(max-width:760px){
+ .top-in{padding:0 14px;gap:10px}.wrap{padding:20px 14px 70px}#asof{display:none}
+ .bl li{grid-template-columns:22px minmax(0,1fr)}.bl .bv,.bl .bw{grid-column:2;text-align:left}.brief h2{font-size:23px}
+ .money{grid-template-columns:1fr}.tile{border-left:0;border-top:1px solid var(--line)}.tile:first-child{border-top:0}.tile b{font-size:25px}
+ .op summary{grid-template-columns:22px minmax(0,1fr) 14px}.op .amt{grid-column:2;grid-row:2;text-align:left}.amt .rb i{margin-left:0}.opb{padding-left:16px}
+ .ev summary{grid-template-columns:minmax(0,1fr) auto}.ev .when,.ev .why{grid-column:1/-1}.ev .why{white-space:normal;grid-row:3}.ev .chev,.head{display:none}#fcount{margin-left:0;width:100%}
+ .dx{margin-left:16px}.dxo{margin-left:16px}.cw svg{min-width:760px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+
+/* ===== dashboard layer. Palette: Flexoki (stephango.com/flexoki), ink on paper, light and dark ===== */
+:root{color-scheme:light;--bg:#F2F0E5;--panel:#FFFCF0;--panel2:#F2F0E5;--line:#DAD8CE;--rule:#B7B5AC;--ink:#100F0F;--ink2:#403E3C;--mute:#6F6E69;--acc:#24837B;--acc2:#1C6C66;--acc-soft:#DDF1E4;--btn:#24837B;--ok:#66800B;--warn:#BC5215;--bad:#AF3029;--ok-soft:#EDEECF;--warn-soft:#FFE7CE;--bad-soft:#FFE1D5;--c-main:#24837B;--c-dim:#CECDC3;--c-part:#87D3C3;--c-ref:#100F0F;--hover:rgba(16,15,15,.06);--shadow:0 8px 24px rgba(16,15,15,.10);
+ --k0:#24837B;--k1:#205EA6;--k2:#BC5215;--k3:#5E409D;--k4:#AD8301;--k5:#A02F6F}
+[data-theme=dark]{color-scheme:dark;--bg:#100F0F;--panel:#1C1B1A;--panel2:#282726;--line:#343331;--rule:#575653;--ink:#E6E4D9;--ink2:#CECDC3;--mute:#878580;--acc:#3AA99F;--acc2:#5ABDAC;--acc-soft:#122F2C;--btn:#24837B;--ok:#879A39;--warn:#DA702C;--bad:#D14D41;--ok-soft:#1E2410;--warn-soft:#2B1B10;--bad-soft:#2A1614;--c-main:#3AA99F;--c-dim:#403E3C;--c-part:#1C6C66;--c-ref:#E6E4D9;--hover:rgba(255,252,240,.07);--shadow:0 10px 30px rgba(0,0,0,.5);
+ --k0:#3AA99F;--k1:#4385BE;--k2:#DA702C;--k3:#8B7EC8;--k4:#D0A215;--k5:#CE5D97}
+body{background:var(--bg)}
+body.dash #h,body.dash #sub,body.dash #conn,body.dash #money,body.dash #main{display:none!important}
+.wrap,.top-in{max-width:1280px}
+.top-in{height:auto;min-height:54px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+#pop{z-index:90}
+.sg{display:inline-flex;position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.sg button{position:relative;z-index:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;min-height:30px;white-space:nowrap}
+.sg button[aria-pressed=true]{color:var(--ink)}
+.sg button:focus-visible,.cd:focus-visible,.rw:focus-visible,.inf:focus-visible,.th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sg>i{position:absolute;top:2px;bottom:2px;left:0;width:0;background:var(--panel);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.14);transition:transform .25s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1)}
+.fb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes dnin{from{stroke-dasharray:0 100}}
+@keyframes shim{to{background-position:-200% 0}}
+.kg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cd,.pn{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.first .cd,.first .pn{animation:in .4s ease-out both;animation-delay:calc(var(--i,0)*50ms)}
+.cd{padding:14px 16px 10px;cursor:pointer;transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cd:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--rule)}
+.kl{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12.5px;font-weight:500}
+.kn{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.inf{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-size:11px;font-weight:700;line-height:1;cursor:pointer;padding:0;flex:none;font-family:inherit}
+.inf:hover{color:var(--ink);border-color:var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--panel2);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;align-self:flex-start}
+.dl.g{background:var(--ok-soft);color:var(--ok)}.dl.b{background:var(--bad-soft);color:var(--bad)}
+.spk{width:100%;height:34px;display:block;margin-top:4px}
+.spk .ln{fill:none;stroke:var(--c-main);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spk .fl{fill:var(--c-main);opacity:.10}
+.g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:12px}
+.pn{padding:16px 18px;min-width:0;display:flex;flex-direction:column}
+.pn.full{margin-top:12px}
+.ph{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:14.5px;font-weight:650;color:var(--ink)}
+.ph .sp{flex:1}
+.cwrap{position:relative}
+.cwrap svg{width:100%;height:auto;display:block;cursor:crosshair;overflow:visible}
+.cwrap .la{fill:none;stroke:var(--c-main);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw .7s ease-out both}
+.cwrap .lb{fill:none;stroke:var(--rule);stroke-width:1.4;stroke-dasharray:4 4}
+.cwrap .ar{opacity:.9;animation:in .6s ease-out both}
+.cwrap .gl{stroke:var(--line);stroke-width:1}
+.cwrap .xh{stroke:var(--rule);stroke-width:1;visibility:hidden}
+.cwrap .xd{fill:var(--panel);stroke:var(--c-main);stroke-width:2;visibility:hidden}
+.cwrap.on .xh,.cwrap.on .xd{visibility:visible}
+.cwrap .em{cursor:pointer;stroke:var(--panel);stroke-width:1.5}
+.cwrap .em.dip{fill:var(--bad)}.cwrap .em.jump{fill:var(--ok)}
+.cwrap .em:hover{stroke:var(--ink)}
+.tt{position:absolute;top:6px;left:0;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:7px 10px;font-size:12.5px;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.tt b{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.tt span{display:flex;gap:10px;justify-content:space-between}.tt em{font-style:normal;color:var(--mute)}
+.lg2{display:flex;gap:14px;color:var(--mute);font-size:12px;margin-top:8px;flex-wrap:wrap}
+.lg2 i{display:inline-block;width:14px;height:0;border-top:2px solid var(--c-main);vertical-align:middle;margin-right:5px}
+.lg2 i.l2{border-top:2px dashed var(--rule)}.lg2 i.l3{width:8px;height:8px;border:0;border-radius:50%;background:var(--bad)}.lg2 i.l4{width:8px;height:8px;border:0;border-radius:50%;background:var(--ok)}
+.rw{display:grid;grid-template-columns:22px minmax(0,1fr) auto 14px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 4px;color:inherit;font:inherit;cursor:pointer;transition:background .15s}
+.rw:first-child{border-top:0}
+.rw:hover{background:var(--hover)}
+.rw .rk{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.rw .rt{min-width:0;font-weight:600;font-size:14px;line-height:1.3}
+.rw .rt small{display:block;color:var(--mute);font-weight:400;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rw .rv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;white-space:nowrap;min-width:92px}
+.rw .rv small{font-weight:500;color:var(--mute);font-size:11.5px}
+.rw .chev{color:var(--mute)}
+.br{display:block;height:4px;border-radius:2px;background:var(--panel2);margin-top:5px;overflow:hidden}
+.br>i{display:block;height:100%;border-radius:2px;background:var(--c-main);transform-origin:left;animation:growx .5s cubic-bezier(.2,.9,.3,1.15) both}
+.br.w>i{background:var(--warn)}
+.tg{display:inline-block;font-size:11.5px;font-weight:600;border-radius:4px;padding:1px 6px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px;white-space:nowrap}
+.tg.high{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tg.low{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tg.dip{background:var(--bad-soft);color:var(--bad);border-color:transparent}.tg.jump{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.srcw{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}
+.dn{width:132px;height:132px}.g3 .srcw{margin:auto 0}
+.dn circle{cursor:pointer;transition:stroke-width .15s;animation:dnin .7s ease-out both}
+.dn circle:hover{stroke-width:6.5}
+.dn .dn-n{font-size:5.4px;font-weight:700;fill:var(--ink);text-anchor:middle}.dn .dn-l{font-size:2.9px;fill:var(--mute);text-anchor:middle}
+.sr{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 2px;color:inherit;font:inherit;font-size:13.5px;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
+.sr:first-child{border-top:0}.sr:hover{background:var(--hover)}
+.sr>i{width:9px;height:9px;border-radius:2px}.sr b{font-weight:600;text-transform:capitalize}
+.tb{display:block;overflow-x:auto}
+.tr{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr) 70px minmax(110px,1fr) 70px 14px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums;min-width:620px}
+.tr.hd{border-top:0;color:var(--mute);font-size:12px;padding-top:0}
+button.tr{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.tr:hover{background:var(--hover)}
+.tr .pgn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th{background:none;border:0;color:inherit;font:inherit;font-size:12px;cursor:pointer;padding:0;text-align:left}
+.th[aria-sort]{color:var(--ink);font-weight:600}
+.th[aria-sort=descending]::after{content:" ↓"}.th[aria-sort=ascending]::after{content:" ↑"}
+.cell b{font-weight:600}
+.scr{max-height:520px;overflow-y:auto}
+.emp{color:var(--mute);font-size:13.5px;padding:18px 4px;text-align:center}
+.emp::before{content:"";display:block;width:26px;height:26px;margin:0 auto 8px;border:1.5px dashed var(--rule);border-radius:50%}
+.sk{border-radius:12px;height:112px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 37%,var(--panel) 63%);background-size:200% 100%;animation:shim 1.3s linear infinite;border:1px solid var(--line)}
+.sk.t{height:320px}
+/* drawer */
+#dw{position:fixed;inset:0;z-index:60;visibility:hidden}
+#dw.on{visibility:visible}
+.dw-bg{position:absolute;inset:0;background:rgba(16,15,15,.38);opacity:0;transition:opacity .25s}
+#dw.on .dw-bg{opacity:1}
+.dw-p{position:absolute;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#dw.on .dw-p{transform:none}
+.dw-h{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bc{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc button{background:none;border:0;color:var(--acc2);font:inherit;cursor:pointer;padding:0}
+.bc button:hover{text-decoration:underline}.bc span{color:var(--ink);font-weight:600}
+.dw-x{background:none;border:1px solid var(--line);border-radius:6px;width:30px;height:30px;color:var(--ink);cursor:pointer;font-size:16px;line-height:1}
+.dw-b{padding:18px;overflow-y:auto;flex:1;animation:in .3s ease-out both}
+.dw-b h2{margin:2px 0 8px;font-size:21px;line-height:1.25;letter-spacing:-.01em}
+.dw-b .ey{margin:0;color:var(--mute);font-size:12.5px;font-weight:500}
+.dw-b .big{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.dw-b .big b{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dw-b .big small{color:var(--mute);font-size:13px;font-weight:500}
+.dw-b .pn{margin:0 0 12px}
+.dw-b .dx,.dw-b .dxo{margin-left:0;margin-right:0}
+.dw-b .do{margin-bottom:12px}
+.dw-b details.more{border-top:1px solid var(--line);padding:10px 0}
+.dw-b details.more summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.dw-b details.more ul{margin:8px 0 0 18px;padding:0;font-size:13.5px}.dw-b details.more li{margin:5px 0}
+.dw-b .kv{grid-template-columns:1fr auto;gap:7px 16px;font-size:14px;margin:8px 0 14px}.dw-b .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.dw-b .kv dt{color:var(--mute)}
+.dw-b .ser{max-width:none}
+@media (max-width:1100px){.kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.kn{font-size:20px}.srcw{grid-template-columns:1fr}.dn{margin:0 auto}.pn{padding:14px}.rw .rv{min-width:74px}}
+@media (prefers-reduced-motion:reduce){.first .cd,.first .pn,.cwrap .la,.cwrap .ar,.br>i,.dn circle,.dw-b,.live::before,.sk{animation:none}.dw-p,.dw-bg,.sg>i,.cd{transition:none}}
+</style></head><body>
+<header class="top"><div class="top-in"><span class="brand"><b>Troopod</b> Diagnostics</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
+<main class="wrap">
+<h1 id="h">Diagnostics</h1><p class="sub" id="sub">Loading…</p>
+<div class="conn" id="conn" hidden></div>
+<div id="dash"><div class="kg"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="g2"><div class="sk t"></div><div class="sk t"></div></div></div>
 <div id="money"></div>
 <div id="main"></div>
-<p class="note">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html" style="color:var(--acc2)">Data processing terms</a> · <a href="legal/privacy.html" style="color:var(--acc2)">Privacy</a> · <a href="legal/security.html" style="color:var(--acc2)">Security</a></p>
-</div>
+<p class="note" style="margin-top:32px">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html">Data processing terms</a> · <a href="legal/privacy.html">Privacy</a> · <a href="legal/security.html">Security</a></p>
+</main>
+<div id="dw" role="dialog" aria-modal="true" aria-label="Detail"><div class="dw-bg"></div><aside class="dw-p"><div class="dw-h"><nav class="bc" aria-label="Breadcrumb"></nav><button type="button" class="dw-x" aria-label="Close">×</button></div><div class="dw-b"></div></aside></div>
+<div id="pop" role="dialog" aria-label="Details" hidden><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><h4></h4><div class="pb"></div></div>
 <script>
 const FN='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-shopify';
 const t=new URLSearchParams(location.hash.slice(1)).get('t');
@@ -62,6 +283,53 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
 const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
 const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery',bursts:'Short bursts',slow_change:'Slow change'};
+// what each type means, shown when its tag is clicked
+const KX={crash:'A large, sudden drop below this store’s normal.',spike:'A large, sudden rise above this store’s normal.',dip:'Below this store’s normal by more than its usual swing.',jump:'Above this store’s normal by more than its usual swing.',
+  blip:'A 1–2 day move that was back to normal the next day.',watch:'Recent and still being watched. Too early to call.',new_level:'The number moved and stayed there: a new level, not a one-off.',recovery:'A return to an earlier level, not new growth.',
+  bursts:'It came in short bursts, not as a steady new level.',slow_change:'No single day stood out. The level moved over weeks: the last 4 weeks against the 4 before.'};
+const CH='<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const XI='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+// ---- theme: follows the system until the owner picks one; the pick is kept in localStorage
+const TB=$('#theme'),RT=document.documentElement;
+function paintTheme(){const d=RT.dataset.theme==='dark';TB.textContent=d?'Light':'Dark';TB.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' theme')}
+TB.onclick=()=>{const n=RT.dataset.theme==='dark'?'light':'dark';RT.dataset.theme=n;try{localStorage.setItem('tp-theme',n)}catch(e){}paintTheme()};
+if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)'),f=e=>{let s=null;try{s=localStorage.getItem('tp-theme')}catch(x){}if(s!=='light'&&s!=='dark'){RT.dataset.theme=e.matches?'dark':'light';paintTheme()}};
+  if(mq.addEventListener)mq.addEventListener('change',f)}
+paintTheme();
+
+// ---- one popover for every "what is this number" click. Content is registered at render time, looked up by id.
+const POPS={};let PN=0;
+const pop=(title,html)=>{const id='p'+(++PN);POPS[id]=[title,html];return `data-pop="${id}"`};
+const mk=(title,html,label)=>`class="mk" tabindex="0" role="button" aria-label="${esc(label||title)}" ${pop(title,html)}`;
+const kv=rows=>`<dl class="kv">${rows.filter(Boolean).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+const PE=$('#pop');let PA=null,PIN=false,NOF=false;
+function showPop(el,pin){const p=POPS[el.dataset.pop];if(!p)return;PA=el;PIN=pin;
+  PE.querySelector('h4').textContent=p[0];PE.querySelector('.pb').innerHTML=p[1];PE.classList.toggle('pin',pin);PE.hidden=false;
+  const r=el.getBoundingClientRect(),w=PE.offsetWidth,h=PE.offsetHeight,vw=document.documentElement.clientWidth;
+  const x=Math.max(8,Math.min(r.left+r.width/2-w/2,vw-w-8));
+  let y=r.top-h-8;if(y<62)y=Math.min(r.bottom+8,Math.max(62,innerHeight-h-8));
+  PE.style.left=(x+scrollX)+'px';PE.style.top=(y+scrollY)+'px';
+  if(pin)PE.querySelector('.px').focus({preventScroll:true})}
+function hidePop(refocus){if(PE.hidden)return;PE.hidden=true;const a=PA;PA=null;PIN=false;if(refocus&&a&&a.isConnected){NOF=true;a.focus({preventScroll:true});NOF=false}}
+document.addEventListener('click',ev=>{
+  if(ev.target.closest('#pop')){if(ev.target.closest('.px'))hidePop(true);return}
+  const el=ev.target.closest('[data-pop]');
+  if(!el){hidePop();return}
+  if(el.closest('summary'))ev.preventDefault();          // a tag inside a row explains itself, it does not open the row
+  if(el.dataset.mi!=null){hidePop();return}              // month bars select the month instead (see below)
+  if(PIN&&PA===el){hidePop();return}
+  showPop(el,true);
+});
+document.addEventListener('mouseover',ev=>{if(PIN)return;const el=ev.target.closest&&ev.target.closest('.mk[data-pop]');
+  if(el){if(el!==PA||PE.hidden)showPop(el,false)}else if(!PE.hidden)hidePop()});
+document.addEventListener('focusin',ev=>{if(PIN||NOF)return;const el=ev.target.closest&&ev.target.closest('.mk[data-pop]');if(el)showPop(el,false)});
+document.addEventListener('focusout',ev=>{if(!PIN&&ev.target.closest&&ev.target.closest('.mk[data-pop]'))hidePop()});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&!PE.hidden){hidePop(PIN);return}
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.mk')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+
 // one line per event; the full engine reasoning opens on tap
 function short(d){
   const e=String(d.explanation||''),out=[];
@@ -78,21 +346,52 @@ function short(d){
   return out.join(' · ')||'see details';
 }
 const G={A:'A: strong link',B:'B: likely link',C:'C: possible link',Unexplained:'no clear cause'};
-function table(rows){return `<div class="head"><span>When</span><span>What</span><span>Type</span><span>Why (coincides with)</span><span></span></div>${rows.map(d=>{
+const gradeHtml=g=>`<p>The grade says how well the reasons found line up with the event.</p><ul>${Object.entries(G).map(([k,v])=>`<li class="${k===g?'cur':''}">${esc(k==='Unexplained'?'Unexplained: '+v:v)}</li>`).join('')}</ul><p>Every link <i>coincides with</i> the event. None is proven to have caused it.</p>`;
+function table(rows){return `<div class="head"><span>When</span><span>What</span><span>Why (coincides with)</span><span>Type · grade</span><span></span></div>${rows.map(d=>{
   const k=d.kind||d.direction,p=Number(d.size_pct);
   const pts=String(d.explanation||'').split(/(?<=[.:])\s+(?=[A-Z])/).filter(Boolean);
-  return `<details class="ev"><summary>
+  const dir=d.direction==='dip'||d.direction==='jump'?d.direction:(p<0?'dip':'jump');
+  return `<details class="ev" data-dir="${dir}" data-metric="${esc(d.metric)}" data-s="${esc(d.start_date)}" data-e="${esc(d.end_date)}"><summary>
    <span class="when">${d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date)}</span>
-   <span>${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${Math.round(p)}%</span></span>
-   <span><span class="b ${esc(k)}">${K[k]||esc(k)}</span></span>
-   <span class="why">${esc(short(d))}<span class="g" title="${esc(G[d.grade]||'')}">· ${esc(d.grade||'–')}</span></span>
-   <span class="chev">›</span></summary>
+   <span class="what">${M[d.metric]||esc(d.metric)} <span class="${p<0?'neg':'pos'}">${p>0?'+':''}${Math.round(p)}%</span></span>
+   <span class="why">${esc(short(d))}</span>
+   <span class="tags"><button type="button" class="b ${esc(k)}" title="${esc(KX[k]||'')}" ${pop(K[k]||String(k),`<p>${esc(KX[k]||'How the engine classed this event.')}</p><p>Open the row and run Diagnose to see the normal and the line it had to cross.</p>`)}>${K[k]||esc(k)}</button><button type="button" class="g" title="${esc(G[d.grade]||'')}" ${pop('Grade '+(d.grade||'–'),gradeHtml(d.grade))}>${esc(d.grade||'–')}</button></span>
+   ${CH}</summary>
    <ul>${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <button class="dx" data-s="${esc(d.start_date)}" data-e="${esc(d.end_date)}" data-m="${esc(d.metric)}">Diagnose step by step</button><div class="dxo"></div></details>`}).join('')}`}
+// ---- event log filters: rows are hidden, never re-rendered, so an open diagnosis survives a filter change
+const FILT={dir:'all',metric:'all',month:null};
+const ml=m=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+const inMonth=(el,mo)=>String(el.dataset.s).slice(0,7)<=mo&&String(el.dataset.e).slice(0,7)>=mo;
+const mainEvs=()=>[...document.querySelectorAll('#main details.ev')].filter(el=>!el.closest('.blips'));
+function applyFilter(){
+  let n=0,tot=0;
+  document.querySelectorAll('#main details.ev').forEach(el=>{
+    const ok=(FILT.dir==='all'||el.dataset.dir===FILT.dir)&&(FILT.metric==='all'||el.dataset.metric===FILT.metric)&&(!FILT.month||inMonth(el,FILT.month));
+    el.hidden=!ok;if(!el.closest('.blips')){tot++;if(ok)n++}});
+  document.querySelectorAll('[data-fd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fd===FILT.dir));
+  document.querySelectorAll('[data-fm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===FILT.metric));
+  const fm=$('#fmonth');if(fm){fm.hidden=!FILT.month;if(FILT.month)fm.textContent=ml(FILT.month)+' only · show all months'}
+  const fc=$('#fcount');if(fc)fc.textContent=n===tot?`${tot} event${tot===1?'':'s'}`:`Showing ${n} of ${tot}`;
+  const fn=$('#fnone');if(fn)fn.hidden=!(tot&&!n);
+  const ev=$('#main .evl');if(ev&&!ev.closest('.blips'))ev.hidden=!!(tot&&!n);
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-fd],[data-fm],[data-act],[data-why],[data-g]');if(!b)return;
+  if(b.dataset.fd)FILT.dir=b.dataset.fd;
+  else if(b.dataset.fm)FILT.metric=b.dataset.fm;
+  else if(b.dataset.act==='fclear'){FILT.dir='all';FILT.metric='all';MSEL=null;paintMonth();return}
+  else if(b.dataset.act==='mclear'){MSEL=null;paintMonth();return}
+  else if(b.dataset.act==='mgo'){const e=$('#events');if(e)e.scrollIntoView({block:'start'});return}
+  else if(b.dataset.act==='kxclose'){KXS=null;drawKx();return}
+  else if(b.dataset.g){if(OPEN!==b.dataset.g){OPEN=b.dataset.g;drawOps();paintTiles()}return}
+  else if(b.dataset.why!=null){openItem(+b.dataset.why);return}
+  applyFilter();
+});
 // ---- Diagnose: fetch this event's stored daily totals + the engine's normal, run the steps here, show each one
 const DX='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-diagnose';
 document.addEventListener('click',async ev=>{
-  const b=ev.target.closest('.dx');if(!b)return;
+  const b=ev.target.closest('.dx');if(!b||b.classList.contains('pg'))return;
   const out=b.nextElementSibling;b.disabled=true;out.innerHTML='<p class="note">Running the diagnosis on this event’s data…</p>';
   try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&start=${b.dataset.s}&end=${b.dataset.e}&metric=${b.dataset.m}`);const j=await r.json();
     if(!r.ok)throw new Error(j.error||r.status);out.innerHTML=diagnose(j);b.textContent='Run again'}
@@ -102,7 +401,10 @@ document.addEventListener('click',async ev=>{
 const nf=(v,dp=0)=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:dp,minimumFractionDigits:dp});
 const pc=v=>v==null||!isFinite(v)?'–':(v>0?'+':'')+Math.round(v*100)+'%';
 const sd=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const wd=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+// the numbered steps sit behind one control; the conclusion stays on top
+const working=(steps,open)=>steps?`<details class="wk"${open?' open':''}><summary>${CH}Show the working</summary>${steps}</details>`:'';
 function changesStep(sc,sn,s,lead,H){
   if(!sc.available){H.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">${sc.missing&&sc.missing.length?'Not connected yet: the store has to approve the app’s new read-only permissions once (open the app from Shopify admin).':esc(sc.error||'Change log not available.')}</p></div>`)}
   else{
@@ -127,37 +429,40 @@ function changesStep(sc,sn,s,lead,H){
 // the conclusion box: what most likely happened, why we think so, what it rules out, the one thing to check
 function verdictBox(v){
   if(!v||v.error||!v.head)return '';
-  const ul=a=>a&&a.length?`<ul style="margin:6px 0 0 18px;padding:0">${a.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>`:'';
-  return `<div class="st v"><h3>What most likely happened</h3><p style="font-size:16px;margin:4px 0 8px"><b>${esc(v.head)}</b></p>
-   ${v.why.length?`<p class="note" style="margin-top:10px">Why we think so</p>${ul(v.why)}`:''}
-   ${v.ruled_out.length?`<p class="note" style="margin-top:10px">What this rules out</p>${ul(v.ruled_out)}`:''}
-   ${v.check.length?`<p class="note" style="margin-top:10px">What to check to confirm</p>${ul(v.check)}`:''}
-   ${v.note?`<p class="note" style="margin-top:10px">${esc(v.note)}</p>`:''}
-   <p class="note" style="margin-top:10px">Read from this store's own numbers, comparing the event with the ${v.compared_with.days} days just before it. It <i>coincides with</i> the event; it is not proven.</p></div>`;
+  const ul=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const why=v.why||[],ro=v.ruled_out||[],ck=v.check||[],cw=v.compared_with||{};
+  return `<div class="st v vd"><h3>What most likely happened</h3><p class="vh"><b>${esc(v.head)}</b></p>
+   ${why.length?`<p class="vl">Why we think so</p>${ul(why)}`:''}
+   ${ro.length?`<p class="vl">What this rules out</p>${ul(ro)}`:''}
+   ${ck.length?`<p class="vl">What to check to confirm</p>${ul(ck)}`:''}
+   ${v.note?`<p class="note" style="margin-top:12px">${esc(v.note)}</p>`:''}
+   <p class="note" style="margin-top:12px">Read from this store's own numbers, comparing the event with the ${cw.days} days just before it. It <i>coincides with</i> the event; it is not proven.</p></div>`;
 }
 // slow change: the last 4 weeks vs the 4 weeks before, week by week, the pages it sits on, and the store's changes over all 8 weeks
 function diagnoseSlow(j){
-  const E=j.event,m=E.metric,dg=(E.top_segments||{}).diagnosis||{},b=dg.before||{},a=dg.after||{},html=[verdictBox(j.verdict)];
+  const E=j.event,m=E.metric,dg=(E.top_segments||{}).diagnosis||{},b=dg.before||{},a=dg.after||{},html=[];
   const fv=v=>v==null?'–':m==='conversion'?(v*100).toFixed(2)+'%':nf(v)+'/day';
   const P=b.value?a.value/b.value-1:null;
   html.push(`<div class="st"><h3><i>1</i>Before vs after</h3><div class="kp"><div><span>4 weeks before (${sd(b.start)} – ${sd(b.end)})</span><b>${fv(b.value)}</b></div><div><span>Last 4 weeks (${sd(a.start)} – ${sd(a.end)})</span><b class="${P<0?'neg':'pos'}">${fv(a.value)}</b></div><div><span>Change</span><b class="${P<0?'neg':'pos'}">${pc(P)}</b></div></div>
    <p class="note">No single day was far enough off to be an event: the level moved over weeks, and the daily normal follows a slow move. So the engine compares 4 weeks with the 4 before, every week. A move counts past <b>±${Math.round((+dg.line||0)*100)}%</b>, this brand's own usual 4-week swing. One-off event days, sale days and tracking-issue days are left out of both sides (${b.days} and ${a.days} days used).</p></div>`);
   const wk=dg.weeks||[],mx=Math.max(...wk.map(w=>w.value||0))*1.1||1;
-  html.push(`<div class="st"><h3><i>2</i>Week by week</h3><svg viewBox="0 0 840 170" class="ch">${wk.map((w,i)=>w.value==null?'':`<rect x="${i*105+12}" y="${150-w.value/mx*140}" width="80" height="${w.value/mx*140}" fill="${i<4?'#4a4560':'#8b7cf6'}"/><text x="${i*105+52}" y="${144-w.value/mx*140}" text-anchor="middle" font-size="12" fill="#ccc">${m==='conversion'?(w.value*100).toFixed(2)+'%':nf(w.value)}</text><text x="${i*105+52}" y="166" text-anchor="middle" font-size="11" fill="#888">${sd(w.start)}</text>`).join('')}</svg>
-   <p class="note">Grey: the 4 weeks before. Purple: the last 4 weeks.${m==='conversion'?'':' Per-day average.'}</p></div>`);
+  html.push(`<div class="st"><h3><i>2</i>Week by week</h3><div class="cw"><svg viewBox="0 0 840 170" class="ch" role="group" aria-label="Week by week">${wk.map((w,i)=>{if(w.value==null)return'';
+     const lab=m==='conversion'?(w.value*100).toFixed(2)+'%':nf(w.value),wl='Week of '+sd(w.start);
+     return `<g ${mk(wl,kv([[M[m]||esc(m),lab+(m==='conversion'?'':' a day')],['Group',i<4?'4 weeks before':'last 4 weeks'],w.end?['Week',sd(w.start)+' – '+sd(w.end)]:null,w.days!=null?['Days used',esc(w.days)]:null]),wl+': '+lab)}><rect class="hit" x="${i*105}" y="0" width="105" height="170"/><rect class="bar ${i<4?'c-dim':'c-main'}" x="${i*105+12}" y="${150-w.value/mx*140}" width="80" height="${w.value/mx*140}"/><text x="${i*105+52}" y="${144-w.value/mx*140}" text-anchor="middle" class="c-tx">${lab}</text><text x="${i*105+52}" y="166" text-anchor="middle" class="c-ax">${sd(w.start)}</text></g>`}).join('')}</svg></div>
+   <p class="note">Grey: the 4 weeks before. Purple: the last 4 weeks.${m==='conversion'?'':' Per-day average.'} Click a bar for its week.</p></div>`);
   const fu=dg.funnel,ly=dg.last_year,ea=dg.earlier;
   html.push(`<div class="st"><h3><i>3</i>What moved with it</h3><table>
    <tr><td>Led by</td><td>${esc(E.led_by==='traffic'?'more/fewer visitors':E.led_by==='conversion'?'conversion (same visitors buying more or less)':'visitors and conversion together')}</td></tr>
    ${fu?`<tr><td>Add-to-cart rate</td><td>${(fu.atc_rate_before*100).toFixed(1)}% → ${(fu.atc_rate*100).toFixed(1)}%</td></tr>`:''}
-   ${ly?`<tr><td>Same weeks last year</td><td>${pc(ly.pct)}${ly.same_pattern?' — same pattern, likely seasonal':''}</td></tr>`:''}
-   ${ea?`<tr><td>Earlier level (${sd(ea.start)} – ${sd(ea.end)})</td><td>${fv(ea.value)}${dg.recovery?' — this is a return to it, not new':''}</td></tr>`:''}</table></div>`);
+   ${ly?`<tr><td>Same weeks last year</td><td>${pc(ly.pct)}${ly.same_pattern?': same pattern, likely seasonal':''}</td></tr>`:''}
+   ${ea?`<tr><td>Earlier level (${sd(ea.start)} – ${sd(ea.end)})</td><td>${fv(ea.value)}${dg.recovery?': this is a return to it, not new':''}</td></tr>`:''}</table></div>`);
   const pg=dg.pages||[];
   html.push(`<div class="st"><h3><i>4</i>Which pages</h3>${pg.length?`<table><tr><th>Landing page</th><th>Visits/day</th><th>Add to cart</th>${pg.some(p=>p.orders_per_day!=null)?'<th>Orders/day</th>':''}</tr>${pg.map(p=>`<tr><td>${esc(p.page.length>48?p.page.slice(0,46)+'…':p.page)}</td><td>${nf(p.visits_per_day_before)} → ${nf(p.visits_per_day)}</td><td>${(p.cart_rate_before*100).toFixed(1)}% → ${(p.cart_rate*100).toFixed(1)}%</td>${p.orders_per_day!=null?`<td>${p.orders_per_day_before} → ${p.orders_per_day}</td>`:''}</tr>`).join('')}</table>
    <p class="note">${m==='sessions'?'Pages whose visits moved most the same way.':'Pages whose add-to-cart rate moved most the same way, weighted by their visits.'} Orders per page show only when the store's checkout runs on Shopify; an outside checkout (Shopflo, GoKwik…) hides them.</p>`:'<p>No single page stands out.</p>'}</div>`);
   changesStep(j.changes||{},5,b.start,'start of the 4 weeks before',html);
-  html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b>, slow change over ${sd(a.start)} – ${sd(a.end)} vs the 4 weeks before.${dg.recovery?' It returns to an earlier level.':''}</p>
-   <p>Type: <b>Slow change</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
-  return html.join('');
+  const res=`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b>, slow change over ${sd(a.start)} – ${sd(a.end)} vs the 4 weeks before.${dg.recovery?' It returns to an earlier level.':''}</p>
+   <p>Type: <b>Slow change</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`;
+  return verdictBox(j.verdict)+res+working(html.join(''));
 }
 function diagnose(j){
   if(((j.event||{}).kind)==='slow_change')return diagnoseSlow(j);
@@ -170,18 +475,19 @@ function diagnose(j){
   const fv=v=>m==='conversion'?(v*100).toFixed(2)+'%':nf(v);
   const W=D.filter(r=>r.date>=s&&r.date<=e),C=W.filter(ok),F=W.filter(r=>r.tracking_issue);
   const A=val(C),Nn=nor(C),P=Nn?A/Nn-1:null,line=+dg.line||0,crossed=P!=null&&P*sign>=line;
-  const span=W.length,html=[verdictBox(j.verdict)];
+  const span=W.length,html=[];
   // 1 raw
   const ch=D.filter(r=>r.date>=addD(s,-35)&&r.date<=addD(e,28)),key=m==='sessions'?'sessions':'orders';
   const mx=Math.max(1,...ch.filter(r=>!r.tracking_issue).map(r=>r[key]),...ch.filter(r=>N[r.date]).map(r=>N[r.date][key]))*1.1;   // set-aside days are clipped, not the scale
   const bw=840/ch.length;let svg='',ln='';
   ch.forEach((r,i)=>{const h=Math.min(158,150*r[key]/mx),x=i*bw,inw=r.date>=s&&r.date<=e;
-    svg+=`<rect x="${x+.5}" y="${160-h}" width="${Math.max(bw-1,1)}" height="${h}" fill="${r.tracking_issue?'#ff7a7a':inw?'#8B6BF7':'#4a4460'}"><title>${esc(r.date)}: ${nf(r[key])}${r.tracking_note?' · '+esc(r.tracking_note):''}</title></rect>`;
+    const nn=N[r.date]&&N[r.date][key]!=null?N[r.date][key]:null,state=r.tracking_issue?'set aside':inw?'in the event':r.date<s?'before the event':'after the event';
+    svg+=`<g ${mk(wd(r.date),kv([['Orders',nf(r.orders)],['Visitors',nf(r.sessions)],r.sessions?['Conversion',(r.orders/r.sessions*100).toFixed(2)+'%']:null,nn!=null?['Normal '+key,nf(nn,1)]:null,nn?['Against normal',pc(r[key]/nn-1)]:null,['This day is',state]])+(r.tracking_note?`<p>${esc(r.tracking_note)}</p>`:''),`${r.date}: ${nf(r[key])} ${key}, ${state}`)}><rect class="hit" x="${x}" y="0" width="${bw}" height="165"/><rect class="bar ${r.tracking_issue?'c-bad':inw?'c-main':'c-dim'}" x="${x+.5}" y="${160-h}" width="${Math.max(bw-1,1)}" height="${h}"/></g>`;
     if(N[r.date])ln+=`${ln?'L':'M'}${x+bw/2},${160-150*N[r.date][key]/mx}`});
-  svg+=`<path d="${ln}" fill="none" stroke="#f5c451" stroke-width="1.6"/>`;
+  svg+=`<path d="${ln}" class="l-ref"/>`;
   const rawA=val(W);
   html.push(`<div class="st"><h3><i>1</i>Data from Shopify</h3><p>${span} days in this event, ${sd(s)} – ${sd(e)}. Raw ${M[m].toLowerCase()} over all of them: <b>${fv(rawA)}</b>.</p>
-   <svg viewBox="0 0 840 165">${svg}</svg><div class="lg"><i style="background:#8B6BF7"></i>${key} in the event<i style="background:#4a4460"></i>before / after<i style="background:#ff7a7a"></i>set aside<i style="background:#f5c451"></i>normal</div></div>`);
+   <div class="cw"><svg viewBox="0 0 840 165" role="group" aria-label="${key} per day around the event">${svg}</svg></div><p class="lg"><i class="s-main"></i>${key} in the event<i class="s-dim"></i>before / after<i class="s-bad"></i>set aside<i class="ln s-ref"></i>normal</p><p class="note">Each bar is one day. Click a bar for its numbers.</p></div>`);
   // 2 set aside
   html.push(`<div class="st"><h3><i>2</i>Set aside days that aren’t real demand</h3>${F.length?`<table><tr><th>Day</th><th>Orders</th><th>Why</th></tr>${F.map(r=>`<tr><td>${sd(r.date)}</td><td class="n">${nf(r.orders)}</td><td>${esc(r.tracking_note||'tracking break')}</td></tr>`).join('')}</table>
    <p>Left out of both the actual and the normal. ${C.length} clean days remain.</p>`:`<p>No day in this window was flagged. All ${C.length} days count.</p>`}</div>`);
@@ -221,18 +527,18 @@ function diagnose(j){
   changesStep(j.changes||{},span>=14?9:8,s,'2 weeks before',html);
   // verdict
   const kind=steady===false&&E.kind==='new_level'?'bursts':E.kind;
-  html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
-   <p>Type: <b>${K[kind]||esc(kind)}</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
-  return html.join('');
+  const res=`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
+   <p>Type: <b>${K[kind]||esc(kind)}</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`;
+  return verdictBox(j.verdict)+res+working(html.join(''));
 }
 function terms(j){
   $('#h').textContent='Before we read anything';
   $('#sub').textContent=j.shop;
   $('#main').innerHTML=`<div class="card terms"><p>Troopod Diagnostics only reads. It reads daily totals from your store’s reports (orders, sales, sessions, add to cart) to find dips and jumps, and your store’s change history (product, price, discount, theme and marketing changes, with dates) to show what changed around them. It never changes anything in your store, never reads order or shopper records (names, emails, phones, addresses), and reads nothing until you accept.</p>
-   <p>Please read the <a href="${j.terms_url}" target="_blank" style="color:var(--acc2)">data processing terms</a>, the <a href="${j.privacy_url}" target="_blank" style="color:var(--acc2)">privacy policy</a> and the <a href="${j.security_url}" target="_blank" style="color:var(--acc2)">security policy</a> (version ${esc(j.terms_version)}).</p>
+   <p>Please read the <a href="${j.terms_url}" target="_blank" rel="noopener">data processing terms</a>, the <a href="${j.privacy_url}" target="_blank" rel="noopener">privacy policy</a> and the <a href="${j.security_url}" target="_blank" rel="noopener">security policy</a> (version ${esc(j.terms_version)}).</p>
    <label><input type="checkbox" id="ok"> <span>I accept the data processing terms on behalf of this store.</span></label>
-   <p><input type="text" id="nm" placeholder="Your name" maxlength="120"></p>
-   <button id="go" disabled>Accept and start</button> <span id="msg" class="note"></span></div>`;
+   <p><input type="text" id="nm" name="name" autocomplete="name" aria-label="Your name" placeholder="Your name" maxlength="120"></p>
+   <button id="go" disabled>Accept and start</button> <span id="msg" class="note" aria-live="polite"></span></div>`;
   const upd=()=>$('#go').disabled=!($('#ok').checked&&$('#nm').value.trim());
   $('#ok').onchange=upd;$('#nm').oninput=upd;
   $('#go').onclick=async()=>{ $('#go').disabled=true;$('#msg').textContent='Saving…';
@@ -247,11 +553,14 @@ async function load(){
   let j;try{const r=await fetch(FN+'/data?t='+encodeURIComponent(t));j=await r.json();if(!r.ok)throw new Error(j.error||r.status)}
   catch(e){$('#sub').innerHTML='<span class="err">'+esc(e.message)+'</span>';return}
   if(!j.connected){$('#sub').textContent='Not connected yet.';return}
-  if(j.needs_terms){ terms(j); return }
+  if(j.needs_terms){ $('#dash').innerHTML=''; terms(j); return }
+  DATA=j;document.body.classList.add('dash');slide();
   const c=(j.connections||[]).find(x=>x.provider==='shopify')||{};
   $('#h').textContent=(j.brand?.name||'')+' · dips and jumps';
   $('#sub').textContent=j.brand?.domain||j.shop;
+  $('#store').textContent=j.brand?.name||j.shop||'';
   const h=j.history||{},pd=j.pulled||{};
+  if(h.last_day||pd.last_day)$('#asof').textContent='Data to '+fd(h.last_day||pd.last_day);
   $('#conn').hidden=false;
   $('#conn').innerHTML=`<div class="pills">
    <span class="pill ${c.status==='active'?'ok':'bad'}">Shopify <b>${esc(c.status||'–')}</b></span>
@@ -261,42 +570,126 @@ async function load(){
    ${j.brand?.source_label?`<span class="pill">Sources <b>${esc(j.brand.source_label)}</b></span>`:''}
   </div>${c.last_error?`<p class="err" style="margin:10px 0 0">Last error: ${esc(c.last_error)}</p>`:''}`;
   const d=j.detections||[],main=d.filter(x=>x.kind!=='blip'),bl=d.filter(x=>x.kind==='blip');
-  $('#main').innerHTML=`<h2>Events (${main.length})</h2>${main.length?table(main):'<p class="note">Nothing yet. The engine needs about 6 weeks of history to learn this store’s normal.</p>'}
-   ${bl.length?`<details><summary>Blips (${bl.length}): 1–2 day moves, back to normal the next day</summary>${table(bl)}</details>`:''}`;
+  const fb=(a,k,v,l)=>`<button type="button" class="fc" data-${a}="${k}" aria-pressed="${v}">${l}</button>`;
+  $('#main').innerHTML=`<h2 id="events">Events (${main.length})</h2>
+   ${d.length?`<div class="filt" role="group" aria-label="Filter events">${fb('fd','all',true,'All')}${fb('fd','dip',false,'Dips')}${fb('fd','jump',false,'Jumps')}<span class="gap"></span>${fb('fm','all',true,'Any metric')}${fb('fm','orders',false,'Orders')}${fb('fm','sessions',false,'Visitors')}${fb('fm','conversion',false,'Conversion')}<button type="button" class="fc" id="fmonth" data-act="mclear" aria-pressed="true" hidden></button><span class="note" id="fcount" aria-live="polite"></span></div>`:''}
+   ${main.length?`<div class="evl">${table(main)}</div><p id="fnone" class="note" hidden>No events match these filters. <button type="button" class="lnk" data-act="fclear">Show all</button></p>`:'<p class="note">Nothing yet. The engine needs about 6 weeks of history to learn this store’s normal.</p>'}
+   ${bl.length?`<details class="blips"><summary>Blips (${bl.length}): 1–2 day moves, back to normal the next day</summary><div class="evl">${table(bl)}</div></details>`:''}`;
+  applyFilter();
   loadMoney();
 }
 
 // ---- Money finder: what leaks and what already works, from this store's own data (engine/opps.py)
 const inr=v=>{if(v==null)return'–';const a=Math.abs(v);return '₹'+(a>=1e7?(v/1e7).toFixed(2)+' Cr':a>=1e5?(v/1e5).toFixed(1)+' L':Math.round(v).toLocaleString('en-IN'))};
 const KN={dead_page:'Traffic to a page that can’t sell',worse_page:'Page converting worse',copy_page:'Duplicate page',stock_out:'Running out of stock',discounts:'Discounts',returns:'Returns',
-  star_page:'Page that converts best',star_source:'Best traffic source',rising:'Product on the rise',past_win:'Worked before'};
-let OPP=null,OPEN=null;
+  source_drop:'Best traffic source dropped',star_page:'Page that converts best',star_source:'Best traffic source',rising:'Product on the rise',past_win:'Worked before'};
+let OPP=null,OPEN=null,KXS=null,MS=[],MSEL=null;
 async function loadMoney(){
   try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&opps=1`);OPP=await r.json();if(!r.ok||OPP.none||OPP.error){OPP=null}}catch(e){OPP=null}
-  drawMoney();
+  drawMoney();drawDash();
 }
+const sureL=i=>i.sure==='high'?'very likely':i.sure==='low'?'low':'likely';
+const sureChip=i=>`<button type="button" class="sure ${i.sure==='high'?'high':i.sure==='low'?'low':''}" title="How sure the engine is that this pattern is real" ${pop('Confidence: '+sureL(i),'<p>How sure the engine is that this pattern is real, read from this store’s own numbers: very likely, likely or low.</p><p>It is an estimate, not a promise.</p>')}>${sureL(i)}</button>`;
+const amtT=i=>i.value_month!=null?'~'+inr(i.value_month)+'/mo':inr(i.value_once)+' that time';
+const first=s=>{const p=String(s||'').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9“"(])/);return p[0]&&p[0].length<24&&p[1]?p[0]+' '+p[1]:p[0]||''};
+const isPart=m=>{const o=OPP,now=new Date().toISOString().slice(0,7);return m.month===now||m.month===o.window[1].slice(0,7)&&m.days<28};
+const rbar=(x,y,w,h,c)=>{const r=Math.max(0,Math.min(4,h,w/2));return `<path class="bar ${c}" d="M${x.toFixed(1)},${(y+h).toFixed(1)}V${(y+r).toFixed(1)}q0,${-r} ${r},${-r}h${(w-2*r).toFixed(1)}q${r},0 ${r},${r}V${(y+h).toFixed(1)}z"/>`};
 function drawMoney(){
   const o=OPP;if(!o){$('#money').innerHTML='';return}
   const it=o.items||[],sv=it.filter(i=>i.type==='save'),gr=it.filter(i=>i.type==='grow');
-  const ms=(o.months||[]).slice(-12),mx=Math.max(1,...ms.map(m=>m.net)),bw=840/Math.max(ms.length,1);
-  const now=new Date().toISOString().slice(0,7);
-  const bars=ms.map((m,i)=>{const h=m.net/mx*120,part=m.month===now||m.month===o.window[1].slice(0,7)&&m.days<28;
-    return `<rect x="${i*bw+6}" y="${140-h}" width="${bw-12}" height="${h}" rx="3" fill="${part?'#3b3160':'#8b6bf7'}"/><text x="${i*bw+bw/2}" y="${134-h}" text-anchor="middle" font-size="11" fill="#c9c7d3">${inr(m.net).replace('₹','')}</text><text x="${i*bw+bw/2}" y="158" text-anchor="middle" font-size="11" fill="#8e8c9a">${new Date(m.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${part?'*':''}</text>`}).join('');
-  const list=a=>a.length?a.map(i=>`<details class="op"><summary><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}<span class="sure ${i.sure==='high'?'high':''}">${i.sure==='high'?'very likely':'likely'}</span></small></span>
-     <span class="amt ${i.type==='save'?'':'pos'}">${i.value_month!=null?'~'+inr(i.value_month)+'/mo':inr(i.value_once)+' that time'}</span><span class="chev">›</span></summary>
-     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}${(i.facts||[]).length?`<ul style="margin:8px 0 0 18px;padding:0">${i.facts.map(f=>`<li style="margin:3px 0">${esc(f)}</li>`).join('')}</ul>`:''}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl>${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}" style="margin-left:14px">Diagnose this page step by step</button><div class="dxo" style="margin-left:14px"></div>`:''}</details>`).join('')
-     :'<p class="note">Nothing found here this month.</p>';
+  if(OPEN!=='save'&&OPEN!=='grow')OPEN=sv.length||!gr.length?'save':'grow';
+  MS=(o.months||[]).slice(-12);
+  const ms=MS,mx=Math.max(1,...ms.map(m=>m.net)),bw=840/Math.max(ms.length,1);
+  const bars=ms.map((m,i)=>{const h=Math.max(0,m.net/mx*120),part=isPart(m),lab=ml(m.month);
+    return `<g ${mk(lab+(part?' (month so far)':''),kv([['Net sales',inr(m.net)],['Gross sales',inr(m.gross)],['Orders',m.orders==null?'–':nf(m.orders)],['Days counted',m.days==null?'–':esc(m.days)]])+'<p>Click to select this month and filter the events below.</p>',`${lab}: net sales ${inr(m.net)}`)} data-mi="${i}" aria-pressed="false"><rect class="hit" x="${i*bw}" y="0" width="${bw}" height="186" rx="4"/>${rbar(i*bw+8,146-h,bw-16,h,part?'c-part':'c-main')}<text x="${i*bw+bw/2}" y="${140-h}" text-anchor="middle" class="c-tx">${inr(m.net).replace('₹','')}</text><text x="${i*bw+bw/2}" y="166" text-anchor="middle" class="c-ax">${new Date(m.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${part?'*':''}</text></g>`}).join('');
+  // the briefing: the 3 biggest monthly items across savings and growth, by rupees
+  const top=it.map((i,n)=>({i,n})).filter(x=>x.i.value_month!=null).sort((a,b)=>b.i.value_month-a.i.value_month).slice(0,3);
+  const brief=top.length?`<section class="brief" aria-labelledby="bh"><h2 id="bh">This week</h2><p class="note">The ${top.length===1?'biggest thing':top.length+' biggest things'} to act on, by rupees a month, out of ${it.length} found in this store’s own numbers. Amounts are approximate.</p>
+    <ol class="bl">${top.map((x,r)=>{const i=x.i;return `<li><span class="rk">${r+1}</span><span class="ba">${esc(i.do||first(i.action)||i.title)}<small>${i.type==='save'?'Stops a leak':'Grows what works'}: ${esc(i.title)}</small></span>
+     <button type="button" class="bv nb" ${pop('How this is priced',`<p>${esc(i.basis)}</p><p>Approximate. It <i>coincides with</i> the pattern, it is not a promise.</p>`)}>~${inr(i.value_month)}<small> /month</small></button>
+     <span class="bw">${sureChip(i)}<button type="button" class="lnk" data-why="${x.n}">Why</button></span></li>`}).join('')}</ol></section>`:'';
   const L=o.last30||{};
-  $('#money').innerHTML=`<h2>Money finder</h2>
+  $('#money').innerHTML=`${brief}<h2>Money finder</h2>
    <div class="money">
-    <div class="tile"><span>Revenue, last 30 days</span><b>${inr(L.net_sales)}</b><small>${nf(L.orders)} orders · ${inr(L.per_cart)} per add-to-cart</small></div>
-    <button class="tile sv ${OPEN==='save'?'on':''}" data-o="save"><span>Potential savings</span><b>~${inr(o.save_month)}<small> /month</small></b><small>${sv.length} leak${sv.length===1?'':'s'} found · tap for details</small></button>
-    <button class="tile gr ${OPEN==='grow'?'on':''}" data-o="grow"><span>Revenue to unlock</span><b>~${inr(o.grow_month)}<small> /month</small></b><small>${gr.length} thing${gr.length===1?'':'s'} already working · tap for details</small></button>
+    <button type="button" class="tile rv" data-o="rev"><span>Revenue, last 30 days</span><b>${inr(L.net_sales)}</b><small>${nf(L.orders)} orders · ${inr(L.per_cart)} per add-to-cart</small><em>How this is worked out</em></button>
+    <button type="button" class="tile sv" data-o="save"><span>Potential savings</span><b>~${inr(o.save_month)}<small> /month</small></b><small>${sv.length} leak${sv.length===1?'':'s'} found · tap for details</small><em>How this is worked out</em></button>
+    <button type="button" class="tile gr" data-o="grow"><span>Revenue to unlock</span><b>~${inr(o.grow_month)}<small> /month</small></b><small>${gr.length} thing${gr.length===1?'':'s'} already working · tap for details</small><em>How this is worked out</em></button>
    </div>
-   ${OPEN?`<div>${list(OPEN==='save'?sv:gr)}<p class="note">${OPEN==='save'?'Each leak is read from this store’s own numbers (its own past, or its own average), never from other brands.':'Each item is something this store already does well. Amounts assume more of the same traffic, at this store’s own value per add-to-cart.'} Every number is approximate and <i>coincides with</i> the pattern, it is not a promise.${o.ga4?' '+esc(o.ga4)+'.':''}</p></div>`:''}
-   <div class="rev"><svg viewBox="0 0 840 166">${bars}</svg><p class="note" style="margin:2px 0 6px">Net sales per month (Shopify)${ms.some(m=>m.days<28)?' · * month so far':''}. Last checked ${fd(o.window[1])}${o.stock_day?' · stock read '+fd(o.stock_day):''}.</p></div>`;
+   <div id="kx" aria-live="polite"></div>
+   <div class="rev"><h3>Net sales per month</h3><p class="note">Net sales per month (Shopify)${ms.some(m=>m.days<28)?' · * month so far':''}. Last checked ${fd(o.window[1])}${o.stock_day?' · stock read '+fd(o.stock_day):''}.</p>
+    <div class="cw"><svg viewBox="0 0 840 172" role="group" aria-label="Net sales per month">${bars}<line x1="0" x2="840" y1="146.5" y2="146.5" class="c-base"/></svg></div><div id="mdet"></div></div>
+   <div id="ops"></div>`;
+  if(!$('#asof').textContent)$('#asof').textContent='Data to '+fd(o.window[1]);
+  drawKx();drawOps();paintTiles();paintMonth();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b)return;OPEN=OPEN===b.dataset.o?null:b.dataset.o;drawMoney()});
+// the trend behind one money item: one or two lines, every point clickable, the week it changed marked
+function serChart(se){
+  if(!se||!se.a||se.a.length<3)return '';
+  const n=se.a.length,all=se.a.concat(se.b||[]),pc=se.unit==='%',f=v=>pc?(v*100).toFixed(1)+'%':nf(v);
+  let lo=pc&&se.b?Math.min(...all):0,hi=Math.max(...all,1e-9);const pad=(hi-lo)*.12||hi*.1;if(pc&&se.b)lo=Math.max(0,lo-pad);hi+=pad;
+  const X0=8,X1=430,Y0=18,Y1=140,x=i=>X0+(X1-X0)*i/(n-1),y=v=>Y1-(v-lo)/(hi-lo)*(Y1-Y0),pts=a=>a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const w=(X1-X0)/(n-1),m=se.mark;
+  const hits=se.a.map((v,i)=>`<g ${mk(se.x[i],kv([[esc(se.a_name||'value'),f(v)],se.b?[esc(se.b_name||'compare'),f(se.b[i])]:null,se.b?['Gap',(pc?((v-se.b[i])*100).toFixed(1)+' pts':nf(v-se.b[i]))]:null])+(i===m?`<p>This is where the change starts (${esc(se.mark_label||'change')}).</p>`:''),`${se.x[i]}: ${f(v)}`)}><rect class="hit" x="${x(i)-w/2}" y="0" width="${w}" height="158"/><circle cx="${x(i)}" cy="${y(v)}" r="${i===n-1||i===m?3.2:2}" class="c-main"/></g>`).join('');
+  const tick=[0,m,n-1].filter((v,i,a)=>v!=null&&a.indexOf(v)===i&&(v===m||m==null||Math.abs(v-m)>n/9));
+  return `<div class="ser"><h4>${esc(se.title)}</h4><div class="cw"><svg viewBox="0 0 560 166" role="group" aria-label="${esc(se.title)}">
+    <line x1="${X0}" x2="${X1}" y1="${Y1+.5}" y2="${Y1+.5}" class="c-base"/>
+    ${m!=null?`<line x1="${x(m)}" x2="${x(m)}" y1="${Y0-8}" y2="${Y1}" class="s-mk"/><text x="${x(m)+5}" y="${Y0-1}" class="s-ml">${esc(se.mark_label||'change')}</text>`:''}
+    ${se.b?`<polyline points="${pts(se.b)}" class="s-b"/><text x="${X1+8}" y="${y(se.b[n-1])+4}" class="s-lb">${esc(se.b_name)} ${f(se.b[n-1])}</text>`:''}
+    <polyline points="${pts(se.a)}" class="s-a"/><text x="${X1+8}" y="${y(se.a[n-1])+(se.b&&Math.abs(y(se.a[n-1])-y(se.b[n-1]))<13?(se.a[n-1]<se.b[n-1]?16:-8):4)}" class="s-la">${se.b?esc(se.a_name)+' ':''}${f(se.a[n-1])}</text>
+    <text x="${X0}" y="${y(se.a[0])-8}" class="c-tx">${f(se.a[0])}</text>
+    ${tick.map(i=>`<text x="${x(i)}" y="158" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="c-ax">${esc(se.x[i])}</text>`).join('')}${hits}</svg></div></div>`;
+}
+function paintTiles(){document.querySelectorAll('#money button.tile').forEach(b=>{const on=b.dataset.o===OPEN||b.dataset.o===KXS;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+// the full list for one group: ranked as the engine sent it, bar = size against the biggest in the list
+function drawOps(){
+  const o=OPP,el=$('#ops');if(!o||!el)return;
+  const all=o.items||[],a=all.filter(i=>i.type===OPEN),sv=all.filter(i=>i.type==='save').length,gr=all.length-sv;
+  const mag=i=>Math.abs(i.value_month??i.value_once??0),big=Math.max(1,...a.map(mag));
+  const list=a.length?`<div class="opl">${a.map((i,n)=>{const once=i.value_month==null;
+    return `<details class="op ${i.type==='save'?'sv':'gr'}${once?' once':''}" data-i="${all.indexOf(i)}"><summary><span class="rk">${n+1}</span><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}${sureChip(i)}</small></span>
+     <button type="button" class="amt" title="How this amount is worked out" ${pop(amtT(i),`<p>${esc(i.basis)}</p>`+kv([['This item',amtT(i)],['Biggest in this list',inr(big)],['Bar length',Math.round(mag(i)/big*100)+'% of the biggest']])+(once?'<p>This happened once. It is context, not a monthly figure.</p>':''))}><b>${amtT(i)}</b><span class="rb"><i style="width:${Math.max(2,Math.round(mag(i)/big*100))}%"></i></span></button>${CH}</summary>
+     <div class="opb"><div class="do"><h4>Do this</h4>${i.do?`<p class="dh">${esc(i.do)}</p>`:''}<p>${esc(i.action)}</p></div>${serChart(i.series)}
+      <h4>What we saw</h4><p>${esc(i.pattern)}</p>${(i.facts||[]).length?`<ul>${i.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+      <h4>How it’s priced</h4><p>${esc(i.basis)}</p>
+      ${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}">Diagnose this page step by step</button><div class="dxo"></div>`:''}</div></details>`}).join('')}</div>`
+    :'<p class="note">Nothing found here this month.</p>';
+  el.innerHTML=`<div class="oph"><h3>${OPEN==='save'?`Leaks to fix (${sv})`:`Already working, do more (${gr})`}</h3><div class="seg" role="group" aria-label="Which list"><button type="button" data-g="save" aria-pressed="${OPEN==='save'}">Savings</button><button type="button" data-g="grow" aria-pressed="${OPEN==='grow'}">Unlock</button></div></div>
+   ${list}<p class="note" style="margin-top:10px">${OPEN==='save'?'Each leak is read from this store’s own numbers (its own past, or its own average), never from other brands.':'Each item is something this store already does well. Amounts assume more of the same traffic, at this store’s own value per add-to-cart.'} Every number is approximate and <i>coincides with</i> the pattern, it is not a promise.${o.ga4?' '+esc(o.ga4)+'.':''}</p>`;
+}
+// what stands behind each headline number, from the payload itself
+function drawKx(){
+  const o=OPP,el=$('#kx');if(!o||!el)return;
+  if(!KXS){el.innerHTML='';return}
+  const L=o.last30||{},w=o.window||[],win=`Data read: ${fd(w[0])} – ${fd(w[1])}.`;
+  let h;
+  if(KXS==='rev')h=`<h3>Revenue, last 30 days: ${inr(L.net_sales)}</h3><p>Net sales from Shopify over the last 30 days of data, across ${nf(L.orders)} orders. ${win}</p>
+    <p><b>${inr(L.per_cart)} per add-to-cart</b> is this store’s own value of one add-to-cart. Items priced from add-to-carts use this figure.</p>`;
+  else{const a=(o.items||[]).filter(i=>i.type===KXS),sum=a.reduce((s,i)=>s+(i.value_month||0),0),once=a.some(i=>i.value_month==null),tot=KXS==='save'?o.save_month:o.grow_month;
+    h=`<h3>${KXS==='save'?'Potential savings':'Revenue to unlock'}: ~${inr(tot)} /month</h3><p>The engine’s monthly total for the ${a.length} ${KXS==='save'?`leak${a.length===1?'':'s'} it found`:`thing${a.length===1?'':'s'} already working`}. ${win}</p>
+    ${a.length?`<table>${a.map(i=>`<tr><td>${esc(i.title)}</td><td class="n">${amtT(i)}</td></tr>`).join('')}</table><p>The monthly amounts listed add up to ${inr(sum)}.${once?' Amounts marked “that time” happened once and are not a monthly figure.':''}</p>`:''}
+    <p>Where an item is priced from add-to-carts, it uses this store’s ${inr(L.per_cart)} per add-to-cart. Open any item below for its own “How it’s priced”.</p>`}
+  el.innerHTML=`<div class="kx">${h}<button type="button" class="xb" data-act="kxclose" aria-label="Close explanation">${XI}</button></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b)return;const k=b.dataset.o;
+  if(k!=='rev'&&OPEN!==k){OPEN=k;drawOps();KXS=k}else KXS=KXS===k?null:k;
+  drawKx();paintTiles()});
+// "Why" in the briefing: switch to the item's list, open it, bring it into view
+function openItem(n){const i=OPP&&(OPP.items||[])[n];if(!i)return;
+  if(OPEN!==i.type){OPEN=i.type;drawOps();paintTiles()}
+  const d=document.querySelector(`#ops details.op[data-i="${n}"]`);if(!d)return;
+  d.open=true;d.scrollIntoView({block:'center'});d.querySelector('summary').focus({preventScroll:true})}
+// month bars: click selects the month, shows what is behind the bar, and filters the event log to it
+document.addEventListener('click',e=>{const g=e.target.closest('[data-mi]');if(!g)return;const i=+g.dataset.mi;MSEL=MSEL===i?null:i;paintMonth()});
+function paintMonth(){
+  const sv=$('#money .rev svg'),d=$('#mdet');
+  const m=MSEL==null?null:MS[MSEL];FILT.month=m?m.month:null;
+  if(sv){sv.classList.toggle('has-sel',!!m);sv.querySelectorAll('[data-mi]').forEach(g=>{const on=!!m&&+g.dataset.mi===MSEL;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)})}
+  if(d){if(!m)d.innerHTML='<p class="note">Click a month to see what is behind its bar and to show only that month’s events below.</p>';
+    else{const n=mainEvs().filter(el=>inMonth(el,m.month)).length,lab=ml(m.month);
+      d.innerHTML=`<div class="kp"><div><span>Net sales, ${lab}</span><b>${inr(m.net)}</b></div><div><span>Gross sales</span><b>${inr(m.gross)}</b></div><div><span>Orders</span><b>${m.orders==null?'–':nf(m.orders)}</b></div><div><span>Days counted</span><b>${m.days==null?'–':esc(m.days)}</b></div></div>
+       <p class="note">${isPart(m)?'Month so far. ':''}${n} event${n===1?'':'s'} overlap${n===1?'s':''} ${lab}. The event list below now shows only ${n===1?'that one':'those'}. <button type="button" class="lnk" data-act="mgo">Go to events</button> · <button type="button" class="lnk" data-act="mclear">Show all months</button></p>`}}
+  applyFilter();
+}
 
 // ---- Page diagnose: this page vs the rest of the store, week by week (one call to diag-diagnose ?page=)
 document.addEventListener('click',async ev=>{
@@ -325,11 +718,13 @@ function diagnosePage(j){
   // 1. chart
   const mx=Math.max(...W.map(w=>Math.max(w.rate,w.rest)))*1.15,bw=840/W.length,y=v=>150-v/mx*140;
   const line=k=>W.map((w,i)=>`${i?'L':'M'}${(i*bw+bw/2).toFixed(1)},${y(w[k]).toFixed(1)}`).join(' ');
-  const svg=`<svg viewBox="0 0 840 180">${W.map((w,i)=>w.peak?`<rect x="${i*bw}" y="6" width="${bw}" height="146" fill="#1c1a12"/>`:'').join('')}
-    ${brk?`<rect x="${W.indexOf(brk)*bw}" y="6" width="${840-W.indexOf(brk)*bw}" height="146" fill="#2a1717" opacity=".6"/>`:''}
-    <path d="${line('rest')}" fill="none" stroke="#8e8c9a" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('rate')}" fill="none" stroke="#8b6bf7" stroke-width="2.5"/>
-    ${W.map((w,i)=>i%3?'':`<text x="${i*bw+bw/2}" y="172" text-anchor="middle" font-size="11" fill="#8e8c9a">${sd(w.start)}</text>`).join('')}</svg>
-    <p class="lg"><i style="background:#8b6bf7"></i>this page <i style="background:#8e8c9a"></i>rest of the store <i style="background:#1c1a12;border:1px solid #5a4a1c"></i>sale / peak weeks (engine) ${brk?'<i style="background:#2a1717;border:1px solid #6b2d2d"></i>edge lost':''}</p>`;
+  const svg=`<div class="cw"><svg viewBox="0 0 840 180" role="group" aria-label="Add-to-cart rate per week, this page against the rest of the store">${W.map((w,i)=>w.peak?`<rect x="${i*bw}" y="6" width="${bw}" height="146" class="c-peak"/>`:'').join('')}
+    ${brk?`<rect x="${W.indexOf(brk)*bw}" y="6" width="${840-W.indexOf(brk)*bw}" height="146" class="c-lost" opacity=".7"/>`:''}
+    <path d="${line('rest')}" class="l-rest"/><path d="${line('rate')}" class="l-main"/>
+    ${W.map((w,i)=>{const cx=(i*bw+bw/2).toFixed(1),wl=sd(w.start)+' – '+sd(w.end);
+      return `<g ${mk('Week '+wl,kv([['Visits to this page',nf(w.pv)],['Share of store visits',(w.share*100).toFixed(0)+'%'],['Add to cart, this page',pp(w.rate)],['Add to cart, rest of store',pp(w.rest)],['Edge over the rest',pt(w.edge)],w.peak?['Sale / peak week','yes']:null,brk&&w.w<=brk.w?['Edge lost','yes']:null]),`Week ${wl}: this page ${pp(w.rate)}, rest of store ${pp(w.rest)}`)}><rect class="hit" x="${i*bw}" y="0" width="${bw}" height="156"/><circle cx="${cx}" cy="${y(w.rest).toFixed(1)}" r="3.5" class="d-rest"/><circle cx="${cx}" cy="${y(w.rate).toFixed(1)}" r="4.5" class="d-main"/></g>`}).join('')}
+    ${W.map((w,i)=>i%3?'':`<text x="${i*bw+bw/2}" y="172" text-anchor="middle" class="c-ax">${sd(w.start)}</text>`).join('')}</svg></div>
+    <p class="lg"><i class="ln s-main"></i>this page <i class="dash"></i>rest of the store <i class="s-peak"></i>sale / peak weeks (engine) ${brk?'<i class="s-lost"></i>edge lost':''}</p><p class="note">Each point is one week. Click a week for its numbers.</p>`;
   html.push(`<div class="st"><h3><i>1</i>Add-to-cart, week by week</h3><p>Visitors who land on <b>${esc(j.page)}</b> vs visitors who land anywhere else, last 26 weeks (to ${fd(j.last)}).</p>${svg}</div>`);
   // 2. its usual edge and when it went
   const rec=W.filter(w=>brk&&w.w<=brk.w),rv=rec.reduce((a,w)=>a+w.pv,0),recEdge=rv?rec.reduce((a,w)=>a+w.edge*w.pv,0)/rv:null;
@@ -350,16 +745,192 @@ function diagnosePage(j){
     (sc.discounts||[]).forEach(x=>{[['starts','started'],['ends','ended']].forEach(([k,l])=>{const d=(x[k]||'').slice(0,10);if(d>=a&&d<=z)rows.push([d,'discount '+l,x.title,hit(x.title)])})});
     rows.sort((p,q)=>p[0]<q[0]?-1:1);const grp={};rows.forEach(r=>{const k=r[0]+'|'+r[1];(grp[k]??={d:r[0],c:r[1],w:new Set(),h:false});grp[k].w.add(r[2]||'(untitled)');grp[k].h||=r[3]});
     const G=Object.values(grp);
-    html.push(`<div class="st"><h3><i>4</i>What changed in the store around ${sd(brk.start)}</h3><p class="note">Read live from Shopify, read-only, ${fd(a)} – ${fd(z)}. Rows naming this product or the live theme are in white.</p>
+    html.push(`<div class="st"><h3><i>4</i>What changed in the store around ${sd(brk.start)}</h3><p class="note">Read live from Shopify, read-only, ${fd(a)} – ${fd(z)}. Rows naming this product or the live theme are in bold.</p>
      ${G.length?`<table><tr><th>Day</th><th>Change</th><th>What</th></tr>${G.slice(0,30).map(g=>`<tr class="${g.h?'past':'calm'}"><td>${fd(g.d)}</td><td>${esc(g.c)}</td><td>${esc([...g.w].slice(0,3).join(', '))}${g.w.size>3?` +${g.w.size-3}`:''}</td></tr>`).join('')}</table>`:'<p>No changes logged in this window.</p>'}
      <p class="note">A change on these dates <i>coincides with</i> the drop. It is not proof it caused it.</p></div>`)}
   else if(brk)html.push(`<div class="st"><h3><i>4</i>What changed in the store</h3><p class="note">${sc.missing?'The store has not approved reading its change history yet.':esc(sc.error||'Not available.')}</p></div>`);
   // result
   // ₹: the last 4 weeks, edge gap vs usual, scaled to 30 days (same rule as the money finder, so both show one number)
+  let res='';
   if(brk){const l4=W.slice(-2),lost=l4.reduce((a,w)=>a+w.pv*(usual-w.edge),0),wk=2,mo=lost/14*30*per;
-    html.push(`<div class="st v"><h3>Result</h3><p>This page used to add to cart <b>${pt(usual)}</b> above the rest of the store. Since <b>${sd(brk.start)}</b> it runs <b>${pt(recEdge)}</b>: it lost its edge${recEdge<0?' and now converts below the average page':''}.</p>
+    res=`<div class="st v vd"><h3>Result</h3><p class="vh">This page used to add to cart <b>${pt(usual)}</b> above the rest of the store. Since <b>${sd(brk.start)}</b> it runs <b>${pt(recEdge)}</b>: it lost its edge${recEdge<0?' and now converts below the average page':''}.</p>
      <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/14*30)} fewer add-to-carts a month, at the last 2 weeks’ pace).</p>
-     <p class="note">Everything here <i>coincides with</i> the drop; none of it is proven to have caused it. Check the white rows in step 4 first.</p></div>`)}
-  return html.join('');
+     <p class="note">Everything here <i>coincides with</i> the drop; none of it is proven to have caused it. Check the bold rows in step 4 first.</p></div>`}
+  return res+working(html.join(''),!brk);
 }
+
+// ===== dashboard layer: KPI cards, trend chart, sources, pages, actions and events, every one opening a drawer =====
+let DATA=null,R=30,CMP='prev',CM='net',TAB='save',SORT={k:'v',d:-1},EF='all',FIRST=true,EVS=[];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KP=['net','orders','visits','conv','aov','atc'];
+const S=(a,lo,hi)=>{let s=0;for(let i=Math.max(0,lo);i<hi;i++)s+=a[i]||0;return s};
+const MV={net:(d,a,b)=>S(d.net,a,b),orders:(d,a,b)=>S(d.orders,a,b),visits:(d,a,b)=>S(d.visits,a,b),
+  conv:(d,a,b)=>S(d.orders,a,b)/(S(d.visits,a,b)||1),aov:(d,a,b)=>S(d.net,a,b)/(S(d.orders,a,b)||1),atc:(d,a,b)=>S(d.carts,a,b)/(S(d.visits,a,b)||1)};
+const MF={net:inr,orders:v=>nf(Math.round(v)),visits:v=>nf(Math.round(v)),conv:v=>(v*100).toFixed(2)+'%',aov:v=>inr(Math.round(v)),atc:v=>(v*100).toFixed(1)+'%',n:v=>nf(Math.round(v)),p:v=>(v*100).toFixed(1)+'%'};
+const ML={net:'Revenue',orders:'Orders',visits:'Visitors',conv:'Conversion',aov:'Order value',atc:'Add-to-cart'};
+const HOW={net:'Net sales from Shopify: gross sales minus discounts and returns.',orders:'Orders placed on the online store, every checkout.',
+  visits:'Sessions counted by Shopify. Shopify changed how it counts sessions in Sep 2026, so a last-year comparison of visitors is not like for like.',
+  conv:'Orders divided by visitors.',aov:'Net sales divided by orders.',atc:'Share of visits that added something to the cart.'};
+const EM={net:'orders',orders:'orders',aov:'orders',visits:'sessions',conv:'conversion',atc:'conversion'};
+const dd=()=>OPP.daily,ND=()=>dd().days,off=()=>CMP==='year'?364:R;
+const dISO=i=>new Date(Date.parse(dd().from+'T00:00:00Z')+i*864e5).toISOString().slice(0,10);
+const dS=i=>new Date(Date.parse(dd().from+'T00:00:00Z')+i*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const cur=k=>MV[k](dd(),ND()-R,ND()),prv=k=>MV[k](dd(),ND()-R-off(),ND()-off());
+const ser=(k,o=0)=>Array.from({length:R},(_,j)=>{const i=ND()-R-o+j;return MV[k](dd(),i,i+1)});
+const serX=(x,f,o=0)=>Array.from({length:R},(_,j)=>{const i=ND()-R-o+j;return f==='a'?(x.a[i]||0)/(x.v[i]||1):x.v[i]||0});
+const labs=()=>Array.from({length:R},(_,j)=>dS(ND()-R+j));
+const cmpL=()=>CMP==='year'?'same days last year':'previous '+R+' days';
+const dl=(c,p)=>{if(!p||!isFinite(c/p))return '<span class="dl">no data</span>';const x=c/p-1,up=x>=0;
+  return `<span class="dl ${Math.abs(x)<.005?'':up?'g':'b'}" title="vs ${cmpL()}">${up?'↑':'↓'} ${x>=9?Math.round(c/p)+'×':Math.abs(x*100).toFixed(Math.abs(x)<.1?1:0)+'%'}</span>`};
+function spark(a){const w=120,h=32,mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1,n=Math.max(1,a.length-1);
+  const p=a.map((v,i)=>(i/n*w).toFixed(1)+','+(h-3-(v-mn)/r*(h-6)).toFixed(1)).join(' ');
+  return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon class="fl" points="0,${h} ${p} ${w},${h}"/><polyline class="ln" points="${p}"/></svg>`}
+const CU={};
+function countUp(){document.querySelectorAll('[data-cu]').forEach(el=>{const k=el.dataset.cu,to=+el.dataset.v,f=MF[el.dataset.f]||MF.n,from=CU[k]??0;CU[k]=to;
+  if(RM||from===to){el.textContent=f(to);return}const t0=performance.now();
+  (function st(n){const p=Math.min(1,(n-t0)/550),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1&&el.isConnected)requestAnimationFrame(st)})(t0)})}
+function slide(){document.querySelectorAll('.sg').forEach(g=>{const b=g.querySelector('[aria-pressed=true]'),i=g.querySelector(':scope>i');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`})}
+const sg=(attr,cur,opts,label)=>`<div class="sg" role="group" aria-label="${label}">${opts.map(o=>`<button type="button" data-${attr}="${o[0]}" aria-pressed="${o[0]==cur}">${o[1]}</button>`).join('')}<i></i></div>`;
+const inf=(t,h)=>`<button type="button" class="inf" aria-label="About ${esc(t)}" ${pop(t,h)}>i</button>`;
+
+// one line chart: this period, the compared period, a crosshair that follows the cursor, events as dots on the baseline
+const CHS={};
+function bigChart(id,a,b,lb,f,o={}){
+  const W=800,H=o.h||250,X0=6,X1=794,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
+  let hi=Math.max(...all,1e-9),lo=o.rate?Math.min(...all):0;const pad=(hi-lo)*.1||hi*.1;hi+=pad;if(o.rate)lo=Math.max(0,lo-pad);
+  const x=i=>X0+(X1-X0)*i/Math.max(1,n-1),y=v=>Y1-((isFinite(v)?v:lo)-lo)/(hi-lo)*(Y1-Y0);
+  const P=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
+  CHS[id]={a,b,lb,f,x,y,n,X0,X1,W,click:o.click};
+  const gl=[.5,1].map(t=>{const v=lo+(hi-pad-lo)*t;return `<line class="gl" x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/><text x="${X0+2}" y="${y(v)-5}" class="c-ax">${f(v)}</text>`}).join('');
+  const tk=[...new Set([0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1])].map((i,j,arr)=>`<text x="${x(i)}" y="${H-10}" text-anchor="${j===0?'start':j===arr.length-1?'end':'middle'}" class="c-ax">${esc(lb[i])}</text>`).join('');
+  const em=(o.marks||[]).map(m=>`<circle class="em ${m.dir}" cx="${x(m.i)}" cy="${Y1}" r="5.5" data-ev="${m.ev}" tabindex="0" role="button" aria-label="${esc(m.t)}"><title>${esc(m.t)}</title></circle>`).join('');
+  return `<div class="cwrap" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Trend')}">
+    <defs><linearGradient id="gr-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-main)" stop-opacity=".22"/><stop offset="1" stop-color="var(--c-main)" stop-opacity="0"/></linearGradient></defs>
+    ${gl}<line class="gl" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/>
+    <path class="ar" d="${P(a)}L${x(n-1)},${Y1}L${X0},${Y1}Z" fill="url(#gr-${id})"/>${b?`<path class="lb" d="${P(b)}"/>`:''}<path class="la" pathLength="1" d="${P(a)}"/>
+    <line class="xh" y1="${Y0-6}" y2="${Y1}"/><circle class="xd" r="4.5"/>${tk}${em}</svg><div class="tt" hidden></div></div>`;
+}
+function chMove(ev){const w=ev.target.closest&&ev.target.closest('.cwrap');document.querySelectorAll('.cwrap.on').forEach(c=>{if(c!==w){c.classList.remove('on');c.querySelector('.tt').hidden=true}});
+  if(!w)return null;const c=CHS[w.dataset.ch],svg=w.querySelector('svg'),r=svg.getBoundingClientRect(),sc=r.width/c.W;
+  const i=Math.max(0,Math.min(c.n-1,Math.round(((ev.clientX-r.left)/sc-c.X0)/(c.X1-c.X0)*(c.n-1))));
+  const xh=w.querySelector('.xh'),xd=w.querySelector('.xd'),tt=w.querySelector('.tt');
+  xh.setAttribute('x1',c.x(i));xh.setAttribute('x2',c.x(i));xd.setAttribute('cx',c.x(i));xd.setAttribute('cy',c.y(c.a[i]));w.classList.add('on');
+  tt.hidden=false;tt.innerHTML=`<b>${esc(c.lb[i])}</b><span><em>This period</em>${c.f(c.a[i])}</span>${c.b?`<span><em>Compared</em>${c.f(c.b[i])}</span>`:''}`;
+  const tw=tt.offsetWidth,px=c.x(i)*sc;tt.style.left=Math.max(0,Math.min(r.width-tw,px+(px>r.width/2?-tw-12:12)))+'px';
+  return {c,i}}
+document.addEventListener('mousemove',chMove);
+
+const pgName=(p,x)=>x&&x.title||p.replace(/^\/(products|pages|collections)\//,'').replace(/-/g,' ')||'Home page';
+const evT=d=>`${M[d.metric]||d.metric} ${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%`;
+const evD=d=>d.start_date===d.end_date?fd(d.start_date):fd(d.start_date)+' – '+fd(d.end_date);
+const evDir=d=>d.direction==='dip'||d.direction==='jump'?d.direction:(+d.size_pct<0?'dip':'jump');
+const evRow=(d,i)=>`<button type="button" class="rw" data-ev="${i}"><span class="rk"></span><span class="rt">${M[d.metric]||esc(d.metric)} <span class="${d.size_pct<0?'neg':'pos'}">${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%</span><span class="tg ${evDir(d)}">${K[d.kind]||esc(d.kind||'')}</span><small>${evD(d)} · ${esc(short(d))}</small></span><span class="rv"><small>Grade</small> ${esc(d.grade||'–')}</span>${CH}</button>`;
+const itRow=(i,n,big)=>{const all=OPP.items,v=Math.abs(i.value_month??i.value_once??0);
+  return `<button type="button" class="rw" data-it="${all.indexOf(i)}"><span class="rk">${n+1}</span><span class="rt">${esc(i.do||i.title)}<small><span class="tg ${i.sure==='high'?'high':i.sure==='low'?'low':''}" style="margin:0 6px 0 0">${sureL(i)}</span>${esc(i.title)}</small></span><span class="rv">${i.value_month!=null?'~'+inr(i.value_month)+'<small>/mo</small>':inr(i.value_once)+'<small> once</small>'}${big?`<span class="br${i.type==='save'?' w':''}"><i style="width:${Math.max(3,Math.round(v/big*100))}%"></i></span>`:''}</span>${CH}</button>`};
+
+function trendHtml(){const k=CM,lo=ND()-R,first=dISO(lo),last=dISO(ND()-1);
+  const marks=EVS.map((d,n)=>({d,n})).filter(x=>x.d.metric===EM[k]&&x.d.start_date<=last&&x.d.end_date>=first).map(x=>({i:Math.max(0,Math.round((Date.parse(x.d.start_date)-Date.parse(first))/864e5)),ev:x.n,dir:evDir(x.d),t:evT(x.d)+' · '+evD(x.d)}));
+  return bigChart('main',ser(k),ser(k,off()),labs(),MF[k],{rate:k==='conv'||k==='atc'||k==='aov',marks,click:i=>dayDw(ND()-R+i),label:ML[k]+' per day',h:300})
+   +`<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span><span><i class="l3"></i>Dip</span><span><i class="l4"></i>Jump</span></div>`}
+function tabHtml(){const it=OPP.items||[];
+  if(TAB==='ev'){const a=EVS.map((d,i)=>({d,i})).filter(x=>EF==='all'||evDir(x.d)===EF);return a.length?a.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">No events match.</p>'}
+  const a=it.filter(i=>i.type===TAB),big=Math.max(1,...a.map(i=>Math.abs(i.value_month??0)));
+  return a.length?a.map((i,n)=>itRow(i,n,big)).join(''):'<p class="emp">Nothing found here this month.</p>'}
+function pagesHtml(){const P=dd().pages||{},a=ND()-R,b=ND(),o=off(),V=Math.max(1,...Object.values(P).map(x=>S(x.v,a,b))),A=Math.max(.0001,...Object.values(P).map(x=>S(x.a,a,b)/(S(x.v,a,b)||1)));
+  const rows=Object.entries(P).map(([p,x])=>{const v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);return {p,x,v,dv:pv?v/pv-1:0,r,dr:r-pr,pv}}).filter(x=>x.v>0)
+    .sort((x,y)=>(x[SORT.k]-y[SORT.k])*SORT.d).slice(0,10);
+  const th=(k,l)=>`<button type="button" class="th" data-sort="${k}" ${SORT.k===k?`aria-sort="${SORT.d<0?'descending':'ascending'}"`:''}>${l}</button>`;
+  return `<div class="tb"><div class="tr hd"><span>Page</span>${th('v','Visits')}${th('dv','Change')}${th('r','Add-to-cart')}${th('dr','Change')}<span></span></div><div id="pgt">${rows.map(x=>`<button type="button" class="tr" data-pg="${esc(x.p)}" data-key="${esc(x.p)}">
+    <span class="pgn" title="${esc(x.p)}">${esc(pgName(x.p,x.x))}</span><span class="cell"><b>${nf(x.v)}</b><span class="br"><i style="width:${Math.max(2,x.v/V*100)}%"></i></span></span><span>${x.pv?dl(x.v,x.pv):'<span class="dl">new</span>'}</span>
+    <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span>${CH}</button>`).join('')}</div></div>`}
+function srcHtml(){const Sx=dd().sources||{},a=ND()-R,b=ND(),o=off(),tot=Object.values(Sx).reduce((t,x)=>t+S(x.v,a,b),0)||1;
+  const parts=Object.entries(Sx).map(([k,x])=>({k,x,v:S(x.v,a,b),pv:S(x.v,a-o,b-o),r:S(x.a,a,b)/(S(x.v,a,b)||1)})).filter(p=>p.v>0).sort((p,q)=>q.v-p.v);let c=0;
+  return `<div class="srcw"><svg class="dn" viewBox="0 0 42 42" role="img" aria-label="Share of visits by source">${parts.map((p,i)=>{const sh=p.v/tot*100,s=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="var(--k${i%6})" stroke-width="5" stroke-dasharray="${sh.toFixed(2)} ${(100-sh).toFixed(2)}" stroke-dashoffset="${(25-c).toFixed(2)}" data-src="${esc(p.k)}"><title>${esc(p.k)} ${sh.toFixed(0)}%</title></circle>`;c+=sh;return s}).join('')}
+    <text x="21" y="21" class="dn-n">${tot>=1e5?(tot/1e5).toFixed(1)+' L':nf(tot)}</text><text x="21" y="25.5" class="dn-l">visits</text></svg>
+   <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}</b><span>${(p.v/tot*100).toFixed(0)}% · ${(p.r*100).toFixed(0)}% cart</span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
+
+function drawDash(){
+  const el=$('#dash');if(!OPP||!OPP.daily){el.innerHTML='<div class="pn"><p class="emp">No numbers yet. The first pull finishes within a day of installing.</p></div>';return}
+  EVS=((DATA&&DATA.detections)||[]).filter(x=>x.kind!=='blip');
+  const it=OPP.items||[],top=it.filter(i=>i.value_month!=null).sort((a,b)=>b.value_month-a.value_month).slice(0,4),sv=it.filter(i=>i.type==='save').length,gr=it.filter(i=>i.type==='grow').length;
+  el.classList.toggle('first',FIRST);
+  el.innerHTML=`<div class="kg">${KP.map((k,i)=>`<div class="cd" role="button" tabindex="0" data-k="${k}" style="--i:${i}"><span class="kl">${ML[k]}${inf(ML[k],`<p>${HOW[k]}</p><p>Last ${R} days against the ${cmpL()}.</p>`)}</span><b class="kn" data-cu="${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}${spark(ser(k))}</div>`).join('')}</div>
+   <div class="g2"><section class="pn" style="--i:6"><div class="ph"><h3>Trend</h3>${inf('Trend','<p>One point per day. Hover for the day, click a point for that day, click a dot for the event behind it.</p>')}<span class="sp"></span>${sg('cm',CM,[['net','Revenue'],['orders','Orders'],['visits','Visitors'],['conv','Conversion']],'Metric')}</div><div id="mch">${trendHtml()}</div></section>
+    <section class="pn" style="--i:7"><div class="ph"><h3>Do this week</h3>${inf('Do this week','<p>The biggest items by rupees a month, from this store’s own numbers. Amounts are approximate and <i>coincide with</i> the pattern; they are not a promise.</p>')}</div>${top.length?top.map((i,n)=>itRow(i,n)).join(''):'<p class="emp">Nothing to act on right now.</p>'}</section></div>
+   <div class="g3"><section class="pn" style="--i:8"><div class="ph"><h3>Traffic sources</h3>${inf('Traffic sources','<p>Where visits came from, as Shopify reads the referrer. “Direct” has no referrer and includes many ad clicks. “cart” is the share that added to cart.</p>')}</div>${srcHtml()}</section>
+    <section class="pn" style="--i:9"><div class="ph"><h3>Top pages</h3>${inf('Top pages','<p>Landing pages by visits in this period. Click a column to sort, a row for its trend.</p>')}</div><div id="pgw">${pagesHtml()}</div></section></div>
+   <section class="pn full" style="--i:10"><div class="ph">${sg('tab',TAB,[['save',`Fix · ~${inr(OPP.save_month)}`],['grow',`Grow · ~${inr(OPP.grow_month)}`],['ev',`Events · ${EVS.length}`]],'List')}<span class="sp"></span><span id="efw"></span></div><div class="scr" id="tabl">${tabHtml()}</div></section>`;
+  paintEf();countUp();requestAnimationFrame(slide);
+  if(FIRST){FIRST=false;setTimeout(()=>el.classList.remove('first'),1400)}
+}
+function paintEf(){const w=$('#efw');if(w)w.innerHTML=TAB==='ev'?sg('ef',EF,[['all','All'],['dip','Dips'],['jump','Jumps']],'Direction'):inf(TAB==='save'?'Fix':'Grow',TAB==='save'?'<p>Leaks read from this store’s own past. Bar = size against the biggest.</p>':'<p>Things this store already does well. “once” items happened one time and are context.</p>');requestAnimationFrame(slide)}
+
+// ---- drawer: every drill-down opens here, with a breadcrumb back
+const DS=[];
+function paintDw(){const d=DS[DS.length-1],w=$('#dw');if(!d){w.classList.remove('on');document.body.style.overflow='';return}
+  w.querySelector('.bc').innerHTML=`<button type="button" data-bc="-1">Dashboard</button>`+DS.map((x,i)=>' › '+(i===DS.length-1?`<span>${esc(x.c)}</span>`:`<button type="button" data-bc="${i}">${esc(x.c)}</button>`)).join('');
+  const b=w.querySelector('.dw-b');b.innerHTML=d.html;b.scrollTop=0;b.style.animation='none';void b.offsetWidth;b.style.animation='';
+  w.classList.add('on');document.body.style.overflow='hidden';if(d.after)d.after(b);w.querySelector('.dw-x').focus({preventScroll:true})}
+function openDw(c,html,after){DS.push({c,html,after});paintDw()}
+function closeDw(to){DS.length=to==null?0:to+1;hidePop();paintDw()}
+const moneyFor=f=>{const a=(OPP.items||[]).filter(f);return a.length?`<h4>What to do about it</h4>${a.map((i,n)=>itRow(i,n)).join('')}`:''};
+function kpiDw(k){const c=cur(k),p=prv(k),first=dISO(ND()-R),evs=EVS.map((d,i)=>({d,i})).filter(x=>x.d.metric===EM[k]&&x.d.end_date>=first);
+  openDw(ML[k],`<p class="ey">Last ${R} days vs ${cmpL()}</p><h2>${ML[k]}</h2><div class="big"><b>${MF[k](c)}</b>${dl(c,p)}</div>
+   <div class="pn">${bigChart('dk',ser(k),ser(k,off()),labs(),MF[k],{rate:k!=='net'&&k!=='orders'&&k!=='visits',click:i=>dayDw(ND()-R+i),h:230})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
+   ${kv([['This period',MF[k](c)],['Compared period',MF[k](p)],['Best day',MF[k](Math.max(...ser(k)))],['Worst day',MF[k](Math.min(...ser(k)))]])}
+   <details class="more"><summary>How it’s counted</summary><p>${HOW[k]}</p></details>
+   <h4>Events in this period</h4>${evs.length?evs.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">Nothing unusual in this period.</p>'}`)}
+function dayDw(i){const o=off(),d=dd(),iso=dISO(i),evs=EVS.map((e,n)=>({d:e,i:n})).filter(x=>x.d.start_date<=iso&&x.d.end_date>=iso);
+  openDw(fd(iso),`<p class="ey">One day vs ${CMP==='year'?'the same weekday last year':R+' days earlier'}</p><h2>${new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</h2>
+   ${kv(KP.map(k=>[ML[k],MF[k](MV[k](d,i,i+1))+' '+dl(MV[k](d,i,i+1),MV[k](d,i-o,i-o+1))]))}<h4>Events on this day</h4>${evs.length?evs.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">Nothing unusual on this day.</p>'}`)}
+function evDw(n){const d=EVS[n];if(!d)return;
+  openDw(evT(d),`<p class="ey">${evD(d)}</p><h2>${M[d.metric]||esc(d.metric)} <span class="${d.size_pct<0?'neg':'pos'}">${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%</span></h2>
+   <p style="margin:0 0 12px"><span class="tg ${evDir(d)}" style="margin-left:0" title="${esc(KX[d.kind]||'')}">${K[d.kind]||esc(d.kind||'')}</span><span class="tg" title="${esc(G[d.grade]||'')}">Grade ${esc(d.grade||'–')}</span></p>
+   <button class="dx" data-s="${esc(d.start_date)}" data-e="${esc(d.end_date)}" data-m="${esc(d.metric)}">Diagnose step by step</button><div class="dxo"><div class="sk"></div></div>`,b=>b.querySelector('.dx').click())}
+function itDw(n){const i=(OPP.items||[])[n];if(!i)return;
+  openDw(i.do||i.title,`<p class="ey">${i.type==='save'?'Fix':'Grow'} · ${esc(KN[i.kind]||i.kind)}</p><h2>${esc(i.title)}</h2>
+   <div class="big"><b>${i.value_month!=null?'~'+inr(i.value_month):inr(i.value_once)}</b><small>${i.value_month!=null?'a month':'that one time'}</small><span class="tg ${i.sure==='high'?'high':i.sure==='low'?'low':''}">${sureL(i)}</span>${inf('How it’s priced',`<p>${esc(i.basis)}</p><p>Approximate. It <i>coincides with</i> the pattern, it is not a promise.</p>`)}</div>
+   <div class="do"><h4>Do this</h4>${i.do?`<p class="dh">${esc(i.do)}</p>`:''}<p>${esc(i.action)}</p></div>
+   ${i.series?`<div class="pn">${serChart(i.series)}</div>`:''}
+   <details class="more" open><summary>Evidence</summary><ul><li>${esc(i.pattern)}</li>${(i.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></details>
+   ${i.page&&i.page.startsWith('/')?`<details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(i.page)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`:''}`)}
+function srcDw(k){const x=(dd().sources||{})[k];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),st=cur('atc');
+  openDw(k,`<p class="ey">Traffic source · last ${R} days vs ${cmpL()}</p><h2 style="text-transform:capitalize">${esc(k)}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
+   <div class="pn">${bigChart('ds',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:220})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
+   ${kv([['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×']])}
+   ${moneyFor(i=>/source/.test(i.kind)&&i.title.toLowerCase().includes(k.toLowerCase()))}`)}
+function pgDw(p){const x=(dd().pages||{})[p];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);
+  openDw(pgName(p,x),`<p class="ey">${esc(p)}</p><h2>${esc(pgName(p,x))}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
+   <div class="pn"><div class="ph"><h3>Visits per day</h3></div>${bigChart('dp1',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:200})}</div>
+   <div class="pn"><div class="ph"><h3>Add-to-cart rate</h3></div>${bigChart('dp2',serX(x,'a'),serX(x,'a',o),labs(),MF.p,{h:200,rate:true})}</div>
+   ${kv([['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%']])}
+   ${moneyFor(i=>i.page===p)}
+   <details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(p)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`)}
+function flip(box,fn){const rows=[...box.children],top=new Map(rows.map(r=>[r.dataset.key,r.getBoundingClientRect().top]));fn();if(RM)return;
+  [...$('#pgt').children].forEach(r=>{const t0=top.get(r.dataset.key);if(t0==null)return;const d=t0-r.getBoundingClientRect().top;if(!d)return;r.style.transition='none';r.style.transform=`translateY(${d}px)`;
+    requestAnimationFrame(()=>{r.style.transition='transform .32s cubic-bezier(.2,.8,.2,1)';r.style.transform=''})})}
+document.addEventListener('click',ev=>{
+  const q=s=>ev.target.closest(s);
+  if(q('[data-pop]')||q('#pop'))return;
+  let b;
+  if(q('.dw-x')||q('.dw-bg')){closeDw();return}
+  if(b=q('[data-bc]')){closeDw(+b.dataset.bc<0?null:+b.dataset.bc);return}
+  if(b=q('[data-r]')){R=+b.dataset.r;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDash();return}
+  if(b=q('[data-cmp]')){CMP=b.dataset.cmp;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDash();return}
+  if(b=q('[data-cm]')){CM=b.dataset.cm;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slide();$('#mch').innerHTML=trendHtml();return}
+  if(b=q('[data-tab]')){TAB=b.dataset.tab;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slide();$('#tabl').innerHTML=tabHtml();paintEf();return}
+  if(b=q('[data-ef]')){EF=b.dataset.ef;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slide();$('#tabl').innerHTML=tabHtml();return}
+  if(b=q('[data-sort]')){const k=b.dataset.sort;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:-1};flip($('#pgt'),()=>{$('#pgw').innerHTML=pagesHtml()});return}
+  if(b=q('[data-ev]')){evDw(+b.dataset.ev);return}
+  if(b=q('[data-it]')){itDw(+b.dataset.it);return}
+  if(b=q('[data-src]')){srcDw(b.dataset.src);return}
+  if(b=q('[data-pg]')){pgDw(b.dataset.pg);return}
+  if(b=q('[data-k]')){kpiDw(b.dataset.k);return}
+  if(q('.cwrap')){const h=chMove(ev);if(h&&h.c.click)h.c.click(h.i)}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&DS.length&&$('#pop').hidden){closeDw(DS.length>1?DS.length-2:null);return}
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.cd,.em')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+addEventListener('resize',slide);
 </script></body></html>
