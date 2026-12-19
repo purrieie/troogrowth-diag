@@ -107,7 +107,7 @@ tr:last-child>td{border-bottom:0}th{color:var(--mute);font-weight:500;font-size:
 .s-main{background:var(--c-main)}.s-dim{background:var(--c-dim)}.s-bad{background:var(--bad)}.s-ref{background:var(--c-ref)}.s-peak{background:var(--warn-soft);border:1px solid var(--warn)}.s-lost{background:var(--bad-soft);border:1px solid var(--bad)}
 /* svg marks read the theme variables, so switching theme needs no redraw */
 svg .c-main{fill:var(--c-main)}svg .c-dim{fill:var(--c-dim)}svg .c-part{fill:var(--c-part)}svg .c-bad{fill:var(--bad)}svg .c-peak{fill:var(--warn-soft)}svg .c-lost{fill:var(--bad-soft)}
-svg .c-tx{fill:var(--ink2);font-size:11px}svg .c-ax{fill:var(--mute);font-size:11px}svg .c-base{stroke:var(--line);stroke-width:1}
+svg .c-tx{fill:var(--ink2);font-size:11px}svg .c-ax{fill:var(--mute);font-size:11px}svg .c-base{stroke:var(--line);stroke-width:1}.s-a{fill:none;stroke:var(--c-main);stroke-width:2;stroke-linejoin:round}.s-b{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}.s-mk{stroke:var(--warn);stroke-width:1;stroke-dasharray:3 3}.s-ml{fill:var(--warn);font-size:11px}.s-la{fill:var(--c-main);font-size:11px;font-weight:600}.s-lb{fill:var(--mute);font-size:11px}.ser{margin:14px 0 4px;max-width:760px}.ser h4{margin:0 0 2px}.do p.dh{font-weight:600;font-size:15px;margin:0 0 4px}
 svg .l-ref{fill:none;stroke:var(--c-ref);stroke-width:2;pointer-events:none}svg .l-rest{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4;pointer-events:none}svg .l-main{fill:none;stroke:var(--c-main);stroke-width:2.5;pointer-events:none}
 svg .d-main{fill:var(--c-main);stroke:var(--panel);stroke-width:2}svg .d-rest{fill:var(--mute);stroke:var(--panel);stroke-width:2}
 svg .hit{fill:transparent}.mk{cursor:pointer;outline:none}.mk:focus-visible .hit{fill:var(--hover);stroke:var(--acc);stroke-width:1.5}
@@ -446,7 +446,7 @@ async function load(){
 // ---- Money finder: what leaks and what already works, from this store's own data (engine/opps.py)
 const inr=v=>{if(v==null)return'–';const a=Math.abs(v);return '₹'+(a>=1e7?(v/1e7).toFixed(2)+' Cr':a>=1e5?(v/1e5).toFixed(1)+' L':Math.round(v).toLocaleString('en-IN'))};
 const KN={dead_page:'Traffic to a page that can’t sell',worse_page:'Page converting worse',copy_page:'Duplicate page',stock_out:'Running out of stock',discounts:'Discounts',returns:'Returns',
-  star_page:'Page that converts best',star_source:'Best traffic source',rising:'Product on the rise',past_win:'Worked before'};
+  source_drop:'Best traffic source dropped',star_page:'Page that converts best',star_source:'Best traffic source',rising:'Product on the rise',past_win:'Worked before'};
 let OPP=null,OPEN=null,KXS=null,MS=[],MSEL=null;
 async function loadMoney(){
   try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&opps=1`);OPP=await r.json();if(!r.ok||OPP.none||OPP.error){OPP=null}}catch(e){OPP=null}
@@ -469,7 +469,7 @@ function drawMoney(){
   // the briefing: the 3 biggest monthly items across savings and growth, by rupees
   const top=it.map((i,n)=>({i,n})).filter(x=>x.i.value_month!=null).sort((a,b)=>b.i.value_month-a.i.value_month).slice(0,3);
   const brief=top.length?`<section class="brief" aria-labelledby="bh"><h2 id="bh">This week</h2><p class="note">The ${top.length===1?'biggest thing':top.length+' biggest things'} to act on, by rupees a month, out of ${it.length} found in this store’s own numbers. Amounts are approximate.</p>
-    <ol class="bl">${top.map((x,r)=>{const i=x.i;return `<li><span class="rk">${r+1}</span><span class="ba">${esc(first(i.action)||i.title)}<small>${i.type==='save'?'Stops a leak':'Grows what works'}: ${esc(i.title)}</small></span>
+    <ol class="bl">${top.map((x,r)=>{const i=x.i;return `<li><span class="rk">${r+1}</span><span class="ba">${esc(i.do||first(i.action)||i.title)}<small>${i.type==='save'?'Stops a leak':'Grows what works'}: ${esc(i.title)}</small></span>
      <button type="button" class="bv nb" ${pop('How this is priced',`<p>${esc(i.basis)}</p><p>Approximate. It <i>coincides with</i> the pattern, it is not a promise.</p>`)}>~${inr(i.value_month)}<small> /month</small></button>
      <span class="bw">${sureChip(i)}<button type="button" class="lnk" data-why="${x.n}">Why</button></span></li>`}).join('')}</ol></section>`:'';
   const L=o.last30||{};
@@ -486,6 +486,23 @@ function drawMoney(){
   if(!$('#asof').textContent)$('#asof').textContent='Data to '+fd(o.window[1]);
   drawKx();drawOps();paintTiles();paintMonth();
 }
+// the trend behind one money item: one or two lines, every point clickable, the week it changed marked
+function serChart(se){
+  if(!se||!se.a||se.a.length<3)return '';
+  const n=se.a.length,all=se.a.concat(se.b||[]),pc=se.unit==='%',f=v=>pc?(v*100).toFixed(1)+'%':nf(v);
+  let lo=pc&&se.b?Math.min(...all):0,hi=Math.max(...all,1e-9);const pad=(hi-lo)*.12||hi*.1;if(pc&&se.b)lo=Math.max(0,lo-pad);hi+=pad;
+  const X0=8,X1=760,Y0=16,Y1=132,x=i=>X0+(X1-X0)*i/(n-1),y=v=>Y1-(v-lo)/(hi-lo)*(Y1-Y0),pts=a=>a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const w=(X1-X0)/(n-1),m=se.mark;
+  const hits=se.a.map((v,i)=>`<g ${mk(se.x[i],kv([[esc(se.a_name||'value'),f(v)],se.b?[esc(se.b_name||'compare'),f(se.b[i])]:null,se.b?['Gap',(pc?((v-se.b[i])*100).toFixed(1)+' pts':nf(v-se.b[i]))]:null])+(i===m?`<p>This is where the change starts (${esc(se.mark_label||'change')}).</p>`:''),`${se.x[i]}: ${f(v)}`)}><rect class="hit" x="${x(i)-w/2}" y="0" width="${w}" height="150"/><circle cx="${x(i)}" cy="${y(v)}" r="${i===n-1||i===m?3.2:2}" class="c-main"/></g>`).join('');
+  const tick=[0,m,n-1].filter((v,i,a)=>v!=null&&a.indexOf(v)===i&&(v===m||m==null||Math.abs(v-m)>n/9));
+  return `<div class="ser"><h4>${esc(se.title)}</h4><div class="cw"><svg viewBox="0 0 840 152" role="group" aria-label="${esc(se.title)}">
+    <line x1="${X0}" x2="${X1}" y1="${Y1+.5}" y2="${Y1+.5}" class="c-base"/>
+    ${m!=null?`<line x1="${x(m)}" x2="${x(m)}" y1="${Y0-8}" y2="${Y1}" class="s-mk"/><text x="${x(m)+5}" y="${Y0-1}" class="s-ml">${esc(se.mark_label||'change')}</text>`:''}
+    ${se.b?`<polyline points="${pts(se.b)}" class="s-b"/><text x="${X1+8}" y="${y(se.b[n-1])+4}" class="s-lb">${esc(se.b_name)} ${f(se.b[n-1])}</text>`:''}
+    <polyline points="${pts(se.a)}" class="s-a"/><text x="${X1+8}" y="${y(se.a[n-1])+(se.b&&Math.abs(y(se.a[n-1])-y(se.b[n-1]))<13?(se.a[n-1]<se.b[n-1]?16:-8):4)}" class="s-la">${se.b?esc(se.a_name)+' ':''}${f(se.a[n-1])}</text>
+    <text x="${X0}" y="${y(se.a[0])-8}" class="c-tx">${f(se.a[0])}</text>
+    ${tick.map(i=>`<text x="${x(i)}" y="148" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="c-ax">${esc(se.x[i])}</text>`).join('')}${hits}</svg></div></div>`;
+}
 function paintTiles(){document.querySelectorAll('#money button.tile').forEach(b=>{const on=b.dataset.o===OPEN||b.dataset.o===KXS;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 // the full list for one group: ranked as the engine sent it, bar = size against the biggest in the list
 function drawOps(){
@@ -495,7 +512,7 @@ function drawOps(){
   const list=a.length?`<div class="opl">${a.map((i,n)=>{const once=i.value_month==null;
     return `<details class="op ${i.type==='save'?'sv':'gr'}${once?' once':''}" data-i="${all.indexOf(i)}"><summary><span class="rk">${n+1}</span><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}${sureChip(i)}</small></span>
      <button type="button" class="amt" title="How this amount is worked out" ${pop(amtT(i),`<p>${esc(i.basis)}</p>`+kv([['This item',amtT(i)],['Biggest in this list',inr(big)],['Bar length',Math.round(mag(i)/big*100)+'% of the biggest']])+(once?'<p>This happened once. It is context, not a monthly figure.</p>':''))}><b>${amtT(i)}</b><span class="rb"><i style="width:${Math.max(2,Math.round(mag(i)/big*100))}%"></i></span></button>${CH}</summary>
-     <div class="opb"><div class="do"><h4>Do this</h4><p>${esc(i.action)}</p></div>
+     <div class="opb"><div class="do"><h4>Do this</h4>${i.do?`<p class="dh">${esc(i.do)}</p>`:''}<p>${esc(i.action)}</p></div>${serChart(i.series)}
       <h4>What we saw</h4><p>${esc(i.pattern)}</p>${(i.facts||[]).length?`<ul>${i.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
       <h4>How it’s priced</h4><p>${esc(i.basis)}</p>
       ${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}">Diagnose this page step by step</button><div class="dxo"></div>`:''}</div></details>`}).join('')}</div>`
