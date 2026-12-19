@@ -273,7 +273,7 @@ function drawMoney(){
     return `<rect x="${i*bw+6}" y="${140-h}" width="${bw-12}" height="${h}" rx="3" fill="${part?'#3b3160':'#8b6bf7'}"/><text x="${i*bw+bw/2}" y="${134-h}" text-anchor="middle" font-size="11" fill="#c9c7d3">${inr(m.net).replace('₹','')}</text><text x="${i*bw+bw/2}" y="158" text-anchor="middle" font-size="11" fill="#8e8c9a">${new Date(m.month+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${part?'*':''}</text>`}).join('');
   const list=a=>a.length?a.map(i=>`<details class="op"><summary><span class="t">${esc(i.title)}<small>${esc(KN[i.kind]||i.kind)}<span class="sure ${i.sure==='high'?'high':''}">${i.sure==='high'?'very likely':'likely'}</span></small></span>
      <span class="amt ${i.type==='save'?'':'pos'}">${i.value_month!=null?'~'+inr(i.value_month)+'/mo':inr(i.value_once)+' that time'}</span><span class="chev">›</span></summary>
-     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl></details>`).join('')
+     <dl><dt>What we saw</dt><dd>${esc(i.pattern)}</dd><dt>How it’s priced</dt><dd>${esc(i.basis)}</dd><dt>What to do</dt><dd>${esc(i.action)}</dd></dl>${i.page&&i.page.startsWith('/')&&!/GA4/.test(i.title)?`<button class="dx pg" data-p="${esc(i.page)}" style="margin-left:14px">Diagnose this page step by step</button><div class="dxo" style="margin-left:14px"></div>`:''}</details>`).join('')
      :'<p class="note">Nothing found here this month.</p>';
   const L=o.last30||{};
   $('#money').innerHTML=`<h2>Money finder</h2>
@@ -286,4 +286,68 @@ function drawMoney(){
    <div class="rev"><svg viewBox="0 0 840 166">${bars}</svg><p class="note" style="margin:2px 0 6px">Net sales per month (Shopify)${ms.some(m=>m.days<28)?' · * month so far':''}. Last checked ${fd(o.window[1])}${o.stock_day?' · stock read '+fd(o.stock_day):''}.</p></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button.tile');if(!b)return;OPEN=OPEN===b.dataset.o?null:b.dataset.o;drawMoney()});
+
+// ---- Page diagnose: this page vs the rest of the store, week by week (one call to diag-diagnose ?page=)
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('.dx.pg');if(!b)return;
+  const out=b.nextElementSibling;b.disabled=true;out.innerHTML='<p class="note">Reading this page’s weeks and the store’s changes…</p>';
+  try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&page=${encodeURIComponent(b.dataset.p)}`);const j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);out.innerHTML=diagnosePage(j);b.textContent='Run again'}
+  catch(e){out.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+  b.disabled=false;
+});
+function diagnosePage(j){
+  const per=(OPP&&OPP.last30&&OPP.last30.per_cart)||0,html=[];
+  const W=(j.weeks||[]).map(w=>{const pv=+w.pv,pa=+w.pa,sv=+w.sv,sa=+w.sa,rv=sv-pv,ra=sa-pa;
+    return{w:+w.w,start:w.start,end:w.end,pv,pa,sv,rate:pv?pa/pv:null,rest:rv?ra/rv:null,share:sv?pv/sv:0}}).filter(w=>w.end&&w.pv>0).sort((a,b)=>b.w-a.w);
+  if(W.length<8)return'<p class="note">Not enough weeks of data for this page yet.</p>';
+  W.forEach(w=>w.edge=w.rate-w.rest);
+  // weeks inside an engine-found orders/conversion jump (sales, festive peaks) are marked: a 'before' that sits on a peak flatters the page
+  const peak=w=>(j.detections||[]).some(d=>d.direction==='jump'&&d.kind!=='slow_change'&&d.start_date<=w.end&&d.end_date>=w.start);
+  W.forEach(w=>w.peak=peak(w));
+  // its usual edge: visit-weighted, on calm weeks only, before the last 8 weeks
+  const calm=W.filter(w=>w.w>=8&&!w.peak),cv=calm.reduce((a,w)=>a+w.pv,0);
+  const usual=cv?calm.reduce((a,w)=>a+w.edge*w.pv,0)/cv:null;
+  // when it lost the edge: the earliest week of the current run where the edge sits under half its usual level
+  let brk=null;if(usual>0){for(const w of [...W].reverse()){if(w.edge<usual/2)brk=w;else break}}
+  const pp=v=>v==null?'–':(v*100).toFixed(1)+'%',pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+' pts';
+  // 1. chart
+  const mx=Math.max(...W.map(w=>Math.max(w.rate,w.rest)))*1.15,bw=840/W.length,y=v=>150-v/mx*140;
+  const line=k=>W.map((w,i)=>`${i?'L':'M'}${(i*bw+bw/2).toFixed(1)},${y(w[k]).toFixed(1)}`).join(' ');
+  const svg=`<svg viewBox="0 0 840 180">${W.map((w,i)=>w.peak?`<rect x="${i*bw}" y="6" width="${bw}" height="146" fill="#1c1a12"/>`:'').join('')}
+    ${brk?`<rect x="${W.indexOf(brk)*bw}" y="6" width="${840-W.indexOf(brk)*bw}" height="146" fill="#2a1717" opacity=".6"/>`:''}
+    <path d="${line('rest')}" fill="none" stroke="#8e8c9a" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('rate')}" fill="none" stroke="#8b6bf7" stroke-width="2.5"/>
+    ${W.map((w,i)=>i%3?'':`<text x="${i*bw+bw/2}" y="172" text-anchor="middle" font-size="11" fill="#8e8c9a">${sd(w.start)}</text>`).join('')}</svg>
+    <p class="lg"><i style="background:#8b6bf7"></i>this page <i style="background:#8e8c9a"></i>rest of the store <i style="background:#1c1a12;border:1px solid #5a4a1c"></i>sale / peak weeks (engine) ${brk?'<i style="background:#2a1717;border:1px solid #6b2d2d"></i>edge lost':''}</p>`;
+  html.push(`<div class="st"><h3><i>1</i>Add-to-cart, week by week</h3><p>Visitors who land on <b>${esc(j.page)}</b> vs visitors who land anywhere else, last 26 weeks (to ${fd(j.last)}).</p>${svg}</div>`);
+  // 2. its usual edge and when it went
+  const rec=W.filter(w=>brk&&w.w<=brk.w),rv=rec.reduce((a,w)=>a+w.pv,0),recEdge=rv?rec.reduce((a,w)=>a+w.edge*w.pv,0)/rv:null;
+  html.push(`<div class="st"><h3><i>2</i>Its usual edge over the rest of the store</h3><div class="kp"><div><span>Usual edge (calm weeks)</span><b>${usual==null?'–':pt(usual)}</b></div>${brk?`<div><span>Since ${sd(brk.start)} (${rec.length} wks)</span><b class="neg">${pt(recEdge)}</b></div>`:''}</div>
+   <p class="note">Comparing with the rest of the store each week removes what hits every page at once (season, sale, ad mix). Peak weeks are left out of “usual”, because the page jumps more than the rest in sales and would make the before look better than normal.${brk?'':' The page has not lost its usual edge for long: nothing to flag here.'}</p></div>`);
+  // 3. traffic and product
+  const U={};(j.units||[]).forEach(u=>U[+u.w]={u:+u.u,g:+u.g});
+  const tw=W.slice(-12);
+  html.push(`<div class="st"><h3><i>3</i>Traffic${j.product?' and the product':''}</h3><table><tr><th>Week</th><th>Visits</th><th>Share of store</th><th>Add to cart</th><th>Rest of store</th>${j.product?'<th>Units sold</th><th>Avg price</th>':''}</tr>
+   ${tw.map(w=>`<tr class="${brk&&w.w<=brk.w?'past':'calm'}"><td>${sd(w.start)}${w.peak?' ·peak':''}</td><td>${nf(w.pv)}</td><td>${(w.share*100).toFixed(0)}%</td><td>${pp(w.rate)}</td><td>${pp(w.rest)}</td>${j.product?`<td>${U[w.w]?nf(U[w.w].u):'–'}</td><td>${U[w.w]&&U[w.w].u?'₹'+nf(U[w.w].g/U[w.w].u):'–'}</td>`:''}</tr>`).join('')}</table>
+   ${j.product?`<p class="note">Stock today: ${nf(j.product.inventory)} units, ${esc(String(j.product.status||'').toLowerCase())}. Average price = gross sales ÷ units (before discounts).</p>`:''}</div>`);
+  // 4. store changes around the break
+  const sc=j.changes||{};
+  if(brk&&sc.available){const a=addD(brk.start,-21),z=addD(brk.start,13),key=(j.product&&j.product.title||'').toLowerCase().split(/\s+/).filter(x=>x.length>3);
+    const hit=x=>key.some(k=>String(x||'').toLowerCase().includes(k));
+    const rows=[];(sc.activity||[]).forEach(e=>{const d=(e.at||'').slice(0,10);if(d>=a&&d<=z&&(e.action!=='update'||hit(e.what)||e.type!=='PRODUCT'))rows.push([d,(e.type||'').replace('_',' ').toLowerCase()+' '+e.action,e.what,hit(e.what)])});
+    (sc.themes||[]).forEach(x=>{const d=(x.updated||'').slice(0,10);if(d>=a&&d<=z)rows.push([d,'theme '+(x.role==='MAIN'?'live':String(x.role).toLowerCase())+' edited',x.name,x.role==='MAIN'])});
+    (sc.discounts||[]).forEach(x=>{[['starts','started'],['ends','ended']].forEach(([k,l])=>{const d=(x[k]||'').slice(0,10);if(d>=a&&d<=z)rows.push([d,'discount '+l,x.title,hit(x.title)])})});
+    rows.sort((p,q)=>p[0]<q[0]?-1:1);const grp={};rows.forEach(r=>{const k=r[0]+'|'+r[1];(grp[k]??={d:r[0],c:r[1],w:new Set(),h:false});grp[k].w.add(r[2]||'(untitled)');grp[k].h||=r[3]});
+    const G=Object.values(grp);
+    html.push(`<div class="st"><h3><i>4</i>What changed in the store around ${sd(brk.start)}</h3><p class="note">Read live from Shopify, read-only, ${fd(a)} – ${fd(z)}. Rows naming this product or the live theme are in white.</p>
+     ${G.length?`<table><tr><th>Day</th><th>Change</th><th>What</th></tr>${G.slice(0,30).map(g=>`<tr class="${g.h?'past':'calm'}"><td>${fd(g.d)}</td><td>${esc(g.c)}</td><td>${esc([...g.w].slice(0,3).join(', '))}${g.w.size>3?` +${g.w.size-3}`:''}</td></tr>`).join('')}</table>`:'<p>No changes logged in this window.</p>'}
+     <p class="note">A change on these dates <i>coincides with</i> the drop. It is not proof it caused it.</p></div>`)}
+  else if(brk)html.push(`<div class="st"><h3><i>4</i>What changed in the store</h3><p class="note">${sc.missing?'The store has not approved reading its change history yet.':esc(sc.error||'Not available.')}</p></div>`);
+  // result
+  if(brk){const lost=rec.reduce((a,w)=>a+w.pv*Math.max(0,usual-w.edge),0),wk=rec.length,mo=lost/wk*30/7*per;
+    html.push(`<div class="st v"><h3>Result</h3><p>This page used to add to cart <b>${pt(usual)}</b> above the rest of the store. Since <b>${sd(brk.start)}</b> it runs <b>${pt(recEdge)}</b>: it lost its edge${recEdge<0?' and now converts below the average page':''}.</p>
+     <p>At this store’s ₹${nf(per)} per add-to-cart that is about <b>${inr(mo)}/month</b> (≈ ${nf(lost/wk*30/7)} fewer add-to-carts a month).${OPP?' This replaces the money finder’s first estimate, which compared with a window that included sale peaks.':''}</p>
+     <p class="note">Everything here <i>coincides with</i> the drop; none of it is proven to have caused it. Check the white rows in step 4 first.</p></div>`)}
+  return html.join('');
+}
 </script></body></html>
