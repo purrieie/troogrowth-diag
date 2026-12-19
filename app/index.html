@@ -124,9 +124,20 @@ function changesStep(sc,sn,s,lead,H){
      ${errs.length?`<p class="note">Could not read: ${esc(errs.join(', '))}.</p>`:''}
      <p class="note">A change on these dates <i>coincides with</i> the event. It is not proof it caused it.</p></div>`)}
 }
+// the conclusion box: what most likely happened, why we think so, what it rules out, the one thing to check
+function verdictBox(v){
+  if(!v||v.error||!v.head)return '';
+  const ul=a=>a&&a.length?`<ul style="margin:6px 0 0 18px;padding:0">${a.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>`:'';
+  return `<div class="st v"><h3>What most likely happened</h3><p style="font-size:16px;margin:4px 0 8px"><b>${esc(v.head)}</b></p>
+   ${v.why.length?`<p class="note" style="margin-top:10px">Why we think so</p>${ul(v.why)}`:''}
+   ${v.ruled_out.length?`<p class="note" style="margin-top:10px">What this rules out</p>${ul(v.ruled_out)}`:''}
+   ${v.check.length?`<p class="note" style="margin-top:10px">What to check to confirm</p>${ul(v.check)}`:''}
+   ${v.note?`<p class="note" style="margin-top:10px">${esc(v.note)}</p>`:''}
+   <p class="note" style="margin-top:10px">Read from this store's own numbers, comparing the event with the ${v.compared_with.days} days just before it. It <i>coincides with</i> the event; it is not proven.</p></div>`;
+}
 // slow change: the last 4 weeks vs the 4 weeks before, week by week, the pages it sits on, and the store's changes over all 8 weeks
 function diagnoseSlow(j){
-  const E=j.event,m=E.metric,dg=(E.top_segments||{}).diagnosis||{},b=dg.before||{},a=dg.after||{},html=[];
+  const E=j.event,m=E.metric,dg=(E.top_segments||{}).diagnosis||{},b=dg.before||{},a=dg.after||{},html=[verdictBox(j.verdict)];
   const fv=v=>v==null?'–':m==='conversion'?(v*100).toFixed(2)+'%':nf(v)+'/day';
   const P=b.value?a.value/b.value-1:null;
   html.push(`<div class="st"><h3><i>1</i>Before vs after</h3><div class="kp"><div><span>4 weeks before (${sd(b.start)} – ${sd(b.end)})</span><b>${fv(b.value)}</b></div><div><span>Last 4 weeks (${sd(a.start)} – ${sd(a.end)})</span><b class="${P<0?'neg':'pos'}">${fv(a.value)}</b></div><div><span>Change</span><b class="${P<0?'neg':'pos'}">${pc(P)}</b></div></div>
@@ -159,7 +170,7 @@ function diagnose(j){
   const fv=v=>m==='conversion'?(v*100).toFixed(2)+'%':nf(v);
   const W=D.filter(r=>r.date>=s&&r.date<=e),C=W.filter(ok),F=W.filter(r=>r.tracking_issue);
   const A=val(C),Nn=nor(C),P=Nn?A/Nn-1:null,line=+dg.line||0,crossed=P!=null&&P*sign>=line;
-  const span=W.length,html=[];
+  const span=W.length,html=[verdictBox(j.verdict)];
   // 1 raw
   const ch=D.filter(r=>r.date>=addD(s,-35)&&r.date<=addD(e,28)),key=m==='sessions'?'sessions':'orders';
   const mx=Math.max(1,...ch.filter(r=>!r.tracking_issue).map(r=>r[key]),...ch.filter(r=>N[r.date]).map(r=>N[r.date][key]))*1.1;   // set-aside days are clipped, not the scale
