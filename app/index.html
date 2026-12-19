@@ -103,9 +103,9 @@ function diagnose(j){
   const span=W.length,html=[];
   // 1 raw
   const ch=D.filter(r=>r.date>=addD(s,-35)&&r.date<=addD(e,28)),key=m==='sessions'?'sessions':'orders';
-  const mx=Math.max(1,...ch.map(r=>r[key]),...ch.filter(r=>N[r.date]).map(r=>N[r.date][key]));
+  const mx=Math.max(1,...ch.filter(r=>!r.tracking_issue).map(r=>r[key]),...ch.filter(r=>N[r.date]).map(r=>N[r.date][key]))*1.1;   // set-aside days are clipped, not the scale
   const bw=840/ch.length;let svg='',ln='';
-  ch.forEach((r,i)=>{const h=150*r[key]/mx,x=i*bw,inw=r.date>=s&&r.date<=e;
+  ch.forEach((r,i)=>{const h=Math.min(158,150*r[key]/mx),x=i*bw,inw=r.date>=s&&r.date<=e;
     svg+=`<rect x="${x+.5}" y="${160-h}" width="${Math.max(bw-1,1)}" height="${h}" fill="${r.tracking_issue?'#ff7a7a':inw?'#8B6BF7':'#4a4460'}"><title>${esc(r.date)}: ${nf(r[key])}${r.tracking_note?' · '+esc(r.tracking_note):''}</title></rect>`;
     if(N[r.date])ln+=`${ln?'L':'M'}${x+bw/2},${160-150*N[r.date][key]/mx}`});
   svg+=`<path d="${ln}" fill="none" stroke="#f5c451" stroke-width="1.6"/>`;
@@ -150,7 +150,7 @@ function diagnose(j){
   // verdict
   const kind=steady===false&&E.kind==='new_level'?'bursts':E.kind;
   html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
-   <p>Type: <b>${K[kind]||esc(kind)}</b> · Grade <b>${esc(E.grade)}</b>: ${esc(G[E.grade]||'')}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
+   <p>Type: <b>${K[kind]||esc(kind)}</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
   return html.join('');
 }
 function terms(j){
