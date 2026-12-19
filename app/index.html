@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 th{color:var(--mute);font-weight:500;font-size:12.5px}td.n{font-family:"DM Mono",monospace;white-space:nowrap}
 .b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;border:1px solid}
 .dip{color:var(--warn);border-color:#5a4a1c}.crash{color:var(--bad);border-color:#6b2d2d}.jump,.spike{color:var(--ok);border-color:#2c5f50}
-.blip,.watch,.new_level,.bursts{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
+.blip,.watch,.new_level,.bursts,.slow_change{color:var(--acc2);border-color:#3b3160}.recovery{color:#7cc4ff;border-color:#24486b}
 .neg{color:var(--bad)}.pos{color:var(--ok)}details summary{cursor:pointer;color:var(--acc2);margin:22px 0 8px}
 .note{color:var(--mute);font-size:13px}
 .ev{border-bottom:1px solid var(--line)}.ev summary{list-style:none;display:grid;grid-template-columns:190px 150px 84px 1fr 18px;gap:12px;align-items:center;padding:11px 6px;cursor:pointer}
@@ -51,12 +51,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
 const M={orders:'Orders',sessions:'Visitors',conversion:'Conversion'};
-const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery',bursts:'Short bursts'};
+const K={crash:'Crash',spike:'Spike',dip:'Dip',jump:'Jump',blip:'Blip',watch:'Watching',new_level:'New level',recovery:'Recovery',bursts:'Short bursts',slow_change:'Slow change'};
 // one line per event; the full engine reasoning opens on tap
 function short(d){
   const e=String(d.explanation||''),out=[];
   const r=e.match(/so this is (still \d+% below|\d+% above) that level/);
   if(d.kind==='recovery'&&r)out.push(`not growth: ${r[1]} the earlier level`);
+  const sl=e.match(/^Slow change: \S+(?: \(sessions\))? ([\d,.%]+(?:\/day)?) over .*? vs ([\d,.%]+(?:\/day)?) over the 4 weeks before/);
+  if(sl)out.push(`${sl[1]} vs ${sl[2]} the 4 weeks before`);
+  if(/Back to the earlier level/.test(e))out.push('a return to an earlier level');
   const m=e.match(/\(([\d,.%]+) vs normal ([\d,.%]+)\)/)||e.match(/ ([\d.]+%) vs normal ([\d.]+%)/);
   if(m)out.push(`${m[1]} vs normal ${m[2]}`);
   if(/conversion-led/.test(e))out.push('from conversion');else if(/traffic-led/.test(e))out.push('from more/fewer visitors');else if(/mixed \(/.test(e))out.push('visitors + conversion');
@@ -90,7 +93,53 @@ const nf=(v,dp=0)=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:dp,mi
 const pc=v=>v==null||!isFinite(v)?'–':(v>0?'+':'')+Math.round(v*100)+'%';
 const sd=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function changesStep(sc,sn,s,lead,H){
+  if(!sc.available){H.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">${sc.missing&&sc.missing.length?'Not connected yet: the store has to approve the app’s new read-only permissions once (open the app from Shopify admin).':esc(sc.error||'Change log not available.')}</p></div>`)}
+  else{
+    const dd=x=>x?x.slice(0,10):'',when=x=>{const d=dd(x);return d<s?`<span class="note">${fd(d)} (before)</span>`:fd(d)};
+    const AC={create:'added',destroy:'deleted',published:'published',unpublished:'unpublished',update:'edited',status_changed:'status changed'},TY={PRODUCT:'Product',PRODUCT_VARIANT:'Variant / price',COLLECTION:'Collection',DISCOUNT_NODE:'Discount',PAGE:'Page'};
+    const old=addD(new Date().toISOString().slice(0,10),-365)>sc.from;
+    const rows=[];
+    (sc.discounts||[]).forEach(x=>{if(dd(x.starts)>=sc.from)rows.push([dd(x.starts),'Discount started',x.title]);if(x.ends&&dd(x.ends)<=sc.to)rows.push([dd(x.ends),'Discount ended',x.title])});
+    (sc.themes||[]).forEach(x=>{const nw=dd(x.created)>=sc.from;rows.push([nw?dd(x.created):dd(x.updated),x.role==='MAIN'?(nw?'New live theme':'Live theme last edited'):(nw?'Theme added ('+x.role.toLowerCase()+')':'Theme last edited ('+x.role.toLowerCase()+')'),x.name])});
+    (sc.marketing||[]).forEach(x=>rows.push([dd(x.starts),'Marketing: '+String(x.type||'').toLowerCase().replace(/_/g,' '),[x.what,x.source].filter(Boolean).join(' · ')]));
+    const big=(sc.activity||[]).filter(a=>a.action!=='update'||a.type==='PRODUCT_VARIANT'||a.type==='DISCOUNT_NODE');
+    const grp={};big.forEach(a=>{const k=dd(a.at)+'|'+(TY[a.type]||a.type)+' '+(AC[a.action]||a.action);(grp[k]??=[]).push(a.what||'(untitled)')});
+    Object.entries(grp).forEach(([k,v])=>{const[d,l]=k.split('|');rows.push([d,l,[...new Set(v)].slice(0,4).join(', ')+(new Set(v).size>4?` +${new Set(v).size-4} more`:'')])});
+    rows.sort((a,b)=>a[0]<b[0]?-1:1);
+    const edits=(sc.activity||[]).length-big.length,errs=Object.keys(sc.errors||{});
+    H.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">Read live from Shopify, read-only: ${fd(sc.from)} (${lead}) to ${fd(sc.to)}.${old?' Shopify keeps only 1 year of change history, so older days may be missing.':''}</p>
+     ${rows.length?`<table><tr><th>Day</th><th>Change</th><th>What</th></tr>${rows.slice(0,40).map(r=>`<tr><td>${when(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>${rows.length>40?`<p class="note">+${rows.length-40} more changes.</p>`:''}`:'<p>No product, discount, theme or marketing changes in this window.</p>'}
+     ${edits?`<p class="note">Plus ${edits} small edits (product text, images, tags) not listed.</p>`:''}
+     ${errs.length?`<p class="note">Could not read: ${esc(errs.join(', '))}.</p>`:''}
+     <p class="note">A change on these dates <i>coincides with</i> the event. It is not proof it caused it.</p></div>`)}
+}
+// slow change: the last 4 weeks vs the 4 weeks before, week by week, the pages it sits on, and the store's changes over all 8 weeks
+function diagnoseSlow(j){
+  const E=j.event,m=E.metric,dg=(E.top_segments||{}).diagnosis||{},b=dg.before||{},a=dg.after||{},html=[];
+  const fv=v=>v==null?'–':m==='conversion'?(v*100).toFixed(2)+'%':nf(v)+'/day';
+  const P=b.value?a.value/b.value-1:null;
+  html.push(`<div class="st"><h3><i>1</i>Before vs after</h3><div class="kp"><div><span>4 weeks before (${sd(b.start)} – ${sd(b.end)})</span><b>${fv(b.value)}</b></div><div><span>Last 4 weeks (${sd(a.start)} – ${sd(a.end)})</span><b class="${P<0?'neg':'pos'}">${fv(a.value)}</b></div><div><span>Change</span><b class="${P<0?'neg':'pos'}">${pc(P)}</b></div></div>
+   <p class="note">No single day was far enough off to be an event: the level moved over weeks, and the daily normal follows a slow move. So the engine compares 4 weeks with the 4 before, every week. A move counts past <b>±${Math.round((+dg.line||0)*100)}%</b>, this brand's own usual 4-week swing. One-off event days, sale days and tracking-issue days are left out of both sides (${b.days} and ${a.days} days used).</p></div>`);
+  const wk=dg.weeks||[],mx=Math.max(...wk.map(w=>w.value||0))*1.1||1;
+  html.push(`<div class="st"><h3><i>2</i>Week by week</h3><svg viewBox="0 0 840 170" class="ch">${wk.map((w,i)=>w.value==null?'':`<rect x="${i*105+12}" y="${150-w.value/mx*140}" width="80" height="${w.value/mx*140}" fill="${i<4?'#4a4560':'#8b7cf6'}"/><text x="${i*105+52}" y="${144-w.value/mx*140}" text-anchor="middle" font-size="12" fill="#ccc">${m==='conversion'?(w.value*100).toFixed(2)+'%':nf(w.value)}</text><text x="${i*105+52}" y="166" text-anchor="middle" font-size="11" fill="#888">${sd(w.start)}</text>`).join('')}</svg>
+   <p class="note">Grey: the 4 weeks before. Purple: the last 4 weeks.${m==='conversion'?'':' Per-day average.'}</p></div>`);
+  const fu=dg.funnel,ly=dg.last_year,ea=dg.earlier;
+  html.push(`<div class="st"><h3><i>3</i>What moved with it</h3><table>
+   <tr><td>Led by</td><td>${esc(E.led_by==='traffic'?'more/fewer visitors':E.led_by==='conversion'?'conversion (same visitors buying more or less)':'visitors and conversion together')}</td></tr>
+   ${fu?`<tr><td>Add-to-cart rate</td><td>${(fu.atc_rate_before*100).toFixed(1)}% → ${(fu.atc_rate*100).toFixed(1)}%</td></tr>`:''}
+   ${ly?`<tr><td>Same weeks last year</td><td>${pc(ly.pct)}${ly.same_pattern?' — same pattern, likely seasonal':''}</td></tr>`:''}
+   ${ea?`<tr><td>Earlier level (${sd(ea.start)} – ${sd(ea.end)})</td><td>${fv(ea.value)}${dg.recovery?' — this is a return to it, not new':''}</td></tr>`:''}</table></div>`);
+  const pg=dg.pages||[];
+  html.push(`<div class="st"><h3><i>4</i>Which pages</h3>${pg.length?`<table><tr><th>Landing page</th><th>Visits/day</th><th>Add to cart</th>${pg.some(p=>p.orders_per_day!=null)?'<th>Orders/day</th>':''}</tr>${pg.map(p=>`<tr><td>${esc(p.page.length>48?p.page.slice(0,46)+'…':p.page)}</td><td>${nf(p.visits_per_day_before)} → ${nf(p.visits_per_day)}</td><td>${(p.cart_rate_before*100).toFixed(1)}% → ${(p.cart_rate*100).toFixed(1)}%</td>${p.orders_per_day!=null?`<td>${p.orders_per_day_before} → ${p.orders_per_day}</td>`:''}</tr>`).join('')}</table>
+   <p class="note">${m==='sessions'?'Pages whose visits moved most the same way.':'Pages whose add-to-cart rate moved most the same way, weighted by their visits.'} Orders per page show only when the store's checkout runs on Shopify; an outside checkout (Shopflo, GoKwik…) hides them.</p>`:'<p>No single page stands out.</p>'}</div>`);
+  changesStep(j.changes||{},5,b.start,'start of the 4 weeks before',html);
+  html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b>, slow change over ${sd(a.start)} – ${sd(a.end)} vs the 4 weeks before.${dg.recovery?' It returns to an earlier level.':''}</p>
+   <p>Type: <b>Slow change</b> · Grade ${esc(G[E.grade]||E.grade)}. Every link here <i>coincides with</i> the change. None is proven to have caused it.</p></div>`);
+  return html.join('');
+}
 function diagnose(j){
+  if(((j.event||{}).kind)==='slow_change')return diagnoseSlow(j);
   const E=j.event,m=E.metric,s=E.start_date,e=E.end_date,dg=(E.top_segments||{}).diagnosis||{},sign=E.direction==='dip'?-1:1;
   const N={};let tier='';(j.baselines||[]).forEach(b=>{(N[b.date]??={})[b.metric]=+b.normal;tier=b.tier||tier});
   const D=(j.days||[]).map(r=>({...r,orders:+r.orders||0,sessions:+r.sessions||0,atc:r.atc==null?null:+r.atc,revenue:+r.revenue||0}));
@@ -148,26 +197,7 @@ function diagnose(j){
    ${ly?`<tr><td>Last year</td><td>Same days last year: ${pc(ly.pct)} against their normal${ly.same_pattern?' (same pattern: likely seasonal)':''}.</td></tr>`:''}
    ${seg.map(([k,v])=>`<tr><td>${esc(k.split(':').pop().replace('_',' '))}</td><td>${esc(v.value)}: ${nf(v.actual,v.measure==='sessions'?0:1)} vs normal ${nf(v.normal,1)}${v.share_of_change!=null?` · ${Math.round(Math.min(v.share_of_change,1)*100)}% of the change vs ${Math.round((v.usual_share||0)*100)}% usual share`:''}${v.counted?' · <b>stands out</b>':''}</td></tr>`).join('')}</table></div>`);
   // 9 what changed in the store (Shopify change log, read live)
-  const sc=j.changes||{},sn=span>=14?9:8;
-  if(!sc.available){html.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">${sc.missing&&sc.missing.length?'Not connected yet: the store has to approve the app’s new read-only permissions once (open the app from Shopify admin).':esc(sc.error||'Change log not available.')}</p></div>`)}
-  else{
-    const dd=x=>x?x.slice(0,10):'',when=x=>{const d=dd(x);return d<s?`<span class="note">${fd(d)} (before)</span>`:fd(d)};
-    const AC={create:'added',destroy:'deleted',published:'published',unpublished:'unpublished',update:'edited',status_changed:'status changed'},TY={PRODUCT:'Product',PRODUCT_VARIANT:'Variant / price',COLLECTION:'Collection',DISCOUNT_NODE:'Discount',PAGE:'Page'};
-    const old=addD(new Date().toISOString().slice(0,10),-365)>sc.from;
-    const rows=[];
-    (sc.discounts||[]).forEach(x=>{if(dd(x.starts)>=sc.from)rows.push([dd(x.starts),'Discount started',x.title]);if(x.ends&&dd(x.ends)<=sc.to)rows.push([dd(x.ends),'Discount ended',x.title])});
-    (sc.themes||[]).forEach(x=>{const nw=dd(x.created)>=sc.from;rows.push([nw?dd(x.created):dd(x.updated),x.role==='MAIN'?(nw?'New live theme':'Live theme last edited'):(nw?'Theme added ('+x.role.toLowerCase()+')':'Theme last edited ('+x.role.toLowerCase()+')'),x.name])});
-    (sc.marketing||[]).forEach(x=>rows.push([dd(x.starts),'Marketing: '+String(x.type||'').toLowerCase().replace(/_/g,' '),[x.what,x.source].filter(Boolean).join(' · ')]));
-    const big=(sc.activity||[]).filter(a=>a.action!=='update'||a.type==='PRODUCT_VARIANT'||a.type==='DISCOUNT_NODE');
-    const grp={};big.forEach(a=>{const k=dd(a.at)+'|'+(TY[a.type]||a.type)+' '+(AC[a.action]||a.action);(grp[k]??=[]).push(a.what||'(untitled)')});
-    Object.entries(grp).forEach(([k,v])=>{const[d,l]=k.split('|');rows.push([d,l,[...new Set(v)].slice(0,4).join(', ')+(new Set(v).size>4?` +${new Set(v).size-4} more`:'')])});
-    rows.sort((a,b)=>a[0]<b[0]?-1:1);
-    const edits=(sc.activity||[]).length-big.length,errs=Object.keys(sc.errors||{});
-    html.push(`<div class="st"><h3><i>${sn}</i>What changed in the store</h3><p class="note">Read live from Shopify, read-only: ${fd(sc.from)} (2 weeks before) to ${fd(sc.to)}.${old?' Shopify keeps only 1 year of change history, so older days may be missing.':''}</p>
-     ${rows.length?`<table><tr><th>Day</th><th>Change</th><th>What</th></tr>${rows.slice(0,40).map(r=>`<tr><td>${when(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>${rows.length>40?`<p class="note">+${rows.length-40} more changes.</p>`:''}`:'<p>No product, discount, theme or marketing changes in this window.</p>'}
-     ${edits?`<p class="note">Plus ${edits} small edits (product text, images, tags) not listed.</p>`:''}
-     ${errs.length?`<p class="note">Could not read: ${esc(errs.join(', '))}.</p>`:''}
-     <p class="note">A change on these dates <i>coincides with</i> the event. It is not proof it caused it.</p></div>`)}
+  changesStep(j.changes||{},span>=14?9:8,s,'2 weeks before',html);
   // verdict
   const kind=steady===false&&E.kind==='new_level'?'bursts':E.kind;
   html.push(`<div class="st v"><h3>Result</h3><p><b>${M[m]} ${pc(P)}</b> (${fv(A)} vs normal ${fv(Nn)}) over ${C.length} clean days${F.length?`, ${F.length} flagged days left out`:''}. ${steady===false?'Not steady: it came in short bursts.':steady?'Steady through the event.':''} ${aP==null?'':Math.abs(aP)<line?'Back to normal after.':'Still off normal after.'}</p>
