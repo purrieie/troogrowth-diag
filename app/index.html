@@ -177,7 +177,7 @@ function diagnose(j){
 function terms(j){
   $('#h').textContent='Before we read anything';
   $('#sub').textContent=j.shop;
-  $('#main').innerHTML=`<div class="card terms"><p>Troopod Diagnostics reads only daily totals from your store’s reports (orders, sales, sessions, add to cart) to find and explain dips and jumps. It never reads shopper names, emails, phones or addresses, and nothing is read until you accept.</p>
+  $('#main').innerHTML=`<div class="card terms"><p>Troopod Diagnostics only reads. It reads daily totals from your store’s reports (orders, sales, sessions, add to cart) to find dips and jumps, and your store’s change history (product, price, discount, theme and marketing changes, with dates) to show what changed around them. It never changes anything in your store, never reads order or shopper records (names, emails, phones, addresses), and reads nothing until you accept.</p>
    <p>Please read the <a href="${j.terms_url}" target="_blank" style="color:var(--acc2)">data processing terms</a>, the <a href="${j.privacy_url}" target="_blank" style="color:var(--acc2)">privacy policy</a> and the <a href="${j.security_url}" target="_blank" style="color:var(--acc2)">security policy</a> (version ${esc(j.terms_version)}).</p>
    <label><input type="checkbox" id="ok"> <span>I accept the data processing terms on behalf of this store.</span></label>
    <p><input type="text" id="nm" placeholder="Your name" maxlength="120"></p>
