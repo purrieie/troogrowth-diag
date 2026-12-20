@@ -131,11 +131,9 @@ svg.has-sel .mk:not(.sel) .bar{opacity:.35}svg .mk.sel .hit{fill:var(--acc-soft)
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none}}
 
-/* ===== dashboard layer. Palette: Flexoki (stephango.com/flexoki), ink on paper, light and dark ===== */
-:root{color-scheme:light;--bg:#F2F0E5;--panel:#FFFCF0;--panel2:#F2F0E5;--line:#DAD8CE;--rule:#B7B5AC;--ink:#100F0F;--ink2:#403E3C;--mute:#6F6E69;--acc:#24837B;--acc2:#1C6C66;--acc-soft:#DDF1E4;--btn:#24837B;--ok:#66800B;--warn:#BC5215;--bad:#AF3029;--ok-soft:#EDEECF;--warn-soft:#FFE7CE;--bad-soft:#FFE1D5;--c-main:#24837B;--c-dim:#CECDC3;--c-part:#87D3C3;--c-ref:#100F0F;--hover:rgba(16,15,15,.06);--shadow:0 8px 24px rgba(16,15,15,.10);
- --k0:#24837B;--k1:#205EA6;--k2:#BC5215;--k3:#5E409D;--k4:#AD8301;--k5:#A02F6F}
-[data-theme=dark]{color-scheme:dark;--bg:#100F0F;--panel:#1C1B1A;--panel2:#282726;--line:#343331;--rule:#575653;--ink:#E6E4D9;--ink2:#CECDC3;--mute:#878580;--acc:#3AA99F;--acc2:#5ABDAC;--acc-soft:#122F2C;--btn:#24837B;--ok:#879A39;--warn:#DA702C;--bad:#D14D41;--ok-soft:#1E2410;--warn-soft:#2B1B10;--bad-soft:#2A1614;--c-main:#3AA99F;--c-dim:#403E3C;--c-part:#1C6C66;--c-ref:#E6E4D9;--hover:rgba(255,252,240,.07);--shadow:0 10px 30px rgba(0,0,0,.5);
- --k0:#3AA99F;--k1:#4385BE;--k2:#DA702C;--k3:#8B7EC8;--k4:#D0A215;--k5:#CE5D97}
+/* ===== dashboard layer. Palette: Troopod (troopod.io) light and dark; extra chart colours for sources ===== */
+:root{--k0:#9100DF;--k1:#205EA6;--k2:#BC5215;--k3:#24837B;--k4:#AD8301;--k5:#A02F6F}
+[data-theme=dark]{--k0:#A640F0;--k1:#4385BE;--k2:#DA702C;--k3:#3AA99F;--k4:#D0A215;--k5:#CE5D97}
 body{background:var(--bg)}
 body.dash #h,body.dash #sub,body.dash #conn,body.dash #money,body.dash #main{display:none!important}
 .wrap,.top-in{max-width:1280px}
