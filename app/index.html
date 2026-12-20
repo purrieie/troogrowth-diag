@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Troopod Diagnostics</title>
+<title>TrooPulse</title>
 <script>(function(){var m=null;try{m=localStorage.getItem('tp-theme')}catch(e){}if(m!=='light'&&m!=='dark')m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',m)})()</script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -310,9 +310,9 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .g3 .srcw{grid-template-columns:minmax(0,1fr);gap:18px;margin:auto 0}.g3 .dn{width:190px;height:190px;margin:0 auto}
 #mch{margin:auto 0}
 </style></head><body>
-<header class="top"><div class="top-in"><span class="brand"><b>Troopod</b> Diagnostics</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
+<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
-<h1 id="h">Diagnostics</h1><p class="sub" id="sub">Loading…</p>
+<h1 id="h">TrooPulse</h1><p class="sub" id="sub">Loading…</p>
 <div class="conn" id="conn" hidden></div>
 <div id="dash"><div class="kg"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="g2"><div class="sk t"></div><div class="sk t"></div></div></div>
 <div id="money"></div>
@@ -580,7 +580,7 @@ function diagnose(j){
 function terms(j){
   $('#h').textContent='Before we read anything';
   $('#sub').textContent=j.shop;
-  $('#main').innerHTML=`<div class="card terms"><p>Troopod Diagnostics only reads. It reads daily totals from your store’s reports (orders, sales, sessions, add to cart) to find dips and jumps, and your store’s change history (product, price, discount, theme and marketing changes, with dates) to show what changed around them. It never changes anything in your store, never reads order or shopper records (names, emails, phones, addresses), and reads nothing until you accept.</p>
+  $('#main').innerHTML=`<div class="card terms"><p>TrooPulse only reads. It reads daily totals from your store’s reports (orders, sales, sessions, add to cart) to find dips and jumps, and your store’s change history (product, price, discount, theme and marketing changes, with dates) to show what changed around them. It never changes anything in your store, never reads order or shopper records (names, emails, phones, addresses), and reads nothing until you accept.</p>
    <p>Please read the <a href="${j.terms_url}" target="_blank" rel="noopener">data processing terms</a>, the <a href="${j.privacy_url}" target="_blank" rel="noopener">privacy policy</a> and the <a href="${j.security_url}" target="_blank" rel="noopener">security policy</a> (version ${esc(j.terms_version)}).</p>
    <label><input type="checkbox" id="ok"> <span>I accept the data processing terms on behalf of this store.</span></label>
    <p><input type="text" id="nm" name="name" autocomplete="name" aria-label="Your name" placeholder="Your name" maxlength="120"></p>
@@ -593,7 +593,7 @@ function terms(j){
     if(!r.ok){$('#msg').innerHTML='<span class="err">'+esc(k.error||r.status)+'</span>';$('#go').disabled=false;return}
     load(); };
 }
-if(!t){$('#sub').innerHTML='<span class="err">Open this page from the Troopod Diagnostics app in your Shopify admin.</span>'}
+if(!t){$('#sub').innerHTML='<span class="err">Open this page from the TrooPulse app (listed as Troopod Diagnostics) in your Shopify admin.</span>'}
 else{history.replaceState(null,'',location.pathname);load()}
 async function load(){
   let j;try{const r=await fetch(FN+'/data?t='+encodeURIComponent(t));j=await r.json();if(!r.ok)throw new Error(j.error||r.status)}
