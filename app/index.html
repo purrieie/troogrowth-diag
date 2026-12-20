@@ -309,8 +309,11 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .g3 .srcw{grid-template-columns:minmax(0,1fr);gap:18px;margin:auto 0}.g3 .dn{width:190px;height:190px;margin:0 auto}
 #mch{margin:auto 0}
+.sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
+#gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
+#gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
 </style></head><body>
-<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
+<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
 <h1 id="h">TrooPulse</h1><p class="sub" id="sub">Loading…</p>
 <div class="conn" id="conn" hidden></div>
@@ -323,7 +326,11 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 <div id="pop" role="dialog" aria-label="Details" hidden><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><h4></h4><div class="pb"></div></div>
 <script>
 const FN='https://mrfixorpmhrnkxhqzesn.supabase.co/functions/v1/diag-shopify';
-const t=new URLSearchParams(location.hash.slice(1)).get('t');
+let t=new URLSearchParams(location.hash.slice(1)).get('t');
+// the session: Shopify's sign-in for this page lasts 1 hour. Keep it for this tab only, so a refresh inside the hour works.
+try{if(t)sessionStorage.setItem('tp-t',t);else t=sessionStorage.getItem('tp-t')}catch(e){}
+const TEXP=(()=>{try{return +JSON.parse(atob(t.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).exp||0}catch(e){return 0}})();
+if(t&&TEXP&&TEXP<Date.now()){t=null;try{sessionStorage.removeItem('tp-t')}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>s?new Date(s.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
@@ -979,4 +986,12 @@ document.addEventListener('keydown',ev=>{
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.cd,.em')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
 addEventListener('resize',slide);
+
+// ---- session timer: counts down the hour, then asks to reopen from Shopify admin
+(function(){const el=$('#sess');if(!t||!TEXP||!el)return;el.hidden=false;
+  const tick=()=>{const ms=TEXP-Date.now();
+    if(ms<=0){clearInterval(iv);el.textContent='Session ended';el.classList.add('low');try{sessionStorage.removeItem('tp-t')}catch(e){}
+      if(!$('#gone')){const d=document.createElement('div');d.id='gone';d.innerHTML='<div><h2>Session ended</h2><p>This session lasts 1 hour. Open TrooPulse again from your Shopify admin to continue.</p></div>';document.body.appendChild(d)}return}
+    const m=Math.floor(ms/60000),sec=Math.floor(ms%60000/1000);el.textContent='Session '+m+':'+String(sec).padStart(2,'0');el.classList.toggle('low',ms<5*60000)};
+  const iv=setInterval(tick,1000);tick()})();
 </script></body></html>
