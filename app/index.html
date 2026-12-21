@@ -341,6 +341,7 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .tt span{display:flex;align-items:center;gap:8px}.tt em{font-style:normal;color:var(--mute);margin-right:auto;padding-right:14px}
 .tt i{width:8px;height:8px;border-radius:50%;background:var(--c-main);flex:none}.tt i.d2{opacity:.45}
 @media(max-width:700px){.pn.big{padding:18px 16px}.bn{font-size:30px}}
+.tr{grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr) 70px minmax(110px,1fr) 70px 84px 14px;min-width:720px}
 .sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
 #gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
 #gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
@@ -818,8 +819,14 @@ function diagnosePage(j){
   // 3. traffic and product
   const U={};(j.units||[]).forEach(u=>U[+u.w]={u:+u.u,g:+u.g});
   const tw=W.slice(-12);
-  html.push(`<div class="st"><h3><i>3</i>Traffic${j.product?' and the product':''}</h3><table><tr><th>Week</th><th>Visits</th><th>Share of store</th><th>Add to cart</th><th>Rest of store</th>${j.product?'<th>Units sold</th><th>Avg price</th>':''}</tr>
-   ${tw.map(w=>`<tr class="${brk&&w.w<=brk.w?'past':'calm'}"><td>${sd(w.start)}${w.peak?' ·peak':''}</td><td>${nf(w.pv)}</td><td>${(w.share*100).toFixed(0)}%</td><td>${pp(w.rate)}</td><td>${pp(w.rest)}</td>${j.product?`<td>${U[w.w]?nf(U[w.w].u):'–'}</td><td>${U[w.w]&&U[w.w].u?'₹'+nf(U[w.w].g/U[w.w].u):'–'}</td>`:''}</tr>`).join('')}</table>
+  // conversion per week: real where Shopify's checkout takes the orders, else add-to-cart x the store's cart-to-order that week
+  const wReal=OPP&&OPP.daily?realCv():false,wpx=OPP&&OPP.daily&&(dd().pages||{})[j.page],wi=w=>[dIdx(w.start),dIdx(w.end)+1];
+  const wsc=w=>{if(!(OPP&&OPP.daily))return'–';const[a,b]=wi(w);if(a<0)return'–';const v=S(dd().visits,a,b);return v?(S(dd().orders,a,b)/v*100).toFixed(2)+'%':'–'};
+  const wcv=w=>{if(!(OPP&&OPP.daily)||w.rate==null)return'–';const[a,b]=wi(w);if(a<0)return'–';
+    if(wReal&&wpx&&wpx.c){const v=S(wpx.v,a,b);return v?(S(wpx.c,a,b)/v*100).toFixed(2)+'%':'–'}return'~'+(w.rate*c2o(a,b)*100).toFixed(2)+'%'};
+  html.push(`<div class="st"><h3><i>3</i>Traffic${j.product?' and the product':''}</h3><table><tr><th>Week</th><th>Visits</th><th>Share of store</th><th>Add to cart</th><th>Rest of store</th><th>Conversion</th><th>Store conv.</th>${j.product?'<th>Units sold</th><th>Avg price</th>':''}</tr>
+   ${tw.map(w=>`<tr class="${brk&&w.w<=brk.w?'past':'calm'}"><td>${sd(w.start)}${w.peak?' ·peak':''}</td><td>${nf(w.pv)}</td><td>${(w.share*100).toFixed(0)}%</td><td>${pp(w.rate)}</td><td>${pp(w.rest)}</td><td>${wcv(w)}</td><td>${wsc(w)}</td>${j.product?`<td>${U[w.w]?nf(U[w.w].u):'–'}</td><td>${U[w.w]&&U[w.w].u>0&&U[w.w].g>0?'₹'+nf(U[w.w].g/U[w.w].u):'–'}</td>`:''}</tr>`).join('')}</table>
+   <p class="note">${wReal?'Conversion = visits to this page that completed checkout (Shopify).':'Conversion is estimated (~): checkout runs outside Shopify, so it is this page’s add-to-cart rate × the store’s cart-to-order rate that week. Store conv. = orders ÷ visitors.'}</p>
    ${j.product?`<p class="note">Stock today: ${nf(j.product.inventory)} units, ${esc(String(j.product.status||'').toLowerCase())}. Average price = gross sales ÷ units (before discounts).</p>`:''}</div>`);
   // 4. store changes around the break
   const sc=j.changes||{};
@@ -863,6 +870,15 @@ const dS=i=>new Date(Date.parse(dd().from+'T00:00:00Z')+i*864e5).toLocaleDateStr
 const cur=k=>MV[k](dd(),ND()-R,ND()),prv=k=>MV[k](dd(),ND()-R-off(),ND()-off());
 const ser=(k,o=0)=>Array.from({length:R},(_,j)=>{const i=ND()-R-o+j;return MV[k](dd(),i,i+1)});
 const serX=(x,f,o=0)=>Array.from({length:R},(_,j)=>{const i=ND()-R-o+j;return f==='a'?(x.a[i]||0)/(x.v[i]||1):x.v[i]||0});
+// Conversion for one page or source. Real (sessions that completed checkout) when Shopify's own checkout takes the orders.
+// When checkout runs outside Shopify (Shopflo, GoKwik...) Shopify cannot tie an order to a page, so it is estimated:
+// that slice's add-to-cart rate x the store's cart-to-order rate over the same days. Estimates carry a ~.
+const realCv=()=>{const P=dd().pages||{},a=ND()-30,b=ND(),o=S(dd().orders,a,b);return o>0&&Object.values(P).reduce((t,x)=>t+(x.c?S(x.c,a,b):0),0)/o>=.3};
+const c2o=(a,b)=>{const c=S(dd().carts,a,b);return c?Math.min(1,S(dd().orders,a,b)/c):0};
+const cvx=(x,a,b)=>{const v=S(x.v,a,b);if(!v)return null;return realCv()&&x.c?S(x.c,a,b)/v:S(x.a,a,b)/v*c2o(a,b)};
+const cvF=(v,x)=>v==null?'–':(realCv()&&(!x||x.c)?'':'~')+(v*100).toFixed(2)+'%';
+const cvHow=()=>realCv()?'<p>Share of visits that completed checkout, from Shopify.</p>':'<p><b>Estimated.</b> This store’s checkout runs outside Shopify, so Shopify cannot tie an order to a page or source.</p><p>Estimate = that page’s add-to-cart rate × the store’s cart-to-order rate over the same days. Treat it as a guide, and read add-to-cart as the firm number.</p>';
+const dIdx=iso=>Math.round((Date.parse(iso)-Date.parse(dd().from))/864e5);
 const labs=()=>Array.from({length:R},(_,j)=>dS(ND()-R+j));
 const cmpL=()=>CMP==='year'?'same days last year':'previous '+R+' days';
 const dl=(c,p)=>{if(!p||!isFinite(c/p))return '<span class="dl">no data</span>';const x=c/p-1,up=x>=0;
@@ -934,17 +950,17 @@ function tabHtml(){const it=OPP.items||[];
   const a=it.filter(i=>i.type===TAB),big=Math.max(1,...a.map(i=>Math.abs(i.value_month??0)));
   return a.length?a.map((i,n)=>itRow(i,n,big)).join(''):'<p class="emp">Nothing found here this month.</p>'}
 function pagesHtml(){const P=dd().pages||{},a=ND()-R,b=ND(),o=off(),V=Math.max(1,...Object.values(P).map(x=>S(x.v,a,b))),A=Math.max(.0001,...Object.values(P).map(x=>S(x.a,a,b)/(S(x.v,a,b)||1)));
-  const rows=Object.entries(P).map(([p,x])=>{const v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);return {p,x,v,dv:pv?v/pv-1:0,r,dr:r-pr,pv}}).filter(x=>x.v>0)
+  const rows=Object.entries(P).map(([p,x])=>{const v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);return {p,x,v,dv:pv?v/pv-1:0,r,dr:r-pr,pv,cv:cvx(x,a,b)||0}}).filter(x=>x.v>0)
     .sort((x,y)=>(x[SORT.k]-y[SORT.k])*SORT.d).slice(0,10);
   const th=(k,l)=>`<button type="button" class="th" data-sort="${k}" ${SORT.k===k?`aria-sort="${SORT.d<0?'descending':'ascending'}"`:''}>${l}</button>`;
-  return `<div class="tb"><div class="tr hd"><span>Page</span>${th('v','Visits')}${th('dv','Change')}${th('r','Add-to-cart')}${th('dr','Change')}<span></span></div><div id="pgt">${rows.map(x=>`<button type="button" class="tr" data-pg="${esc(x.p)}" data-key="${esc(x.p)}">
+  return `<div class="tb"><div class="tr hd"><span>Page</span>${th('v','Visits')}${th('dv','Change')}${th('r','Add-to-cart')}${th('dr','Change')}${th('cv','Conversion')}<span></span></div><div id="pgt">${rows.map(x=>`<button type="button" class="tr" data-pg="${esc(x.p)}" data-key="${esc(x.p)}">
     <span class="pgn" title="${esc(x.p)}">${esc(pgName(x.p,x.x))}</span><span class="cell"><b>${nf(x.v)}</b><span class="br"><i style="width:${Math.max(2,x.v/V*100)}%"></i></span></span><span>${x.pv?dl(x.v,x.pv):'<span class="dl">new</span>'}</span>
-    <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span>${CH}</button>`).join('')}</div></div>`}
+    <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span><span><b>${cvF(x.cv,x.x)}</b></span>${CH}</button>`).join('')}</div></div>`}
 function srcHtml(){const Sx=dd().sources||{},a=ND()-R,b=ND(),o=off(),tot=Object.values(Sx).reduce((t,x)=>t+S(x.v,a,b),0)||1;
   const parts=Object.entries(Sx).map(([k,x])=>({k,x,v:S(x.v,a,b),pv:S(x.v,a-o,b-o),r:S(x.a,a,b)/(S(x.v,a,b)||1)})).filter(p=>p.v>=.005*tot).sort((p,q)=>q.v-p.v);let c=0;
   return `<div class="srcw"><svg class="dn" viewBox="0 0 42 42" role="img" aria-label="Share of visits by source">${parts.map((p,i)=>{const sh=p.v/tot*100,s=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="var(--k${i%6})" stroke-width="5" stroke-dasharray="${sh.toFixed(2)} ${(100-sh).toFixed(2)}" stroke-dashoffset="${(25-c).toFixed(2)}" data-src="${esc(p.k)}"><title>${esc(p.k)} ${sh.toFixed(0)}%</title></circle>`;c+=sh;return s}).join('')}
     <text x="21" y="21" class="dn-n">${tot>=1e5?(tot/1e5).toFixed(1)+' L':nf(tot)}</text><text x="21" y="25.5" class="dn-l">visits</text></svg>
-   <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}</b><span>${(p.v/tot*100).toFixed(0)}% · ${(p.r*100).toFixed(0)}% cart</span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
+   <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}</b><span>${(p.v/tot*100).toFixed(0)}% · ${(p.r*100).toFixed(0)}% cart · ${cvF(cvx(p.x,a,b),p.x)} conv</span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
 
 function drawDash(){
   const el=$('#dash');if(!OPP||!OPP.daily){el.innerHTML='<div class="pn"><p class="emp">No numbers yet. The first pull finishes within a day of installing.</p></div>';return}
@@ -954,8 +970,8 @@ function drawDash(){
   el.innerHTML=`<div class="kg">${KP.map((k,i)=>`<div class="cd" role="button" tabindex="0" data-km="${k}" aria-pressed="${k===CM}" style="--i:${i}"><span class="kl">${ML[k]}${inf(ML[k],`<p>${HOW[k]}</p><p>Last ${R} days against the ${cmpL()}.</p>`)}</span><b class="kn" data-cu="${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}${spark(ser(k))}</div>`).join('')}</div>
    <div class="g2"><section class="pn big" style="--i:6"><div id="mch">${trendHtml()}</div></section>
     <section class="pn" style="--i:7"><div class="ph"><h3>Do this week</h3><span class="sp"></span><button class="all" type="button" data-al>Email me alerts</button>${inf('Do this week','<p>The biggest items by rupees a month, from this store’s own numbers. Amounts are approximate and <i>coincide with</i> the pattern; they are not a promise.</p>')}</div>${top.length?top.map((i,n)=>itRow(i,n)).join(''):'<p class="emp">Nothing to act on right now.</p>'}</section></div>
-   <div class="g3"><section class="pn" style="--i:8"><div class="ph"><h3>Traffic sources</h3>${inf('Traffic sources','<p>Where visits came from, as Shopify reads the referrer. “Direct” has no referrer and includes many ad clicks. “cart” is the share that added to cart.</p>')}</div>${srcHtml()}</section>
-    <section class="pn" style="--i:9"><div class="ph"><h3>Top pages</h3>${inf('Top pages','<p>Landing pages by visits in this period. Click a column to sort, a row for its trend.</p>')}</div><div id="pgw">${pagesHtml()}</div></section></div>
+   <div class="g3"><section class="pn" style="--i:8"><div class="ph"><h3>Traffic sources</h3>${inf('Traffic sources','<p>Where visits came from, as Shopify reads the referrer. “Direct” has no referrer and includes many ad clicks. “cart” is the share that added to cart.</p><p><b>conv</b></p>'+cvHow())}</div>${srcHtml()}</section>
+    <section class="pn" style="--i:9"><div class="ph"><h3>Top pages</h3>${inf('Top pages','<p>Landing pages by visits in this period. Click a column to sort, a row for its trend.</p><p><b>Conversion</b></p>'+cvHow())}</div><div id="pgw">${pagesHtml()}</div></section></div>
    <section class="pn full" style="--i:10"><div class="ph">${sg('tab',TAB,[['save',`Fix · ~${inr(OPP.save_month)}`],['grow',`Grow · ~${inr(OPP.grow_month)}`],['ev',`Events · ${EVS.length}`]],'List')}<span class="sp"></span><span id="efw"></span><button class="all" type="button" data-al>Email me alerts</button></div><div class="scr" id="tabl">${tabHtml()}</div></section>`;
   paintEf();countUp();requestAnimationFrame(slide);
   if(FIRST){FIRST=false;setTimeout(()=>el.classList.remove('first'),1400)}
@@ -994,13 +1010,13 @@ function itDw(n){const i=(OPP.items||[])[n];if(!i)return;
 function srcDw(k){const x=(dd().sources||{})[k];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),st=cur('atc');
   openDw(k,`<p class="ey">Traffic source · last ${R} days vs ${cmpL()}</p><h2 style="text-transform:capitalize">${esc(k)}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
    <div class="pn">${bigChart('ds',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:220,w:620})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
-   ${kv([['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×']])}
+   ${kv([['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×'],['Conversion (estimated)',cvF(cvx(x,a,b),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%']])}
    ${moneyFor(i=>/source/.test(i.kind)&&i.title.toLowerCase().includes(k.toLowerCase()))}`)}
 function pgDw(p){const x=(dd().pages||{})[p];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);
   openDw(pgName(p,x),`<p class="ey">${esc(p)}</p><h2>${esc(pgName(p,x))}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
    <div class="pn"><div class="ph"><h3>Visits per day</h3></div>${bigChart('dp1',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:200,w:620})}</div>
    <div class="pn"><div class="ph"><h3>Add-to-cart rate</h3></div>${bigChart('dp2',serX(x,'a'),serX(x,'a',o),labs(),MF.p,{h:200,rate:true,w:620})}</div>
-   ${kv([['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%']])}
+   ${kv([['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%'],[realCv()?'Conversion':'Conversion (estimated)',cvF(cvx(x,a,b),x)],['Compared period',cvF(cvx(x,a-o,b-o),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%']])}
    ${moneyFor(i=>i.page===p)}
    <details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(p)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`)}
 function flip(box,fn){const rows=[...box.children],top=new Map(rows.map(r=>[r.dataset.key,r.getBoundingClientRect().top]));fn();if(RM)return;
