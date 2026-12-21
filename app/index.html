@@ -309,11 +309,21 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .g3 .srcw{grid-template-columns:minmax(0,1fr);gap:18px;margin:auto 0}.g3 .dn{width:190px;height:190px;margin:0 auto}
 #mch{margin:auto 0}
+#alb{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:7px;color:var(--ink)}#alb:hover{border-color:var(--acc)}
+#alb i{width:7px;height:7px;border-radius:50%;background:var(--mute)}#alb.on i{background:var(--ok)}
+.all{background:none;border:0;padding:4px 2px;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer;white-space:nowrap}.all:hover{text-decoration:underline}
+.alm{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.alm b{font-family:var(--f-dis);font-size:19px;display:block}.alm span{color:var(--mute);font-size:14px}
+.alr{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}.alr b{display:block;font-size:15.5px}.alr span{color:var(--mute);font-size:14px;line-height:1.45}.alr>div{flex:1}
+.alr.off{opacity:.45;pointer-events:none}
+.tg{flex:none;width:42px;height:24px;border-radius:12px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .18s ease-out}.tg::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+.tg[aria-checked=true]{background:var(--acc)}.tg[aria-checked=true]::after{transform:translateX(18px)}
+.aln{color:var(--mute);font-size:13.5px;margin-top:16px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.tg,.tg::after{transition:none}}
 .sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
 #gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
 #gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
 </style></head><body>
-<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="theme" type="button">Dark</button></div></header>
+<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
 <h1 id="h">TrooPulse</h1><p class="sub" id="sub">Loading…</p>
 <div class="conn" id="conn" hidden></div>
@@ -909,10 +919,10 @@ function drawDash(){
   el.classList.toggle('first',FIRST);
   el.innerHTML=`<div class="kg">${KP.map((k,i)=>`<div class="cd" role="button" tabindex="0" data-k="${k}" style="--i:${i}"><span class="kl">${ML[k]}${inf(ML[k],`<p>${HOW[k]}</p><p>Last ${R} days against the ${cmpL()}.</p>`)}</span><b class="kn" data-cu="${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}${spark(ser(k))}</div>`).join('')}</div>
    <div class="g2"><section class="pn" style="--i:6"><div class="ph"><h3>Trend</h3>${inf('Trend','<p>One point per day. Hover for the day, click a point for that day, click a dot for the event behind it.</p>')}<span class="sp"></span>${sg('cm',CM,[['net','Revenue'],['orders','Orders'],['visits','Visitors'],['conv','Conversion']],'Metric')}</div><div id="mch">${trendHtml()}</div></section>
-    <section class="pn" style="--i:7"><div class="ph"><h3>Do this week</h3>${inf('Do this week','<p>The biggest items by rupees a month, from this store’s own numbers. Amounts are approximate and <i>coincide with</i> the pattern; they are not a promise.</p>')}</div>${top.length?top.map((i,n)=>itRow(i,n)).join(''):'<p class="emp">Nothing to act on right now.</p>'}</section></div>
+    <section class="pn" style="--i:7"><div class="ph"><h3>Do this week</h3><span class="sp"></span><button class="all" type="button" data-al>Email me alerts</button>${inf('Do this week','<p>The biggest items by rupees a month, from this store’s own numbers. Amounts are approximate and <i>coincide with</i> the pattern; they are not a promise.</p>')}</div>${top.length?top.map((i,n)=>itRow(i,n)).join(''):'<p class="emp">Nothing to act on right now.</p>'}</section></div>
    <div class="g3"><section class="pn" style="--i:8"><div class="ph"><h3>Traffic sources</h3>${inf('Traffic sources','<p>Where visits came from, as Shopify reads the referrer. “Direct” has no referrer and includes many ad clicks. “cart” is the share that added to cart.</p>')}</div>${srcHtml()}</section>
     <section class="pn" style="--i:9"><div class="ph"><h3>Top pages</h3>${inf('Top pages','<p>Landing pages by visits in this period. Click a column to sort, a row for its trend.</p>')}</div><div id="pgw">${pagesHtml()}</div></section></div>
-   <section class="pn full" style="--i:10"><div class="ph">${sg('tab',TAB,[['save',`Fix · ~${inr(OPP.save_month)}`],['grow',`Grow · ~${inr(OPP.grow_month)}`],['ev',`Events · ${EVS.length}`]],'List')}<span class="sp"></span><span id="efw"></span></div><div class="scr" id="tabl">${tabHtml()}</div></section>`;
+   <section class="pn full" style="--i:10"><div class="ph">${sg('tab',TAB,[['save',`Fix · ~${inr(OPP.save_month)}`],['grow',`Grow · ~${inr(OPP.grow_month)}`],['ev',`Events · ${EVS.length}`]],'List')}<span class="sp"></span><span id="efw"></span><button class="all" type="button" data-al>Email me alerts</button></div><div class="scr" id="tabl">${tabHtml()}</div></section>`;
   paintEf();countUp();requestAnimationFrame(slide);
   if(FIRST){FIRST=false;setTimeout(()=>el.classList.remove('first'),1400)}
 }
@@ -994,4 +1004,21 @@ addEventListener('resize',slide);
       if(!$('#gone')){const d=document.createElement('div');d.id='gone';d.innerHTML='<div><h2>Session ended</h2><p>This session lasts 1 hour. Open TrooPulse again from your Shopify admin to continue.</p></div>';document.body.appendChild(d)}return}
     const m=Math.floor(ms/60000),sec=Math.floor(ms%60000/1000);el.textContent='Session '+m+':'+String(sec).padStart(2,'0');el.classList.toggle('low',ms<5*60000)};
   const iv=setInterval(tick,1000);tick()})();
+
+// ---- email alerts: one switch, five kinds. Saved per store; the nightly check sends one email when something new shows up.
+const AX=DX.replace('diag-diagnose','diag-alert')+'/prefs?t=';let AL=null;
+async function alLoad(){try{const r=await fetch(AX+encodeURIComponent(t));if(r.ok){AL=await r.json();alPaint()}}catch(e){}}
+function alPaint(){const b=$('#alb');if(b&&AL)b.classList.toggle('on',AL.enabled&&AL.kinds.length>0)}
+function alHtml(){if(!AL)return '<p class="aln">Could not load alert settings. Open the app again from Shopify admin.</p>';
+  const tg=(on,attr)=>`<button class="tg" type="button" role="switch" aria-checked="${on}" ${attr}></button>`;
+  return `<div class="alm"><div style="flex:1"><b>Send me email alerts</b><span>One email after the nightly check, only when something new shows up.</span></div>${tg(AL.enabled,'data-alm aria-label="Email alerts"')}</div>`+
+   AL.options.map(o=>`<div class="alr${AL.enabled?'':' off'}" data-alk="${o.id}"><div><b>${esc(o.name)}</b><span>${esc(o.hint)}</span></div>${tg(AL.kinds.includes(o.id),`aria-label="${esc(o.name)}" tabindex="${AL.enabled?0:-1}"`)}</div>`).join('')+
+   `<p class="aln">Alerts go to the Troopod team for now.${AL.last_sent?' Last alert sent '+new Date(AL.last_sent).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.':' No alert sent yet.'} The same issue is never sent twice in a row.</p>`}
+async function alSave(){alPaint();const d=DS[DS.length-1];if(d&&d.al){d.html=alHtml();$('.dw-b').innerHTML=d.html}
+  try{await fetch(AX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:AL.enabled,kinds:AL.kinds})})}catch(e){}}
+addEventListener('click',e=>{
+  if(e.target.closest('[data-alm]')){AL.enabled=!AL.enabled;alSave();return}
+  const k=e.target.closest('[data-alk]');if(k&&AL){const id=k.dataset.alk;AL.kinds=AL.kinds.includes(id)?AL.kinds.filter(x=>x!==id):[...AL.kinds,id];alSave();return}
+  if(e.target.closest('[data-al]')){DS.length=0;openDw('Email alerts',alHtml());DS[DS.length-1].al=true}});
+if(t)alLoad();
 </script></body></html>
