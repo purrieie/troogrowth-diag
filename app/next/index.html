@@ -319,6 +319,28 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .tg[aria-checked=true]{background:var(--acc)}.tg[aria-checked=true]::after{transform:translateX(18px)}
 .aln{color:var(--mute);font-size:13.5px;margin-top:16px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.tg,.tg::after{transition:none}}
+.kg{gap:6px}
+.cd[data-km]{background:transparent;border-color:transparent;box-shadow:none}
+.cd[data-km]>*{opacity:.58;transition:opacity .18s ease-out}
+.cd[data-km]:hover>*,.cd[data-km][aria-pressed=true]>*{opacity:1}
+.cd[data-km]:hover{background:var(--panel);border-color:var(--line);transform:none}
+.cd[data-km][aria-pressed=true]{background:var(--panel);border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.cd[data-km] .spk .fl{display:none}
+.pn.big{padding:26px 28px 20px}
+.bh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.bn{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-family:var(--f-dis);font-size:clamp(34px,3.2vw,46px);font-weight:650;letter-spacing:-.035em;line-height:1.05}
+.bn b{font-weight:650;font-variant-numeric:tabular-nums}.bn span{font-weight:500}
+.bt{font-weight:600;font-size:16px;margin-top:12px}.bd{color:var(--mute);font-size:15px;margin-top:2px;max-width:60ch}
+.pn.big .la{stroke-width:2.6}
+.lb{stroke:var(--c-main);opacity:.5;stroke-width:1.8;stroke-dasharray:.1 5;stroke-linecap:round}
+.pn.big .c-ax{font-size:12.5px}
+.lg2.ctr{justify-content:center;gap:26px;margin-top:14px}
+.l2{border-top:2px dotted var(--c-main)!important;opacity:.6}
+.lg2 i.dt{width:9px;height:9px;border:0;border-radius:50%;background:var(--c-main)}.lg2 i.dt.d2{opacity:.45}
+.tt{top:10px;padding:10px 13px;border-radius:10px;display:grid;gap:5px}
+.tt span{display:flex;align-items:center;gap:8px}.tt em{font-style:normal;color:var(--mute);margin-right:auto;padding-right:14px}
+.tt i{width:8px;height:8px;border-radius:50%;background:var(--c-main);flex:none}.tt i.d2{opacity:.45}
+@media(max-width:700px){.pn.big{padding:18px 16px}.bn{font-size:30px}}
 .sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
 #gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
 #gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
@@ -858,19 +880,27 @@ const inf=(t,h)=>`<button type="button" class="inf" aria-label="About ${esc(t)}"
 
 // one line chart: this period, the compared period, a crosshair that follows the cursor, events as dots on the baseline
 const CHS={};
+// a smooth line through the points that never overshoots them (monotone cubic)
+function smooth(p){const n=p.length,F=q=>q[0].toFixed(1)+','+q[1].toFixed(1);if(n<3)return p.map((q,i)=>(i?'L':'M')+F(q)).join('');
+  const d=[],m=[];for(let i=0;i<n-1;i++)d[i]=(p[i+1][1]-p[i][1])/((p[i+1][0]-p[i][0])||1);
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(!d[i]){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],q=a*a+b*b;if(q>9){const t=3/Math.sqrt(q);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  let s='M'+F(p[0]);for(let i=0;i<n-1;i++){const h=(p[i+1][0]-p[i][0])/3;s+='C'+F([p[i][0]+h,p[i][1]+m[i]*h])+' '+F([p[i+1][0]-h,p[i+1][1]-m[i+1]*h])+' '+F(p[i+1])}return s}
 function bigChart(id,a,b,lb,f,o={}){
-  const W=o.w||800,H=o.h||250,X0=6,X1=W-6,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
+  const W=o.w||800,H=o.h||250,X0=o.axis?62:6,X1=W-6,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
   let hi=Math.max(...all,1e-9),lo=o.rate?Math.min(...all):0;const pad=(hi-lo)*.1||hi*.1;hi+=pad;if(o.rate)lo=Math.max(0,lo-pad);
   const x=i=>X0+(X1-X0)*i/Math.max(1,n-1),y=v=>Y1-((isFinite(v)?v:lo)-lo)/(hi-lo)*(Y1-Y0);
-  const P=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
-  CHS[id]={a,b,lb,f,x,y,n,X0,X1,W,click:o.click};
-  const gl=[.5,1].map(t=>{const v=lo+(hi-pad-lo)*t;return `<line class="gl" x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/><text x="${X0+2}" y="${y(v)-5}" class="c-ax">${f(v)}</text>`}).join('');
-  const tk=[...new Set([0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1])].map((i,j,arr)=>`<text x="${x(i)}" y="${H-10}" text-anchor="${j===0?'start':j===arr.length-1?'end':'middle'}" class="c-ax">${esc(lb[i])}</text>`).join('');
+  const P=arr=>smooth(arr.map((v,i)=>[x(i),y(v)]));
+  CHS[id]={a,b,lb,lb2:o.lb2,f,x,y,n,X0,X1,W,click:o.click};
+  const gl=o.axis?[0,.25,.5,.75,1].map(t=>{const v=lo+(hi-lo)*t;return `${t?`<line class="gl" x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/>`:''}<text x="${X0-10}" y="${y(v)+4}" text-anchor="end" class="c-ax">${f(v)}</text>`}).join('')
+    :[.5,1].map(t=>{const v=lo+(hi-pad-lo)*t;return `<line class="gl" x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/><text x="${X0+2}" y="${y(v)-5}" class="c-ax">${f(v)}</text>`}).join('');
+  const nt=o.axis?Math.min(7,n-1):3;
+  const tk=[...new Set(Array.from({length:nt+1},(_,j)=>Math.round((n-1)*j/nt)))].map((i,j,arr)=>`<text x="${x(i)}" y="${H-10}" text-anchor="${j===0?'start':j===arr.length-1?'end':'middle'}" class="c-ax">${esc(lb[i])}</text>`).join('');
   const em=(o.marks||[]).map(m=>`<circle class="em ${m.dir}" cx="${x(m.i)}" cy="${Y1}" r="5.5" data-ev="${m.ev}" tabindex="0" role="button" aria-label="${esc(m.t)}"><title>${esc(m.t)}</title></circle>`).join('');
   return `<div class="cwrap" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Trend')}">
     <defs><linearGradient id="gr-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-main)" stop-opacity=".22"/><stop offset="1" stop-color="var(--c-main)" stop-opacity="0"/></linearGradient></defs>
     ${gl}<line class="gl" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/>
-    <path class="ar" d="${P(a)}L${x(n-1)},${Y1}L${X0},${Y1}Z" fill="url(#gr-${id})"/>${b?`<path class="lb" d="${P(b)}"/>`:''}<path class="la" pathLength="1" d="${P(a)}"/>
+    ${o.axis?'':`<path class="ar" d="${P(a)}L${x(n-1)},${Y1}L${X0},${Y1}Z" fill="url(#gr-${id})"/>`}${b?`<path class="lb" d="${P(b)}"/>`:''}<path class="la" pathLength="1" d="${P(a)}"/>
     <line class="xh" y1="${Y0-6}" y2="${Y1}"/><circle class="xd" r="4.5"/>${tk}${em}</svg><div class="tt" hidden></div></div>`;
 }
 function chMove(ev){const w=ev.target.closest&&ev.target.closest('.cwrap');document.querySelectorAll('.cwrap.on').forEach(c=>{if(c!==w){c.classList.remove('on');c.querySelector('.tt').hidden=true}});
@@ -878,7 +908,7 @@ function chMove(ev){const w=ev.target.closest&&ev.target.closest('.cwrap');docum
   const i=Math.max(0,Math.min(c.n-1,Math.round(((ev.clientX-r.left)/sc-c.X0)/(c.X1-c.X0)*(c.n-1))));
   const xh=w.querySelector('.xh'),xd=w.querySelector('.xd'),tt=w.querySelector('.tt');
   xh.setAttribute('x1',c.x(i));xh.setAttribute('x2',c.x(i));xd.setAttribute('cx',c.x(i));xd.setAttribute('cy',c.y(c.a[i]));w.classList.add('on');
-  tt.hidden=false;tt.innerHTML=`<b>${esc(c.lb[i])}</b><span><em>This period</em>${c.f(c.a[i])}</span>${c.b?`<span><em>Compared</em>${c.f(c.b[i])}</span>`:''}`;
+  tt.hidden=false;tt.innerHTML=`<span><i class="d1"></i><em>${esc(c.lb[i])}</em>${c.f(c.a[i])}</span>${c.b?`<span><i class="d2"></i><em>${esc(c.lb2?c.lb2[i]:'Compared')}</em>${c.f(c.b[i])}</span>`:''}`;
   const tw=tt.offsetWidth,px=c.x(i)*sc;tt.style.left=Math.max(0,Math.min(r.width-tw,px+(px>r.width/2?-tw-12:12)))+'px';
   return {c,i}}
 document.addEventListener('mousemove',chMove);
@@ -893,8 +923,11 @@ const itRow=(i,n,big)=>{const all=OPP.items,v=Math.abs(i.value_month??i.value_on
 
 function trendHtml(){const k=CM,lo=ND()-R,first=dISO(lo),last=dISO(ND()-1);
   const marks=EVS.map((d,n)=>({d,n})).filter(x=>x.d.metric===EM[k]&&x.d.start_date<=last&&x.d.end_date>=first).map(x=>({i:Math.max(0,Math.round((Date.parse(x.d.start_date)-Date.parse(first))/864e5)),ev:x.n,dir:evDir(x.d),t:evT(x.d)+' · '+evD(x.d)}));
-  return bigChart('main',ser(k),ser(k,off()),labs(),MF[k],{rate:k==='conv'||k==='atc'||k==='aov',marks,click:i=>dayDw(ND()-R+i),label:ML[k]+' per day',h:350})
-   +`<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span><span><i class="l3"></i>Dip</span><span><i class="l4"></i>Jump</span></div>`}
+  const c=cur(k),p=prv(k),x=p?c/p-1:null,o=off(),yr=i=>new Date(Date.parse(dISO(i))).getUTCFullYear(),rng=(a,b)=>dS(a)+' – '+dS(b)+' '+yr(b);
+  return `<div class="bh"><div><div class="bn"><b data-cu="big-${k}" data-v="${c}" data-f="${k}">${MF[k](c)}</b>${x==null||!isFinite(x)?'':`<span class="${Math.abs(x)<.005?'':x<0?'neg':'pos'}">${x<0?'−':'+'}${x>=9?Math.round(c/p)+'×':Math.abs(x*100).toFixed(Math.abs(x)<.1?1:0)+'%'}</span>`}</div>
+     <div class="bt">${ML[k]} over time</div><div class="bd">${HOW[k]}</div></div><button type="button" class="all" data-k="${k}">Details</button></div>`
+   +bigChart('main',ser(k),ser(k,o),labs(),MF[k],{rate:k==='conv'||k==='atc'||k==='aov',marks,click:i=>dayDw(ND()-R+i),label:ML[k]+' per day',h:330,axis:true,lb2:Array.from({length:R},(_,j)=>dS(ND()-R-o+j))})
+   +`<div class="lg2 ctr"><span><i class="dt"></i>${rng(ND()-R,ND()-1)}</span><span><i class="dt d2"></i>${rng(ND()-R-o,ND()-1-o)}</span>${marks.length?'<span><i class="l3"></i>Dip</span><span><i class="l4"></i>Jump</span>':''}</div>`}
 function tabHtml(){const it=OPP.items||[];
   if(TAB==='ev'){const a=EVS.map((d,i)=>({d,i})).filter(x=>EF==='all'||evDir(x.d)===EF);return a.length?a.map(x=>evRow(x.d,x.i)).join(''):'<p class="emp">No events match.</p>'}
   const a=it.filter(i=>i.type===TAB),big=Math.max(1,...a.map(i=>Math.abs(i.value_month??0)));
@@ -917,8 +950,8 @@ function drawDash(){
   EVS=((DATA&&DATA.detections)||[]).filter(x=>x.kind!=='blip');
   const it=OPP.items||[],top=it.filter(i=>i.value_month!=null).sort((a,b)=>b.value_month-a.value_month).slice(0,4),sv=it.filter(i=>i.type==='save').length,gr=it.filter(i=>i.type==='grow').length;
   el.classList.toggle('first',FIRST);
-  el.innerHTML=`<div class="kg">${KP.map((k,i)=>`<div class="cd" role="button" tabindex="0" data-k="${k}" style="--i:${i}"><span class="kl">${ML[k]}${inf(ML[k],`<p>${HOW[k]}</p><p>Last ${R} days against the ${cmpL()}.</p>`)}</span><b class="kn" data-cu="${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}${spark(ser(k))}</div>`).join('')}</div>
-   <div class="g2"><section class="pn" style="--i:6"><div class="ph"><h3>Trend</h3>${inf('Trend','<p>One point per day. Hover for the day, click a point for that day, click a dot for the event behind it.</p>')}<span class="sp"></span>${sg('cm',CM,[['net','Revenue'],['orders','Orders'],['visits','Visitors'],['conv','Conversion']],'Metric')}</div><div id="mch">${trendHtml()}</div></section>
+  el.innerHTML=`<div class="kg">${KP.map((k,i)=>`<div class="cd" role="button" tabindex="0" data-km="${k}" aria-pressed="${k===CM}" style="--i:${i}"><span class="kl">${ML[k]}${inf(ML[k],`<p>${HOW[k]}</p><p>Last ${R} days against the ${cmpL()}.</p>`)}</span><b class="kn" data-cu="${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}${spark(ser(k))}</div>`).join('')}</div>
+   <div class="g2"><section class="pn big" style="--i:6"><div id="mch">${trendHtml()}</div></section>
     <section class="pn" style="--i:7"><div class="ph"><h3>Do this week</h3><span class="sp"></span><button class="all" type="button" data-al>Email me alerts</button>${inf('Do this week','<p>The biggest items by rupees a month, from this store’s own numbers. Amounts are approximate and <i>coincide with</i> the pattern; they are not a promise.</p>')}</div>${top.length?top.map((i,n)=>itRow(i,n)).join(''):'<p class="emp">Nothing to act on right now.</p>'}</section></div>
    <div class="g3"><section class="pn" style="--i:8"><div class="ph"><h3>Traffic sources</h3>${inf('Traffic sources','<p>Where visits came from, as Shopify reads the referrer. “Direct” has no referrer and includes many ad clicks. “cart” is the share that added to cart.</p>')}</div>${srcHtml()}</section>
     <section class="pn" style="--i:9"><div class="ph"><h3>Top pages</h3>${inf('Top pages','<p>Landing pages by visits in this period. Click a column to sort, a row for its trend.</p>')}</div><div id="pgw">${pagesHtml()}</div></section></div>
@@ -988,6 +1021,7 @@ document.addEventListener('click',ev=>{
   if(b=q('[data-it]')){itDw(+b.dataset.it);return}
   if(b=q('[data-src]')){srcDw(b.dataset.src);return}
   if(b=q('[data-pg]')){pgDw(b.dataset.pg);return}
+  if(b=q('[data-km]')){CM=b.dataset.km;document.querySelectorAll('.cd[data-km]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mch').innerHTML=trendHtml();countUp();return}
   if(b=q('[data-k]')){kpiDw(b.dataset.k);return}
   if(q('.cwrap')){const h=chMove(ev);if(h&&h.c.click)h.c.click(h.i)}
 });
