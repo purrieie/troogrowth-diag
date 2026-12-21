@@ -315,10 +315,10 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .alm{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.alm b{font-family:var(--f-dis);font-size:19px;display:block}.alm span{color:var(--mute);font-size:14px}
 .alr{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}.alr b{display:block;font-size:15.5px}.alr span{color:var(--mute);font-size:14px;line-height:1.45}.alr>div{flex:1}
 .alr.off{opacity:.45;pointer-events:none}
-.tg{flex:none;width:42px;height:24px;border-radius:12px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .18s ease-out}.tg::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
-.tg[aria-checked=true]{background:var(--acc)}.tg[aria-checked=true]::after{transform:translateX(18px)}
+.swt{flex:none;width:42px;height:24px;border-radius:12px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0;transition:background .18s ease-out}.swt::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+.swt[aria-checked=true]{background:var(--acc)}.swt[aria-checked=true]::after{transform:translateX(18px)}
 .aln{color:var(--mute);font-size:13.5px;margin-top:16px;line-height:1.5}
-@media(prefers-reduced-motion:reduce){.tg,.tg::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.swt,.swt::after{transition:none}}
 .kg{gap:6px}
 .cd[data-km]{background:transparent;border-color:transparent;box-shadow:none}
 .cd[data-km]>*{opacity:.58;transition:opacity .18s ease-out}
@@ -332,7 +332,7 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .bn b{font-weight:650;font-variant-numeric:tabular-nums}.bn span{font-weight:500}
 .bt{font-weight:600;font-size:16px;margin-top:12px}.bd{color:var(--mute);font-size:15px;margin-top:2px;max-width:60ch}
 .pn.big .la{stroke-width:2.6}
-.lb{stroke:var(--c-main);opacity:.5;stroke-width:1.8;stroke-dasharray:.1 5;stroke-linecap:round}
+.cwrap .lb{stroke:var(--c-main);opacity:.5;stroke-width:1.8;stroke-dasharray:.1 5;stroke-linecap:round}
 .pn.big .c-ax{font-size:12.5px}
 .lg2.ctr{justify-content:center;gap:26px;margin-top:14px}
 .l2{border-top:2px dotted var(--c-main)!important;opacity:.6}
@@ -889,6 +889,7 @@ function smooth(p){const n=p.length,F=q=>q[0].toFixed(1)+','+q[1].toFixed(1);if(
 function bigChart(id,a,b,lb,f,o={}){
   const W=o.w||800,H=o.h||250,X0=o.axis?62:6,X1=W-6,Y0=16,Y1=H-34,n=a.length,all=a.concat(b||[]).filter(isFinite);
   let hi=Math.max(...all,1e-9),lo=o.rate?Math.min(...all):0;const pad=(hi-lo)*.1||hi*.1;hi+=pad;if(o.rate)lo=Math.max(0,lo-pad);
+  if(o.axis){const raw=(hi-lo)/4,pw=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].find(m=>m*pw>=raw)*pw;lo=Math.floor(lo/st)*st;hi=lo+st*4}
   const x=i=>X0+(X1-X0)*i/Math.max(1,n-1),y=v=>Y1-((isFinite(v)?v:lo)-lo)/(hi-lo)*(Y1-Y0);
   const P=arr=>smooth(arr.map((v,i)=>[x(i),y(v)]));
   CHS[id]={a,b,lb,lb2:o.lb2,f,x,y,n,X0,X1,W,click:o.click};
@@ -1044,7 +1045,7 @@ const AX=DX.replace('diag-diagnose','diag-alert')+'/prefs?t=';let AL=null;
 async function alLoad(){try{const r=await fetch(AX+encodeURIComponent(t));if(r.ok){AL=await r.json();alPaint()}}catch(e){}}
 function alPaint(){const b=$('#alb');if(b&&AL)b.classList.toggle('on',AL.enabled&&AL.kinds.length>0)}
 function alHtml(){if(!AL)return '<p class="aln">Could not load alert settings. Open the app again from Shopify admin.</p>';
-  const tg=(on,attr)=>`<button class="tg" type="button" role="switch" aria-checked="${on}" ${attr}></button>`;
+  const tg=(on,attr)=>`<button class="swt" type="button" role="switch" aria-checked="${on}" ${attr}></button>`;
   return `<div class="alm"><div style="flex:1"><b>Send me email alerts</b><span>One email after the nightly check, only when something new shows up.</span></div>${tg(AL.enabled,'data-alm aria-label="Email alerts"')}</div>`+
    AL.options.map(o=>`<div class="alr${AL.enabled?'':' off'}" data-alk="${o.id}"><div><b>${esc(o.name)}</b><span>${esc(o.hint)}</span></div>${tg(AL.kinds.includes(o.id),`aria-label="${esc(o.name)}" tabindex="${AL.enabled?0:-1}"`)}</div>`).join('')+
    `<p class="aln">Alerts go to the Troopod team for now.${AL.last_sent?' Last alert sent '+new Date(AL.last_sent).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.':' No alert sent yet.'} The same issue is never sent twice in a row.</p>`}
