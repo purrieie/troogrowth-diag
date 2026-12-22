@@ -470,8 +470,9 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 .ar-h span:last-child{text-align:right}
 @media(max-width:760px){div.ar,.ar-h{grid-template-columns:22px minmax(0,1fr) auto}.ar-h span:nth-child(n+3){display:none}div.ar .ar-t{grid-column:2/-1}div.ar .ar-c{display:none}div.ar .ar-v{grid-column:2}.ths{grid-column:3}}
 .how h4{margin:0 0 6px}.how .goal{font-size:17px;font-weight:600;line-height:1.4;margin:0 0 18px;color:var(--ink)}
-.how ol{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:12px}.how li{counter-increment:st;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-size:15.5px;line-height:1.45;color:var(--ink)}
-.how li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc2);font:600 13px var(--f-num);display:grid;place-items:center}
+.how .why{margin:0 0 18px;padding:0 0 0 18px;display:grid;gap:7px;color:var(--ink2);font-size:15px;line-height:1.45}.how .why li::marker{color:var(--acc)}
+.how ol{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:12px}.how ol li{counter-increment:st;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.how ol li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc2);font:600 13px var(--f-num);display:grid;place-items:center}
 .howd{margin-top:16px}.howd summary{cursor:pointer;color:var(--mute);font-size:14px}.howd p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.55}
 /* voice assistant */
 #vb{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:9px;padding:13px 18px 13px 15px;border-radius:99px;border:0;background:var(--btn);color:#fff;font:600 15px var(--f-ui);cursor:pointer;box-shadow:0 6px 24px rgba(60,0,110,.35);transition:transform .15s}
@@ -1148,6 +1149,10 @@ function acard(i,n){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i),f=FB[fbK
     ${open?`<form class="fbq" data-fq="${k}"><label for="fbi">${f.vote==='down'?'Why is this not relevant for you?':'Why is this relevant for you?'}</label><input id="fbi" name="r" maxlength="300" autocomplete="off" placeholder="One line is enough" value="${esc(f.reason||'')}"><button type="submit" class="ab">Save</button><button type="button" class="all" data-fx>Skip</button></form>`:f.reason?`<p class="fbr">You said: ${esc(f.reason)}</p>`:''}</div>`}
 // mail an action to someone: opens the person's own mail app with the action filled in, nothing is sent from here
 const TEAM_MAIL='jaanya@troopod.io';
+// why an action is worth doing: up to three short lines of this store's own numbers
+function whyOf(i){const sp=x=>String(x||'').split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(y=>y.trim()).filter(Boolean),f=Array.isArray(i.facts)?i.facts:[],pt=sp(typeof i.pattern==='string'?i.pattern:'');
+  const pick={rising:[f[0],f[3],f[1]],worse_page:[f[0],f[1],f[2]],returns:[pt[0],f[1]],source_drop:[f[1],pt[0]],star_source:[pt[0],pt[1]],past_win:[pt[0],f[1]]}[i.kind]||[...pt,...f];
+  return pick.filter(Boolean).slice(0,3)}
 // how to do an action: one goal line, then short steps. Wording per kind; the engine's own paragraph stays under "More detail".
 function howOf(i){const n=String(i.title||'').split(':')[0].trim()||'this product';
   const H={
@@ -1162,7 +1167,7 @@ function howOf(i){const n=String(i.title||'').split(':')[0].trim()||'this produc
   if(H)return{goal:H[0],steps:H[1]};
   return{goal:actT(i),steps:String(i.action||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).slice(0,4)}}
 function mailTo(i,to){const ef=effOf(i),v=i.value_month!=null?'about '+inr(itVal(i))+' a month':i.value_once!=null?inr(Math.abs(i.value_once))+' once':'not sized yet';
-  const body=[to?'Hi Troopod team, we would like help with this.':'Can you pick this up?','',actT(i),'',`Why: ${i.title}`,`Worth: ${v}`,`Effort: ${ef} (about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'})`,`Confidence: ${cfOf(i)}`,'',`Goal: ${howOf(i).goal}`,...howOf(i).steps.map((x,k)=>`${k+1}. ${x}`),'',`From TrooPulse · ${(DATA&&DATA.brand&&DATA.brand.name)||''}`].join('\n');
+  const body=[to?'Hi Troopod team, we would like help with this.':'Can you pick this up?','',actT(i),'',`Why: ${i.title}`,`Worth: ${v}`,`Effort: ${ef} (about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'})`,`Confidence: ${cfOf(i)}`,'',`Goal: ${howOf(i).goal}`,'','Why:',...whyOf(i).map(x=>'- '+x),'','Steps:',...howOf(i).steps.map((x,k)=>`${k+1}. ${x}`),'',`From TrooPulse · ${(DATA&&DATA.brand&&DATA.brand.name)||''}`].join('\n');
   return `mailto:${to}?subject=${encodeURIComponent(actT(i))}&body=${encodeURIComponent(body)}`}
 // revenue as bars, conversion as a line, one day per bar
 function rcChart(W=1100,H=280){const rv=ser('net'),cv=ser('conv'),lb=labs(),n=rv.length,X0=64,X1=W-64,Y0=14,Y1=H-34;
@@ -1271,7 +1276,7 @@ function evDw(n){const d=EVS[n];if(!d)return;
 function itDw(n){const i=(OPP.items||[])[n];if(!i)return;const ef=effOf(i),cf=cfOf(i);
   openDw(actT(i),`<p class="ey">${CATL[catOf(i)][0]} · ${esc(KN[i.kind]||i.kind)}</p><h2>${esc(actT(i))}</h2><p class="dwy">${esc(i.title)}</p>
    <div class="ac-g dwg"><div><small>Impact</small><b>${impact(i)}</b></div><div><small>Effort</small><b class="lv e${ef[0]}">${ef}</b><em>about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'}</em></div><div><small>Confidence</small><b class="lv c${cf[0]}">${cf}</b></div></div>
-   <div class="do how"><h4>Goal</h4><p class="goal">${esc(howOf(i).goal)}</p><h4>Steps</h4><ol>${howOf(i).steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${i.action?`<details class="howd"><summary>More detail</summary><p>${esc(i.action)}</p></details>`:''}</div>
+   <div class="do how"><h4>Goal</h4><p class="goal">${esc(howOf(i).goal)}</p>${whyOf(i).length?`<h4>Why</h4><ul class="why">${whyOf(i).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<h4>Steps</h4><ol>${howOf(i).steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${i.action?`<details class="howd"><summary>More detail</summary><p>${esc(i.action)}</p></details>`:''}</div>
    <div class="mls"><a class="ab" href="${mailTo(i,'')}">Mail a team member</a><a class="ab alt" href="${mailTo(i,TEAM_MAIL)}">Mail Troopod team</a></div>
    <details class="more"><summary>Evidence</summary>${i.series?`<div class="pn" style="margin-top:10px">${serChart(i.series)}</div>`:''}<ul>${typeof i.pattern==='string'&&i.pattern?`<li>${esc(i.pattern)}</li>`:''}${(i.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${i.basis?`<p class="note">How it is priced: ${esc(i.basis)} Approximate. It coincides with the pattern, it is not a promise.</p>`:''}</details>
    ${i.page&&i.page.startsWith('/')?`<details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(i.page)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`:''}`)}
