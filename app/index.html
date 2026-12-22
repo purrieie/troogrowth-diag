@@ -1080,8 +1080,7 @@ function homeMore(){const a=ND()-R,b=ND(),Sx=dd().sources||{},P=dd().pages||{},t
   const mk=(o,min,n)=>Object.entries(o).map(([k,x])=>({k,x,v:S(x.v,a,b),c:cvx(x,a,b)||0})).filter(p=>p.v>=min).sort((p,q)=>q.v-p.v).slice(0,n).sort((p,q)=>q.c-p.c).slice(0,5);
   const src=mk(Sx,.005*tv,8),pg=mk(P,1,10),sm=Math.max(1e-9,...src.map(p=>p.c)),pm=Math.max(1e-9,...pg.map(p=>p.c));
   const ev=EVS.map((d,i)=>({d,i})).sort((p,q)=>q.d.end_date<p.d.end_date?-1:1).slice(0,4);
-  return `<div class="g2e" style="margin-top:34px"><section class="pn"><h3 class="hsec in">Which traffic converts <small>store ${(st*100).toFixed(2)}%</small></h3>${src.map((p,n)=>lbar('src',p.k,p.k,p.c/sm,`<b class="${p.c>=st?'pos':'neg'}">${cvF(p.c,p.x)}</b> · ${(p.v/tv*100).toFixed(0)}% of visits`,n)).join('')||'<p class="emp">No source data yet.</p>'}</section>
-    <section class="pn"><h3 class="hsec in">Which pages convert <small>your 10 busiest pages</small></h3>${pg.map((p,n)=>lbar('pg',p.k,p.x.title||p.k,p.c/pm,`<b class="${p.c>=st?'pos':'neg'}">${cvF(p.c,p.x)}</b> · ${nf(p.v)} visits`,n)).join('')||'<p class="emp">No page data yet.</p>'}</section></div>
+  return `
    ${ev.length?`<h3 class="hsec">What changed recently</h3><div class="arl">${ev.map(({d,i})=>`<button type="button" class="ar evr" data-ev="${i}"><span class="ar-t"><b>${M[d.metric]||esc(d.metric)} <span class="${d.size_pct<0?'neg':'pos'}">${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%</span></b><small>${esc(short(d))}</small></span><span class="ar-v">${evD(d)}</span><span class="ar-x" aria-hidden="true">›</span></button>`).join('')}</div><button type="button" class="all armore" data-view="explore">See everything in Explore</button>`:''}`}
 function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],grow:[]};it.forEach(i=>by[catOf(i)].push(i));
   if(!CAT||!by[CAT].length)CAT='all';
