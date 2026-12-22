@@ -359,19 +359,26 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .cats button:hover{border-color:var(--acc)}.cats button[aria-selected=true]{background:var(--panel);border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 .cats button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 .acl{display:grid;gap:10px}
-.ac{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px;align-items:center;animation:in .4s ease-out both;animation-delay:calc(var(--i,0)*50ms);transition:border-color .18s,transform .18s ease-out}
-.ac:hover{border-color:var(--acc);transform:translateY(-1px)}
-.ac-m{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0}
-.ac-m h4{margin:0;font-family:var(--f-dis);font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.3}
-.ac-m p{margin:4px 0 0;color:var(--mute);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ac-c{display:flex;gap:10px}
-.ck{display:grid;gap:1px;padding:7px 12px;border-radius:8px;background:var(--panel2);min-width:86px}
-.ck small{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}.ck b{font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.ck b i{font-style:normal;font-weight:500;color:var(--mute);font-size:13px}
-.ck.eL b,.ck.cH b{color:var(--ok)}.ck.eH b,.ck.cL b{color:var(--warn)}
+.hs{font-size:17px;line-height:1.55;color:var(--ink2);margin:0 0 14px;max-width:920px}.hs b{color:var(--ink);font-weight:650}.hs b.neg{color:var(--bad)}.hs b.pos{color:var(--ok)}
+button.ht.acc{text-align:left;font:inherit;cursor:pointer;transition:filter .15s,transform .15s ease-out}button.ht.acc:hover{filter:brightness(1.08)}button.ht.acc:active{transform:scale(.99)}
+.ht.acc>span{text-transform:uppercase;letter-spacing:.07em;font-size:12px;font-weight:700}.ht.acc h3{margin:0;color:#fff;font-family:var(--f-dis);font-size:21px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.ac{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:18px 22px;display:grid;gap:14px;animation:in .4s ease-out both;animation-delay:calc(var(--i,0)*50ms)}
+.ac-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.ac-n{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-num);font-weight:600;font-size:15px}
+.ac h4{margin:0;font-family:var(--f-dis);font-size:20px;font-weight:650;letter-spacing:-.015em;line-height:1.3}
+.tgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tgq,.tgo{font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.tgo{border:1px solid var(--line);color:var(--ink2);font-weight:500}.tgq{color:#fff;background:var(--acc)}.tgq.bb{background:var(--k1,#3B82F6)}.tgq.fi,.tgq.nn{background:var(--panel2);color:var(--ink2)}
+.ac-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.6fr);gap:22px;border-top:1px solid var(--line);padding-top:14px}
+.ac-g small{display:block;color:var(--mute);font-size:13px;margin-bottom:3px}.ac-g b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.ac-g b i{font-style:normal;font-weight:500;font-size:14.5px;color:var(--ink2)}
+.ac-g em{display:block;font-style:normal;color:var(--mute);font-size:13.5px}.ac-g p{margin:0;font-size:15px;line-height:1.45;color:var(--ink2)}
+.ac-d summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14.5px}.ac-d ul{margin:10px 0 12px;padding-left:20px;display:grid;gap:6px;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.omw svg{width:100%;height:auto;display:block}.oq{fill:var(--acc-soft);opacity:.6}.gl.dsh{stroke-dasharray:4 5}.oql{font-size:11px;font-weight:700;letter-spacing:.08em;fill:var(--mute)}
+.od{cursor:pointer}.od circle{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:r .15s ease-out}.od text{font-family:var(--f-num);font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
+.od.qw circle{fill:var(--acc);stroke:var(--acc)}.od.qw text{fill:#fff}.od.bb circle{stroke:var(--acc);stroke-width:2}.od:hover circle{r:18}
 .ab{background:var(--btn);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s ease-out,filter .15s}
 .ab:hover{filter:brightness(1.1)}.ab:active{transform:scale(.97)}
-@media(max-width:900px){.hl,.cats{grid-template-columns:1fr}.ac{grid-template-columns:1fr;gap:12px}.ac-c{flex-wrap:wrap}.ac-m p{white-space:normal}}
-@media(prefers-reduced-motion:reduce){.rb,.ht,.ac{animation:none}.ac:hover{transform:none}}
+@media(max-width:900px){.hl,.cats,.ac-g{grid-template-columns:1fr}.ac-h{grid-template-columns:auto minmax(0,1fr)}.ac-h .ab{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.rb,.ht,.ac{animation:none}}
 .sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
 #gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
 #gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
@@ -1000,11 +1007,26 @@ const catOf=i=>CATK[i.kind]||(i.type==='grow'?'grow':'save');
 const CATL={sustain:['Sustain','Protect the revenue you already have'],save:['Save','Stop money leaking out'],grow:['Grow','Do more of what is working']};
 const EFF={stock_out:'Low',dead_page:'Low',discounts:'Low',rising:'Low',worse_page:'Medium',returns:'Medium',star_page:'Medium',past_win:'Medium',source_drop:'High',star_source:'High'};
 const itVal=i=>Math.abs(i.value_month??0);
-function acard(i,n){const k=OPP.items.indexOf(i),ef=EFF[i.kind]||'Medium',cf=i.sure==='high'?'High':i.sure==='low'?'Low':'Medium';
-  return `<article class="ac" style="--i:${n+3}"><button type="button" class="ac-m" data-it="${k}"><h4>${esc(i.do||i.title)}</h4><p>${esc(i.do?i.title:(i.pattern||''))}</p></button>
-    <div class="ac-c"><span class="ck"><small>Revenue</small><b>${i.value_month!=null?'~'+inr(itVal(i))+'<i>/mo</i>':i.value_once!=null?inr(Math.abs(i.value_once))+'<i> once</i>':'–'}</b></span>
-     <span class="ck e${ef[0]}"><small>Effort</small><b>${ef}</b></span><span class="ck c${cf[0]}"><small>Confidence</small><b>${cf}</b></span></div>
-    <button type="button" class="ab" data-it="${k}">Take action</button></article>`}
+// effort in team-days per kind and the quadrant it lands in (presentation only for now; the engine will own these)
+const EDAY={Low:1,Medium:3,High:10};
+const effOf=i=>EFF[i.kind]||'Medium',cfOf=i=>i.sure==='high'?'High':i.sure==='low'?'Low':'Medium';
+function quad(i,top){const big=itVal(i)>=top*.15,easy=EDAY[effOf(i)]<=3;return big?(easy?['Quick win','qw']:['Big bet','bb']):(easy?['Fill-in','fi']:['Not now','nn'])}
+const impact=i=>i.value_month!=null?'~'+inr(itVal(i))+'<i> a month</i>':i.value_once!=null?inr(Math.abs(i.value_once))+'<i> once</i>':'Not sized yet';
+function acard(i,n,top){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i),q=quad(i,top),f=(i.facts||[])[0]||i.pattern||'';
+  return `<article class="ac" style="--i:${n+3}"><div class="ac-h"><span class="ac-n">${i._n}</span><div><h4>${esc(i.do||i.title)}</h4>
+     <div class="tgs"><span class="tgq ${q[1]}">${q[0]}</span><span class="tgo">${esc(KN[i.kind]||i.kind)}</span><span class="tgo">${cf} confidence</span></div></div>
+     <button type="button" class="ab" data-it="${k}">Take action</button></div>
+    <div class="ac-g"><div><small>Impact</small><b>${impact(i)}</b></div><div><small>Effort</small><b>${EDAY[ef]} ${EDAY[ef]>1?'days':'day'}</b><em>${ef} effort</em></div><div><small>Why</small><p>${esc(i.do?i.title:(typeof i.pattern==='string'&&i.pattern)||f)}</p></div></div>
+    ${f?`<details class="ac-d"><summary>The numbers behind it</summary><ul>${(i.facts||[f]).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="all" data-it="${k}">Open the full picture</button></details>`:''}</article>`}
+// effort vs money: where each action sits
+function oppMap(L,top){const W=1100,H=300,X0=70,X1=W-30,Y0=20,Y1=H-44,xs={1:.14,3:.42,10:.84},hi=top*1.12||1,x=d=>X0+(X1-X0)*xs[d],y=v=>Y1-v/hi*(Y1-Y0),seen={};
+  const mx=X0+(X1-X0)*.62,my=y(top*.15);
+  return `<div class="omw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each action by effort and money a month"><rect class="oq" x="${X0}" y="${Y0}" width="${mx-X0}" height="${my-Y0}" rx="8"/>
+    <line class="gl" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/><line class="gl" x1="${X0}" x2="${X0}" y1="${Y0}" y2="${Y1}"/><line class="gl dsh" x1="${mx}" x2="${mx}" y1="${Y0}" y2="${Y1}"/><line class="gl dsh" x1="${X0}" x2="${X1}" y1="${my}" y2="${my}"/>
+    <text class="oql" x="${X0+12}" y="${Y0+20}">QUICK WINS</text><text class="oql" x="${X1-8}" y="${Y0+20}" text-anchor="end">BIG BETS</text><text class="oql" x="${X0+12}" y="${Y1-10}">FILL-INS</text><text class="oql" x="${X1-8}" y="${Y1-10}" text-anchor="end">NOT NOW</text>
+    ${[1,3,10].map(d=>`<text class="c-ax" x="${x(d)}" y="${H-22}" text-anchor="middle">${d}d</text>`).join('')}<text class="c-ax" x="${(X0+X1)/2}" y="${H-4}" text-anchor="middle">Effort in team-days</text>
+    <text class="c-ax" x="${X0-10}" y="${y(top)+4}" text-anchor="end">${inr(top)}</text><text class="c-ax" x="${X0-10}" y="${Y1+4}" text-anchor="end">0</text>
+    ${L.map(i=>{const d=EDAY[effOf(i)],j=(seen[d]=(seen[d]||0)+1)-1,cx=x(d)+(j%2?1:-1)*Math.ceil(j/2)*34,cy=y(itVal(i));return `<g class="od ${quad(i,top)[1]}" role="button" tabindex="0" data-it="${OPP.items.indexOf(i)}"><title>${esc(i.do||i.title)}: ${inr(itVal(i))} a month, ${d}d</title><circle cx="${cx}" cy="${cy}" r="15"/><text x="${cx}" y="${cy+5}" text-anchor="middle">${i._n}</text></g>`}).join('')}</svg></div>`}
 // revenue as bars, conversion as a line, one day per bar
 function rcChart(){const rv=ser('net'),cv=ser('conv'),lb=labs(),n=rv.length,W=1100,H=280,X0=64,X1=W-64,Y0=14,Y1=H-34;
   const nice=(hi)=>{const raw=hi/4,pw=Math.pow(10,Math.floor(Math.log10(raw||1))),st=[1,2,2.5,5,10].find(m=>m*pw>=raw)*pw;return st*4};
@@ -1016,14 +1038,17 @@ function rcChart(){const rv=ser('net'),cv=ser('conv'),lb=labs(),n=rv.length,W=11
     ${rv.map((v,i)=>`<rect class="rb" x="${(x(i)-bw*.34).toFixed(1)}" y="${yr(v).toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(0,Y1-yr(v)).toFixed(1)}" rx="3" style="--d:${i}"/>`).join('')}
     <path class="la" pathLength="1" d="${smooth(cv.map((v,i)=>[x(i),y(v)]))}"/><line class="xh" y1="${Y0-6}" y2="${Y1}"/><circle class="xd" r="4.5"/>${tk}</svg><div class="tt" hidden></div></div>
    <div class="lg2 ctr"><span><i class="bx"></i>Revenue per day</span><span><i class="dt"></i>Conversion</span></div>`}
-function homeHtml(){const it=OPP.items||[],by={sustain:[],save:[],grow:[]};it.forEach(i=>by[catOf(i)].push(i));Object.values(by).forEach(a=>a.sort((p,q)=>itVal(q)-itVal(p)));
+function homeHtml(){const it=OPP.items||[],by={sustain:[],save:[],grow:[]},rk=[...it].sort((p,q)=>itVal(q)-itVal(p));rk.forEach((i,n)=>{i._n=n+1;by[catOf(i)].push(i)});
   if(!CAT||!by[CAT].length)CAT=['sustain','save','grow'].find(k=>by[k].length)||'sustain';
-  const tot=it.reduce((t,i)=>t+itVal(i),0),sum=k=>by[k].reduce((t,i)=>t+itVal(i),0);
-  const hd=(k,extra)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${extra}"><span>${ML[k]} · last ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
-  return `<div class="hl">${hd('net',0)}${hd('conv',1)}<div class="ht acc" style="--i:2"><span>Money on the table</span><div><b>~${inr(tot)}</b><small>a month · ${it.length} actions</small></div></div></div>
+  const tot=it.reduce((t,i)=>t+itVal(i),0),sum=k=>by[k].reduce((t,i)=>t+itVal(i),0),top=rk.length?itVal(rk[0]):0,sized=rk.filter(i=>i.value_month!=null);
+  const st=rk.find(i=>quad(i,top)[1]==='qw')||rk[0],dp=prv('net')?(cur('net')-prv('net'))/prv('net'):0;
+  const hd=(k,n)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${n}"><span>${ML[k]} · last ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
+  return `<p class="hs">You did <b>${inr(cur('net'))}</b> from <b>${Math.round(cur('orders')).toLocaleString('en-IN')}</b> orders in the last ${R} days, <b class="${dp<0?'neg':'pos'}">${dp<0?'down':'up'} ${Math.abs(dp*100).toFixed(0)}%</b> on the ${cmpL()}. ${it.length} actions are open, worth about <b>${inr(tot)}</b> a month.</p>
+   <div class="hl">${hd('net',0)}${hd('conv',1)}${st?`<button type="button" class="ht acc" data-it="${it.indexOf(st)}" style="--i:2"><span>Start here</span><h3>${esc(st.do||st.title)}</h3><small>${impact(st).replace(/<\/?i>/g,'')} · ${EDAY[effOf(st)]} ${EDAY[effOf(st)]>1?'days':'day'} of work · ${cfOf(st)} confidence</small></button>`:''}</div>
    <section class="pn big" style="--i:2"><div class="bh"><div><div class="bt" style="margin:0">Revenue vs conversion</div><div class="bd">Bars are revenue per day, the line is conversion. Click a day for what happened.</div></div><button type="button" class="all" data-view="explore">Explore all data</button></div>${rcChart()}</section>
-   <div class="cats" role="tablist">${['sustain','save','grow'].map(k=>`<button type="button" role="tab" data-cat="${k}" aria-selected="${k===CAT}" ${by[k].length?'':'disabled'}><b>${CATL[k][0]}</b><em>${by[k].length?'~'+inr(sum(k))+'/mo · '+by[k].length:'nothing now'}</em><small>${CATL[k][1]}</small></button>`).join('')}</div>
-   <div class="acl">${by[CAT].length?by[CAT].map(acard).join(''):'<p class="emp">Nothing to act on here right now.</p>'}</div>`}
+   ${sized.length>1?`<section class="pn big" style="--i:3"><div class="bh"><div><div class="bt" style="margin:0">Opportunity map</div><div class="bd">${sized.length} actions by the money they are worth and the effort they take. Top left first.</div></div></div>${oppMap(sized,top)}</section>`:''}
+   <div class="cats" role="tablist">${['sustain','save','grow'].map(k=>`<button type="button" role="tab" data-cat="${k}" aria-selected="${k===CAT}" ${by[k].length?'':'disabled'}><b>${CATL[k][0]}</b><em>${by[k].length?'~'+inr(sum(k))+' a month · '+by[k].length+(by[k].length>1?' actions':' action'):'nothing now'}</em><small>${CATL[k][1]}</small></button>`).join('')}</div>
+   <div class="acl">${by[CAT].length?by[CAT].map((i,n)=>acard(i,n,top)).join(''):'<p class="emp">Nothing to act on here right now.</p>'}</div>`}
 function drawDash(){
   const el=$('#dash');if(!OPP||!OPP.daily){el.innerHTML='<div class="pn"><p class="emp">No numbers yet. The first pull finishes within a day of installing.</p></div>';return}
   EVS=((DATA&&DATA.detections)||[]).filter(x=>x.kind!=='blip');
@@ -1109,7 +1134,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&DS.length&&$('#pop').hidden){closeDw(DS.length>1?DS.length-2:null);return}
-  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.cd,.em')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.cd,.em,.ht,.od')){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
 addEventListener('resize',slide);
 
