@@ -341,7 +341,7 @@ body{font:16px/1.5 var(--f-ui);letter-spacing:-.005em;-webkit-font-smoothing:ant
 .tt span{display:flex;align-items:center;gap:8px}.tt em{font-style:normal;color:var(--mute);margin-right:auto;padding-right:14px}
 .tt i{width:8px;height:8px;border-radius:50%;background:var(--c-main);flex:none}.tt i.d2{opacity:.45}
 @media(max-width:700px){.pn.big{padding:18px 16px}.bn{font-size:30px}}
-.tr{grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr) 70px minmax(110px,1fr) 70px 84px 14px;min-width:720px}
+.tr{grid-template-columns:minmax(150px,1.6fr) 96px minmax(110px,1fr) 70px minmax(110px,1fr) 70px 14px;min-width:720px}
 .g2.one{grid-template-columns:minmax(0,1fr)}
 .hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .ht{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;cursor:pointer;animation:in .4s ease-out both;animation-delay:calc(var(--i,0)*50ms);transition:border-color .18s}
@@ -474,6 +474,7 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 .how ol{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:12px}.how ol li{counter-increment:st;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-size:15.5px;line-height:1.45;color:var(--ink)}
 .how ol li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc2);font:600 13px var(--f-num);display:grid;place-items:center}
 .howd{margin-top:16px}.howd summary{cursor:pointer;color:var(--mute);font-size:14px}.howd p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.55}
+.sr b{text-transform:capitalize;min-width:0}.sr b small,.sr .srcv small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;text-transform:none}.sr .srcv{font-weight:600;text-align:right;white-space:nowrap}
 /* voice assistant */
 #vb{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:9px;padding:13px 18px 13px 15px;border-radius:99px;border:0;background:var(--btn);color:#fff;font:600 15px var(--f-ui);cursor:pointer;box-shadow:0 6px 24px rgba(60,0,110,.35);transition:transform .15s}
 #vb:hover{transform:translateY(-1px)}#vb:active{transform:scale(.97)}#vb[hidden],#vp[hidden]{display:none}
@@ -1110,14 +1111,14 @@ function pagesHtml(){const P=dd().pages||{},a=ND()-R,b=ND(),o=off(),V=Math.max(1
   const rows=Object.entries(P).map(([p,x])=>{const v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);return {p,x,v,dv:pv?v/pv-1:0,r,dr:r-pr,pv,cv:cvx(x,a,b)||0}}).filter(x=>x.v>0)
     .sort((x,y)=>(x[SORT.k]-y[SORT.k])*SORT.d).slice(0,10);
   const th=(k,l)=>`<button type="button" class="th" data-sort="${k}" ${SORT.k===k?`aria-sort="${SORT.d<0?'descending':'ascending'}"`:''}>${l}</button>`;
-  return `<div class="tb"><div class="tr hd"><span>Page</span>${th('v','Visits')}${th('dv','Change')}${th('r','Add-to-cart')}${th('dr','Change')}${th('cv','Conversion')}<span></span></div><div id="pgt">${rows.map(x=>`<button type="button" class="tr" data-pg="${esc(x.p)}" data-key="${esc(x.p)}">
-    <span class="pgn" title="${esc(x.p)}">${esc(pgName(x.p,x.x))}</span><span class="cell"><b>${nf(x.v)}</b><span class="br"><i style="width:${Math.max(2,x.v/V*100)}%"></i></span></span><span>${x.pv?dl(x.v,x.pv):'<span class="dl">new</span>'}</span>
-    <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span><span><b>${cvF(x.cv,x.x)}</b></span>${CH}</button>`).join('')}</div></div>`}
+  return `<div class="tb"><div class="tr hd"><span>Page</span>${th('cv','Conversion')}${th('v','Visits')}${th('dv','Change')}${th('r','Add-to-cart')}${th('dr','Change')}<span></span></div><div id="pgt">${rows.map(x=>`<button type="button" class="tr" data-pg="${esc(x.p)}" data-key="${esc(x.p)}">
+    <span class="pgn" title="${esc(x.p)}">${esc(pgName(x.p,x.x))}</span><span><b>${cvF(x.cv,x.x)}</b></span><span class="cell"><b>${nf(x.v)}</b><span class="br"><i style="width:${Math.max(2,x.v/V*100)}%"></i></span></span><span>${x.pv?dl(x.v,x.pv):'<span class="dl">new</span>'}</span>
+    <span class="cell"><b>${(x.r*100).toFixed(1)}%</b><span class="br"><i style="width:${Math.max(2,x.r/A*100)}%"></i></span></span><span class="${x.dr<0?'neg':'pos'}">${x.pv?(x.dr>0?'+':'')+(x.dr*100).toFixed(1)+' pts':'–'}</span>${CH}</button>`).join('')}</div></div>`}
 function srcHtml(){const Sx=dd().sources||{},a=ND()-R,b=ND(),o=off(),tot=Object.values(Sx).reduce((t,x)=>t+S(x.v,a,b),0)||1;
   const parts=Object.entries(Sx).map(([k,x])=>({k,x,v:S(x.v,a,b),pv:S(x.v,a-o,b-o),r:S(x.a,a,b)/(S(x.v,a,b)||1)})).filter(p=>p.v>=.005*tot).sort((p,q)=>q.v-p.v);let c=0;
   return `<div class="srcw"><svg class="dn" viewBox="0 0 42 42" role="img" aria-label="Share of visits by source">${parts.map((p,i)=>{const sh=p.v/tot*100,s=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="var(--k${i%6})" stroke-width="5" stroke-dasharray="${sh.toFixed(2)} ${(100-sh).toFixed(2)}" stroke-dashoffset="${(25-c).toFixed(2)}" data-src="${esc(p.k)}"><title>${esc(p.k)} ${sh.toFixed(0)}%</title></circle>`;c+=sh;return s}).join('')}
     <text x="21" y="21" class="dn-n">${tot>=1e5?(tot/1e5).toFixed(1)+' L':nf(tot)}</text><text x="21" y="25.5" class="dn-l">visits</text></svg>
-   <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}</b><span>${(p.v/tot*100).toFixed(0)}% · ${(p.r*100).toFixed(0)}% cart · ${cvF(cvx(p.x,a,b),p.x)} conv</span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
+   <div>${parts.map((p,i)=>`<button type="button" class="sr" data-src="${esc(p.k)}"><i style="background:var(--k${i%6})"></i><b>${esc(p.k)}<small>${(p.v/tot*100).toFixed(p.v/tot<.1?1:0)}% of visits</small></b><span class="srcv">${cvF(cvx(p.x,a,b),p.x)}<small>conversion</small></span>${dl(p.v,p.pv)}</button>`).join('')}</div></div>`}
 
 // ---- Actions (home): three numbers, one chart, then what to do, in three groups. Everything else lives in Explore.
 let VIEW='home',CAT=null;
@@ -1156,7 +1157,7 @@ function whyOf(i){const sp=x=>String(x||'').split(/(?<=[.!?])\s+(?=[A-Z0-9])/).m
 // how to do an action: one goal line, then short steps. Wording per kind; the engine's own paragraph stays under "More detail".
 function howOf(i){const n=String(i.title||'').split(':')[0].trim()||'this product';
   const H={
-   worse_page:[`Get ${n}'s add-to-cart rate back to where it was.`,[`Open the ${n} page and check that every pack option can be bought.`,`Compare the ads running before and after the drop: creative and audience.`,`Open Diagnose, see every store edit around that date, and undo what hurt.`]],
+   worse_page:[`Get ${n}'s conversion back to where it was.`,[`Open the ${n} page and check that every pack option can be bought.`,`Compare the ads running before and after the drop: creative and audience.`,`Open Diagnose, see every store edit around that date, and undo what hurt.`]],
    returns:[`Bring returns back down to the earlier level.`,[`In Shopify, open Analytics → Reports → Returns by product for the last 30 days.`,`Find the one or two products, or the courier lane, carrying the jump.`,`Fix that product's listing, packaging or courier.`]],
    source_drop:[`Get search visitors back to the earlier level.`,[`Open Google Ads for the day of the drop: brand and Shopping campaigns, budget, feed disapprovals.`,`Open Search Console for the same dates.`,`Switch back on whatever was paused or disapproved.`]],
    stock_out:[`Keep ${n} in stock.`,[`Place the reorder for ${n} now.`,`If it will arrive after the run-out date, slow its ads a week before.`]],
@@ -1194,10 +1195,11 @@ function homeMore(){const a=ND()-R,b=ND(),Sx=dd().sources||{},P=dd().pages||{},t
   const V=cur('visits'),O=cur('orders'),C=S(dd().carts,a,b),bys=[...src].sort((p,q)=>q.v-p.v),top=bys[0],sb=(l,tag,sh)=>`<div class="sb"><div class="sb-t"><b>${l}</b><em>${tag}</em></div><div class="sb-b"><i style="width:${Math.max(1,Math.min(100,sh*100)).toFixed(1)}%"></i></div></div>`,pc=x=>(x*100).toFixed(x<.1?1:0)+'%';
   const st4=(l,v,sub)=>`<div><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
   return `<section class="hw"><h3 class="hsec">How visitors turn into orders</h3><div>
+     ${sb('Conversion',`Ordered ${(O/(V||1)*100).toFixed(2)}%, Left ${(100-O/(V||1)*100).toFixed(1)}%`,O/(V||1))}
      ${sb('Add to cart',`Added ${pc(C/(V||1))}, Left ${pc(1-C/(V||1))}`,C/(V||1))}
      ${sb('Checkout',`Ordered ${pc(O/(C||1))}, Dropped ${pc(1-O/(C||1))}`,O/(C||1))}
      ${top?sb('Traffic',bys.slice(0,3).map(p=>`${p.k[0].toUpperCase()+p.k.slice(1)} ${pc(p.v/tv)}`).join(', '),top.v/tv):''}
-     <div class="st4">${st4('Visitors',nf(V),`last ${R} days`)}${st4('Carts started',nf(C),pc(C/(V||1))+' of visitors')}${st4('Carts left behind',nf(Math.max(0,C-O)),pc(1-O/(C||1))+' of carts')}${st4('Order value',MF.aov(cur('aov')),'average per order')}</div></div></section>
+     <div class="st4">${st4('Visitors',nf(V),`last ${R} days`)}${st4('Orders',nf(O),(O/(V||1)*100).toFixed(2)+'% of visitors')}${st4('Carts left behind',nf(Math.max(0,C-O)),pc(1-O/(C||1))+' of carts')}${st4('Order value',MF.aov(cur('aov')),'average per order')}</div></div></section>
    ${ev.length?`<h3 class="hsec">What changed recently</h3><div class="arl">${ev.map(({d,i})=>`<button type="button" class="ar evr" data-ev="${i}"><span class="ar-t"><b>${M[d.metric]||esc(d.metric)} <span class="${d.size_pct<0?'neg':'pos'}">${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%</span></b><small>${esc(short(d))}</small></span><span class="ar-v">${evD(d)}</span><span class="ar-x" aria-hidden="true">›</span></button>`).join('')}</div><button type="button" class="all armore" data-view="explore">See everything in Explore</button>`:''}`}
 function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],grow:[]};it.forEach(i=>by[catOf(i)].push(i));
   if(!CAT||!by[CAT].length)CAT='all';
@@ -1283,13 +1285,13 @@ function itDw(n){const i=(OPP.items||[])[n];if(!i)return;const ef=effOf(i),cf=cf
 function srcDw(k){const x=(dd().sources||{})[k];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),st=cur('atc');
   openDw(k,`<p class="ey">Traffic source · last ${R} days vs ${cmpL()}</p><h2 style="text-transform:capitalize">${esc(k)}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
    <div class="pn">${bigChart('ds',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:220,w:620})}<div class="lg2"><span><i></i>Last ${R} days</span><span><i class="l2"></i>${cmpL()}</span></div></div>
-   ${kv([['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×'],['Conversion (estimated)',cvF(cvx(x,a,b),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%']])}
+   ${kv([['Conversion (estimated)',cvF(cvx(x,a,b),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%'],['Against the store',(r/(st||1)).toFixed(1)+'×'],['Share of all visits',(v/(cur('visits')||1)*100).toFixed(1)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Store average',(st*100).toFixed(1)+'%']])}
    ${moneyFor(i=>/source/.test(i.kind)&&i.title.toLowerCase().includes(k.toLowerCase()))}`)}
 function pgDw(p){const x=(dd().pages||{})[p];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),pr=S(x.a,a-o,b-o)/(pv||1);
   openDw(pgName(p,x),`<p class="ey">${esc(p)}</p><h2>${esc(pgName(p,x))}</h2><div class="big"><b>${nf(v)}</b><small>visits</small>${dl(v,pv)}</div>
    <div class="pn"><div class="ph"><h3>Visits per day</h3></div>${bigChart('dp1',serX(x,'v'),serX(x,'v',o),labs(),MF.n,{h:200,w:620})}</div>
    <div class="pn"><div class="ph"><h3>Add-to-cart rate</h3></div>${bigChart('dp2',serX(x,'a'),serX(x,'a',o),labs(),MF.p,{h:200,rate:true,w:620})}</div>
-   ${kv([['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%'],[realCv()?'Conversion':'Conversion (estimated)',cvF(cvx(x,a,b),x)],['Compared period',cvF(cvx(x,a-o,b-o),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%']])}
+   ${kv([[realCv()?'Conversion':'Conversion (estimated)',cvF(cvx(x,a,b),x)],['Compared period',cvF(cvx(x,a-o,b-o),x)],['Store conversion',(cur('conv')*100).toFixed(2)+'%'],['Add-to-cart rate',(r*100).toFixed(1)+'%'],['Compared period',pv?(pr*100).toFixed(1)+'%':'–'],['Store average',(cur('atc')*100).toFixed(1)+'%']])}
    ${moneyFor(i=>i.page===p)}
    <details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(p)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`)}
 function flip(box,fn){const rows=[...box.children],top=new Map(rows.map(r=>[r.dataset.key,r.getBoundingClientRect().top]));fn();if(RM)return;
