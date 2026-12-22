@@ -383,6 +383,12 @@ button.ht.acc{text-align:left;font:inherit;cursor:pointer;transition:filter .15s
 .ar-v{font-family:var(--f-num);font-weight:600;font-size:15px;letter-spacing:-.02em;white-space:nowrap}.ar-v i{display:none}
 .ar-c{font-size:14.5px;font-weight:600}.ar-c.eL,.ar-c.cH{color:var(--ok)}.ar-c.eH,.ar-c.cL{color:var(--warn)}.ar-x{color:var(--mute);font-size:20px;transition:transform .15s ease-out,color .15s}
 .armore{margin:10px auto 0;display:block}
+.hw{display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:40px;margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}.hw .hsec{margin:0;font-size:22px;line-height:1.25}
+.sb{margin-bottom:22px}.sb-t{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:9px}.sb-t b{font-size:16px;font-weight:500}.sb-t em{font-style:normal;color:var(--mute);font-size:15px}
+.sb-b{height:8px;border-radius:99px;background:var(--c-dim);overflow:hidden}.sb-b i{display:block;height:100%;background:var(--acc);border-radius:99px 0 0 99px}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:28px;padding-top:22px}.st4>div{padding:0 22px;border-left:1px solid var(--line);display:grid;gap:5px}.st4>div:first-child{padding-left:0;border-left:0}
+.st4 small{color:var(--mute);font-size:14px}.st4 b{font-family:var(--f-dis);font-size:26px;font-weight:650;letter-spacing:-.03em}.st4 em{font-style:normal;color:var(--mute);font-size:13.5px}
+@media(max-width:900px){.hw{grid-template-columns:1fr;gap:18px}.st4{grid-template-columns:1fr 1fr;gap:18px 0}.st4>div:nth-child(3){padding-left:0;border-left:0}}
 .hsec{font-family:var(--f-dis);font-size:20px;font-weight:650;letter-spacing:-.02em;margin:34px 0 12px}.hsec small{font-family:inherit;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:8px}.hsec.in{margin:0 0 12px;font-size:18px}
 .kn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .knc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:grid;gap:6px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .18s}
@@ -449,6 +455,20 @@ body.dash #dash>.pn.big{background:none;border:0;padding:0;animation:none}
 .ar,.ar-h{padding-left:6px;padding-right:6px}.ar{animation:none;border-radius:0}.ar:last-child{border-bottom:1px solid var(--line)}
 .ar-h{border-bottom:1px solid var(--line)}
 .hsec{font-size:19px}
+/* action rows: tick, title, numbers, thumbs */
+div.ar,.ar-h{grid-template-columns:22px minmax(0,1fr) 110px 84px 96px 68px;gap:14px;cursor:default}
+div.ar:hover{background:none}
+.ck2{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--rule);background:none;color:transparent;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,border-color .15s}
+.ck2:hover{border-color:var(--acc)}.ck2[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}button.ar-t:hover b{color:var(--acc)}
+.ar.isdone .ar-t b{text-decoration:line-through;color:var(--mute);font-weight:500}.ar.isdone .ar-v,.ar.isdone .ar-c{opacity:.5}
+.ths{display:flex;gap:2px;justify-self:end}.thb{background:none;border:0;padding:6px;border-radius:6px;color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:color .15s,background .15s}
+.thb:hover{color:var(--ink);background:var(--hover)}.thb.on[data-fv=up]{color:var(--ok)}.thb.on[data-fv=down]{color:var(--bad)}.thb.on svg{fill:currentColor;fill-opacity:.18}
+.fbq,.fbr{grid-column:2/-1}.fbq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0 6px}.fbq label{font-size:14.5px;color:var(--ink2)}
+.fbq input{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);font:inherit;font-size:15px}.fbq input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.fbq .ab{padding:9px 16px}.fbr{margin:0;color:var(--mute);font-size:13.5px}
+.ar-h span:last-child{text-align:right}
+@media(max-width:760px){div.ar,.ar-h{grid-template-columns:22px minmax(0,1fr) auto}.ar-h span:nth-child(n+3){display:none}div.ar .ar-t{grid-column:2/-1}div.ar .ar-c{display:none}div.ar .ar-v{grid-column:2}.ths{grid-column:3}}
 </style></head><body>
 <header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="View"><button type="button" data-view="home" aria-pressed="true">Actions</button><button type="button" data-view="explore" aria-pressed="false">Explore</button><i></i></div><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7d</button><button type="button" data-r="30" aria-pressed="true">30d</button><button type="button" data-r="90" aria-pressed="false">90d</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
@@ -776,7 +796,7 @@ const KN={dead_page:'Traffic to a page that can’t sell',worse_page:'Page conve
 let OPP=null,OPEN=null,KXS=null,MS=[],MSEL=null;
 async function loadMoney(){
   try{const r=await fetch(`${DX}?t=${encodeURIComponent(t)}&opps=1`);OPP=await r.json();if(!r.ok||OPP.none||OPP.error){OPP=null}}catch(e){OPP=null}
-  drawMoney();drawDash();
+  fbBoot();drawMoney();drawDash();
 }
 // every item is named by what to do. Items the engine sent without a 'do' line get one from their action text.
 const actT=i=>i.do||(i.kind==='dead_page'&&i.page?`Pause ads to ${i.page.split('/').pop().replace(/-/g,' ')}, or redirect the page`:(String(i.action||'').split(/(?<=[.:])\s/)[0].replace(/[.:]$/,'')||i.title));
@@ -1080,9 +1100,22 @@ const itVal=i=>Math.abs(i.value_month??0);
 const EDAY={Low:1,Medium:3,High:10};
 const effOf=i=>EFF[i.kind]||'Medium',cfOf=i=>i.sure==='high'?'High':i.sure==='low'?'Low':'Medium';
 const impact=i=>i.value_month!=null?'~'+inr(itVal(i))+'<i> a month</i>':i.value_once!=null?inr(Math.abs(i.value_once))+'<i> once</i>':'–';
-function acard(i,n){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i);
-  return `<button type="button" class="ar" data-it="${k}" style="--i:${n+2}"><span class="ar-t"><b>${esc(actT(i))}</b><small>${esc(i.title)}</small></span>
-    <span class="ar-v">${impact(i)}</span><span class="ar-c e${ef[0]}">${ef}</span><span class="ar-c c${cf[0]}">${cf}</span><span class="ar-x" aria-hidden="true">›</span></button>`}
+// feedback on each action: a tick (done), a thumb and a one-line reason. Kept in this browser and sent to diag-feedback.
+const FX=DX.replace('diag-diagnose','diag-feedback')+'?t=';
+let FB={},FOPEN=null;
+const fbKey=i=>`${i.kind}:${String(i.page||String(i.title).split(':')[0]).slice(0,160)}`;
+const fbLS=()=>'tp-fb-'+((DATA&&DATA.brand&&DATA.brand.id)||'');
+function fbBoot(){try{FB=JSON.parse(localStorage.getItem(fbLS())||'{}')}catch(e){FB={}}
+  fetch(FX+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.items)return;j.items.forEach(x=>{FB[x.item_key]={vote:x.vote,reason:x.reason||'',done:!!x.done}});if(VIEW==='home')drawDash()}).catch(()=>{})}
+function fbSet(i,ch){const k=fbKey(i),v=FB[k]={vote:null,reason:'',done:false,...FB[k],...ch};try{localStorage.setItem(fbLS(),JSON.stringify(FB))}catch(e){}
+  fetch(FX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:k,title:actT(i),kind:i.kind,vote:v.vote,reason:v.reason,done:v.done})}).catch(()=>{})}
+const TH={up:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',down:'<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>'};
+const thumb=(k,d,on)=>`<button type="button" class="thb${on?' on':''}" data-fv="${d}" data-n="${k}" aria-pressed="${on}" aria-label="${d==='up'?'This is relevant':'This is not relevant'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TH[d]}</svg></button>`;
+function acard(i,n){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i),f=FB[fbKey(i)]||{},open=FOPEN===fbKey(i);
+  return `<div class="ar${f.done?' isdone':''}"><button type="button" class="ck2" data-fd="${k}" role="checkbox" aria-checked="${!!f.done}" aria-label="Mark as done"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>
+    <button type="button" class="ar-t" data-it="${k}"><b>${esc(actT(i))}</b><small>${esc(i.title)}</small></button>
+    <span class="ar-v">${impact(i)}</span><span class="ar-c e${ef[0]}">${ef}</span><span class="ar-c c${cf[0]}">${cf}</span><span class="ths">${thumb(k,'up',f.vote==='up')}${thumb(k,'down',f.vote==='down')}</span>
+    ${open?`<form class="fbq" data-fq="${k}"><label for="fbi">${f.vote==='down'?'Why is this not relevant for you?':'Why is this relevant for you?'}</label><input id="fbi" name="r" maxlength="300" autocomplete="off" placeholder="One line is enough" value="${esc(f.reason||'')}"><button type="submit" class="ab">Save</button><button type="button" class="all" data-fx>Skip</button></form>`:f.reason?`<p class="fbr">You said: ${esc(f.reason)}</p>`:''}</div>`}
 // mail an action to someone: opens the person's own mail app with the action filled in, nothing is sent from here
 const TEAM_MAIL='jaanya@troopod.io';
 function mailTo(i,to){const ef=effOf(i),v=i.value_month!=null?'about '+inr(itVal(i))+' a month':i.value_once!=null?inr(Math.abs(i.value_once))+' once':'not sized yet';
@@ -1110,7 +1143,13 @@ function homeMore(){const a=ND()-R,b=ND(),Sx=dd().sources||{},P=dd().pages||{},t
   const mk=(o,min,n)=>Object.entries(o).map(([k,x])=>({k,x,v:S(x.v,a,b),c:cvx(x,a,b)||0})).filter(p=>p.v>=min).sort((p,q)=>q.v-p.v).slice(0,n).sort((p,q)=>q.c-p.c).slice(0,5);
   const src=mk(Sx,.005*tv,8),pg=mk(P,1,10),sm=Math.max(1e-9,...src.map(p=>p.c)),pm=Math.max(1e-9,...pg.map(p=>p.c));
   const ev=EVS.map((d,i)=>({d,i})).sort((p,q)=>q.d.end_date<p.d.end_date?-1:1).slice(0,4);
-  return `
+  const V=cur('visits'),O=cur('orders'),C=S(dd().carts,a,b),bys=[...src].sort((p,q)=>q.v-p.v),top=bys[0],sb=(l,tag,sh)=>`<div class="sb"><div class="sb-t"><b>${l}</b><em>${tag}</em></div><div class="sb-b"><i style="width:${Math.max(1,Math.min(100,sh*100)).toFixed(1)}%"></i></div></div>`,pc=x=>(x*100).toFixed(x<.1?1:0)+'%';
+  const st4=(l,v,sub)=>`<div><small>${l}</small><b>${v}</b><em>${sub}</em></div>`;
+  return `<section class="hw"><h3 class="hsec">How visitors turn into orders</h3><div>
+     ${sb('Add to cart',`Added ${pc(C/(V||1))}, Left ${pc(1-C/(V||1))}`,C/(V||1))}
+     ${sb('Checkout',`Ordered ${pc(O/(C||1))}, Dropped ${pc(1-O/(C||1))}`,O/(C||1))}
+     ${top?sb('Traffic',bys.slice(0,3).map(p=>`${p.k[0].toUpperCase()+p.k.slice(1)} ${pc(p.v/tv)}`).join(', '),top.v/tv):''}
+     <div class="st4">${st4('Visitors',nf(V),`last ${R} days`)}${st4('Carts started',nf(C),pc(C/(V||1))+' of visitors')}${st4('Carts left behind',nf(Math.max(0,C-O)),pc(1-O/(C||1))+' of carts')}${st4('Order value',MF.aov(cur('aov')),'average per order')}</div></div></section>
    ${ev.length?`<h3 class="hsec">What changed recently</h3><div class="arl">${ev.map(({d,i})=>`<button type="button" class="ar evr" data-ev="${i}"><span class="ar-t"><b>${M[d.metric]||esc(d.metric)} <span class="${d.size_pct<0?'neg':'pos'}">${d.size_pct>0?'+':''}${Math.round(d.size_pct)}%</span></b><small>${esc(short(d))}</small></span><span class="ar-v">${evD(d)}</span><span class="ar-x" aria-hidden="true">›</span></button>`).join('')}</div><button type="button" class="all armore" data-view="explore">See everything in Explore</button>`:''}`}
 function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],grow:[]};it.forEach(i=>by[catOf(i)].push(i));
   if(!CAT||!by[CAT].length)CAT='all';
@@ -1119,8 +1158,9 @@ function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],gr
   return `<div class="hl">${hd('net',0)}${hd('conv',1)}</div>
    <section class="pn big" style="--i:2"><div class="bh"><div><div class="bt" style="margin:0">Revenue vs conversion</div><div class="bd">Bars: revenue per day. Line: conversion. Click a day for what happened.</div></div><button type="button" class="all" data-view="explore">Explore</button></div>${rcChart()}</section>
    <div class="srt" style="margin-top:26px"><h3 class="hsec" style="margin:0">What to do <small>worth about ${inr(tot)} a month</small></h3><span class="sp"></span>${sg('cat',CAT,['all','sustain','save','grow'].filter(k=>by[k].length).map(k=>[k,`${CATL[k][0]} ${by[k].length}`]),'Group')}${sg('hsort',HSORT,[['impact','Impact'],['effort','Effort'],['conf','Confidence']],'Sort by')}</div>
-   <div class="arl"><div class="ar-h"><span>Action</span><span>₹ / month</span><span>Effort</span><span>Confidence</span><span></span></div>${show.map(acard).join('')||'<p class="emp">Nothing here right now.</p>'}</div>
+   <div class="arl"><div class="ar-h"><span></span><span>Action</span><span>₹ / month</span><span>Effort</span><span>Confidence</span><span>Relevant?</span></div>${show.map(acard).join('')||'<p class="emp">Nothing here right now.</p>'}</div>
    ${L.length>5?`<button type="button" class="all armore" data-hall>${HALL?'Show less':`Show all ${L.length}`}</button>`:''}${homeMore()}`}
+document.addEventListener('submit',ev=>{const f=ev.target.closest&&ev.target.closest('[data-fq]');if(!f)return;ev.preventDefault();fbSet(OPP.items[+f.dataset.fq],{reason:f.r.value.trim()});FOPEN=null;drawDash()});
 function drawDash(){
   const el=$('#dash');if(!OPP||!OPP.daily){el.innerHTML='<div class="pn"><p class="emp">No numbers yet. The first pull finishes within a day of installing.</p></div>';return}
   EVS=((DATA&&DATA.detections)||[]).filter(x=>x.kind!=='blip');
@@ -1190,6 +1230,9 @@ document.addEventListener('click',ev=>{
   if(b=q('[data-bc]')){closeDw(+b.dataset.bc<0?null:+b.dataset.bc);return}
   if(b=q('[data-view]')){VIEW=b.dataset.view;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));FIRST=true;drawDash();scrollTo(0,0);return}
   if(b=q('[data-cat]')){CAT=b.dataset.cat;drawDash();return}
+  if(b=q('[data-fd]')){const i=OPP.items[+b.dataset.fd];fbSet(i,{done:!(FB[fbKey(i)]||{}).done});drawDash();return}
+  if(b=q('[data-fv]')){const i=OPP.items[+b.dataset.n],c=(FB[fbKey(i)]||{}).vote,v=c===b.dataset.fv?null:b.dataset.fv;fbSet(i,{vote:v});FOPEN=v?fbKey(i):null;drawDash();const f=$('#fbi');if(f)f.focus();return}
+  if(b=q('[data-fx]')){FOPEN=null;drawDash();return}
   if(b=q('[data-hall]')){HALL=!HALL;drawDash();return}
   if(b=q('[data-hsort]')){HSORT=b.dataset.hsort;drawDash();return}
   if(b=q('[data-r]')){R=+b.dataset.r;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDash();return}
