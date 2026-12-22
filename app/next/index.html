@@ -374,6 +374,18 @@ button.ht.acc{text-align:left;font:inherit;cursor:pointer;transition:filter .15s
 .ac-g b.lv.eL,.ac-g b.lv.cH{color:var(--ok)}.ac-g b.lv.eH,.ac-g b.lv.cL{color:var(--warn)}
 .cats.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.srt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--mute);font-size:14.5px}.srt .sp{flex:1}
 .dwy{color:var(--ink2);font-size:16px;line-height:1.5;margin:6px 0 16px}.ac-g.dwg{grid-template-columns:1.2fr 1fr 1fr;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.arl{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ar,.ar-h{display:grid;grid-template-columns:minmax(0,1fr) 150px 84px 96px 16px;gap:16px;align-items:center;padding:11px 18px;width:100%}
+.ar-h{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ar{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:background .15s;animation:in .35s ease-out both;animation-delay:calc(var(--i,0)*35ms)}
+.ar:last-child{border-bottom:0}.ar:hover{background:var(--panel2)}.ar:hover .ar-x{color:var(--acc);transform:translateX(2px)}
+.ar-t{min-width:0;display:grid;gap:1px}.ar-t b{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar-t small{color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-v{font-family:var(--f-num);font-weight:600;font-size:15px;letter-spacing:-.02em;white-space:nowrap}.ar-v i{font-style:normal;font-weight:400;color:var(--mute);font-size:12.5px}
+.ar-c{font-size:14.5px;font-weight:600}.ar-c.eL,.ar-c.cH{color:var(--ok)}.ar-c.eH,.ar-c.cL{color:var(--warn)}.ar-x{color:var(--mute);font-size:20px;transition:transform .15s ease-out,color .15s}
+.armore{margin:10px auto 0;display:block}.srt .sg{flex:none}
+body.dash .hl .ht{padding:12px 18px;gap:4px}body.dash .hl .ht b{font-size:clamp(24px,2.1vw,30px)}body.dash .hl .ht>span{font-size:13px}
+.mls{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.mls .ab{text-decoration:none;display:inline-block}.ab.alt{background:none;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+@media(max-width:760px){.ar,.ar-h{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.ar-h span:nth-child(n+2){display:none}.ar-t{grid-column:1/-1}.ar-t b,.ar-t small{white-space:normal}.ar-c,.ar-x{display:none}}
 .ac-d summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14.5px}.ac-d ul{margin:10px 0 12px;padding-left:20px;display:grid;gap:6px;color:var(--ink2);font-size:14.5px;line-height:1.5}
 .omw svg{width:100%;height:auto;display:block}.oq{fill:var(--acc-soft);opacity:.6}.gl.dsh{stroke-dasharray:4 5}.oql{font-size:11px;font-weight:700;letter-spacing:.08em;fill:var(--mute)}
 .od{cursor:pointer}.od circle{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:r .15s ease-out}.od text{font-family:var(--f-num);font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
@@ -1016,12 +1028,14 @@ const itVal=i=>Math.abs(i.value_month??0);
 const EDAY={Low:1,Medium:3,High:10};
 const effOf=i=>EFF[i.kind]||'Medium',cfOf=i=>i.sure==='high'?'High':i.sure==='low'?'Low':'Medium';
 const impact=i=>i.value_month!=null?'~'+inr(itVal(i))+'<i> a month</i>':i.value_once!=null?inr(Math.abs(i.value_once))+'<i> once</i>':'Not sized yet';
-function acard(i,n){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i),f=(i.facts||[])[0]||i.pattern||'';
-  return `<article class="ac" style="--i:${n+3}"><div class="ac-h"><div><h4>${esc(actT(i))}</h4>
-     <div class="tgs"><span class="tgo">${esc(KN[i.kind]||i.kind)}</span></div></div>
-     <button type="button" class="ab" data-it="${k}">Take action</button></div>
-    <div class="ac-g"><div><small>Impact</small><b>${impact(i)}</b></div><div><small>Effort</small><b class="lv e${ef[0]}">${ef}</b><em>about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'}</em></div><div><small>Confidence</small><b class="lv c${cf[0]}">${cf}</b></div><div><small>Why</small><p>${esc(i.title)}</p></div></div>
-    ${f?`<details class="ac-d"><summary>The numbers behind it</summary><ul>${(i.facts||[f]).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="all" data-it="${k}">Open the full picture</button></details>`:''}</article>`}
+function acard(i,n){const k=OPP.items.indexOf(i),ef=effOf(i),cf=cfOf(i);
+  return `<button type="button" class="ar" data-it="${k}" style="--i:${n+2}"><span class="ar-t"><b>${esc(actT(i))}</b><small>${esc(i.title)}</small></span>
+    <span class="ar-v">${impact(i)}</span><span class="ar-c e${ef[0]}">${ef}</span><span class="ar-c c${cf[0]}">${cf}</span><span class="ar-x" aria-hidden="true">›</span></button>`}
+// mail an action to someone: opens the person's own mail app with the action filled in, nothing is sent from here
+const TEAM_MAIL='jaanya@troopod.io';
+function mailTo(i,to){const ef=effOf(i),v=i.value_month!=null?'about '+inr(itVal(i))+' a month':i.value_once!=null?inr(Math.abs(i.value_once))+' once':'not sized yet';
+  const body=[to?'Hi Troopod team, we would like help with this.':'Can you pick this up?','',actT(i),'',`Why: ${i.title}`,`Worth: ${v}`,`Effort: ${ef} (about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'})`,`Confidence: ${cfOf(i)}`,'','How to do it:',String(i.action||''),'',`From TrooPulse · ${(DATA&&DATA.brand&&DATA.brand.name)||''}`].join('\n');
+  return `mailto:${to}?subject=${encodeURIComponent(actT(i))}&body=${encodeURIComponent(body)}`}
 // revenue as bars, conversion as a line, one day per bar
 function rcChart(){const rv=ser('net'),cv=ser('conv'),lb=labs(),n=rv.length,W=1100,H=280,X0=64,X1=W-64,Y0=14,Y1=H-34;
   const nice=(hi)=>{const raw=hi/4,pw=Math.pow(10,Math.floor(Math.log10(raw||1))),st=[1,2,2.5,5,10].find(m=>m*pw>=raw)*pw;return st*4};
@@ -1036,16 +1050,15 @@ function rcChart(){const rv=ser('net'),cv=ser('conv'),lb=labs(),n=rv.length,W=11
 let HSORT='impact';
 const RANK={Low:0,Medium:1,High:2};
 const SORTS={impact:(p,q)=>itVal(q)-itVal(p),effort:(p,q)=>RANK[effOf(p)]-RANK[effOf(q)]||itVal(q)-itVal(p),conf:(p,q)=>RANK[cfOf(q)]-RANK[cfOf(p)]||itVal(q)-itVal(p)};
+let HALL=false;
 function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],grow:[]};it.forEach(i=>by[catOf(i)].push(i));
   if(!CAT||!by[CAT].length)CAT='all';
-  const tot=it.reduce((t,i)=>t+itVal(i),0),sum=k=>by[k].reduce((t,i)=>t+itVal(i),0),dp=prv('net')?(cur('net')-prv('net'))/prv('net'):0,L=[...by[CAT]].sort(SORTS[HSORT]);
-  const hd=(k,n)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${n}"><span>${ML[k]} · last ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
-  return `<p class="hs">You did <b>${inr(cur('net'))}</b> from <b>${Math.round(cur('orders')).toLocaleString('en-IN')}</b> orders in the last ${R} days, <b class="${dp<0?'neg':'pos'}">${dp<0?'down':'up'} ${Math.abs(dp*100).toFixed(0)}%</b> on the ${cmpL()}. ${it.length} opportunities are open, worth about <b>${inr(tot)}</b> a month.</p>
-   <div class="hl">${hd('net',0)}${hd('conv',1)}<div class="ht acc" style="--i:2"><span>Money on the table</span><div><b>~${inr(tot)}</b><small>a month · ${it.length} opportunities</small></div></div></div>
-   <section class="pn big" style="--i:2"><div class="bh"><div><div class="bt" style="margin:0">Revenue vs conversion</div><div class="bd">Bars are revenue per day, the line is conversion. Click a day for what happened.</div></div><button type="button" class="all" data-view="explore">Explore all data</button></div>${rcChart()}</section>
-   <div class="cats c4" role="tablist">${['all','sustain','save','grow'].map(k=>`<button type="button" role="tab" data-cat="${k}" aria-selected="${k===CAT}" ${by[k].length?'':'disabled'}><b>${CATL[k][0]}</b><em>${by[k].length?'~'+inr(sum(k))+' a month · '+by[k].length:'nothing now'}</em><small>${CATL[k][1]}</small></button>`).join('')}</div>
-   <div class="srt"><span>Every opportunity is listed. Pick what suits you.</span><span class="sp"></span><span>Sort by</span>${sg('hsort',HSORT,[['impact','Impact'],['effort','Least effort'],['conf','Confidence']],'Sort by')}</div>
-   <div class="acl">${L.length?L.map(acard).join(''):'<p class="emp">Nothing here right now.</p>'}</div>`}
+  const tot=it.reduce((t,i)=>t+itVal(i),0),L=[...by[CAT]].sort(SORTS[HSORT]),show=HALL?L:L.slice(0,5);
+  const hd=(k,n)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${n}"><span>${ML[k]} · ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
+  return `<div class="hl">${hd('net',0)}${hd('conv',1)}<div class="ht acc" style="--i:2"><span>Money on the table</span><div><b>~${inr(tot)}</b><small>a month</small></div></div></div>
+   <div class="srt">${sg('cat',CAT,['all','sustain','save','grow'].filter(k=>by[k].length).map(k=>[k,`${CATL[k][0]} ${by[k].length}`]),'Group')}<span class="sp"></span><span>Sort</span>${sg('hsort',HSORT,[['impact','Impact'],['effort','Least effort'],['conf','Confidence']],'Sort by')}</div>
+   <div class="arl"><div class="ar-h"><span>What to do</span><span>Worth</span><span>Effort</span><span>Confidence</span><span></span></div>${show.map(acard).join('')||'<p class="emp">Nothing here right now.</p>'}</div>
+   ${L.length>5?`<button type="button" class="all armore" data-hall>${HALL?'Show less':`Show all ${L.length}`}</button>`:''}`}
 function drawDash(){
   const el=$('#dash');if(!OPP||!OPP.daily){el.innerHTML='<div class="pn"><p class="emp">No numbers yet. The first pull finishes within a day of installing.</p></div>';return}
   EVS=((DATA&&DATA.detections)||[]).filter(x=>x.kind!=='blip');
@@ -1089,6 +1102,7 @@ function itDw(n){const i=(OPP.items||[])[n];if(!i)return;const ef=effOf(i),cf=cf
   openDw(actT(i),`<p class="ey">${CATL[catOf(i)][0]} · ${esc(KN[i.kind]||i.kind)}</p><h2>${esc(actT(i))}</h2><p class="dwy">${esc(i.title)}</p>
    <div class="ac-g dwg"><div><small>Impact</small><b>${impact(i)}</b></div><div><small>Effort</small><b class="lv e${ef[0]}">${ef}</b><em>about ${EDAY[ef]} ${EDAY[ef]>1?'days':'day'}</em></div><div><small>Confidence</small><b class="lv c${cf[0]}">${cf}</b></div></div>
    <div class="do"><h4>How to do it</h4><p>${esc(i.action)}</p></div>
+   <div class="mls"><a class="ab" href="${mailTo(i,'')}">Mail a team member</a><a class="ab alt" href="${mailTo(i,TEAM_MAIL)}">Mail Troopod team</a></div>
    <details class="more"><summary>Evidence</summary>${i.series?`<div class="pn" style="margin-top:10px">${serChart(i.series)}</div>`:''}<ul>${typeof i.pattern==='string'&&i.pattern?`<li>${esc(i.pattern)}</li>`:''}${(i.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${i.basis?`<p class="note">How it is priced: ${esc(i.basis)} Approximate. It coincides with the pattern, it is not a promise.</p>`:''}</details>
    ${i.page&&i.page.startsWith('/')?`<details class="more"><summary>Week-by-week working for this page</summary><button class="dx pg" data-p="${esc(i.page)}" style="margin-top:10px">Run the page diagnosis</button><div class="dxo"></div></details>`:''}`)}
 function srcDw(k){const x=(dd().sources||{})[k];if(!x)return;const a=ND()-R,b=ND(),o=off(),v=S(x.v,a,b),pv=S(x.v,a-o,b-o),r=S(x.a,a,b)/(v||1),st=cur('atc');
@@ -1114,6 +1128,7 @@ document.addEventListener('click',ev=>{
   if(b=q('[data-bc]')){closeDw(+b.dataset.bc<0?null:+b.dataset.bc);return}
   if(b=q('[data-view]')){VIEW=b.dataset.view;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));FIRST=true;drawDash();scrollTo(0,0);return}
   if(b=q('[data-cat]')){CAT=b.dataset.cat;drawDash();return}
+  if(b=q('[data-hall]')){HALL=!HALL;drawDash();return}
   if(b=q('[data-hsort]')){HSORT=b.dataset.hsort;drawDash();return}
   if(b=q('[data-r]')){R=+b.dataset.r;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDash();return}
   if(b=q('[data-cmp]')){CMP=b.dataset.cmp;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDash();return}
