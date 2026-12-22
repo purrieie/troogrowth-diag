@@ -1254,14 +1254,14 @@ async function vAsk(q,rich){VM.push({role:'user',content:q});vSet('think');vLog(
   catch(e){VM.push({role:'assistant',err:1,content:'Could not reach the assistant. Check your connection.'});vLog();vSet(LV?'listen':'idle')}}
 // live voice: one speech-to-speech session (Gemini Live). The mic streams in, audio streams back, either side can interrupt.
 // If the mic or the live session is not available, the older listen / answer / speak path above is used.
-const LX=DX.replace('diag-diagnose','diag-chat/live')+'?t=',WX=DX.replace('diag-diagnose','diag-chat/why')+'?t=';let LV=null;
+const LX=DX.replace('diag-diagnose','diag-chat/live')+'?t=',WX=DX.replace('diag-diagnose','diag-chat/tool')+'?t=';let LV=null;
 const b64=u8=>{let x='';for(let i=0;i<u8.length;i+=8192)x+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(x)};
 function vFlush(){if(!LV)return;LV.srcs.forEach(x=>{try{x.onended=null;x.stop()}catch(e){}});LV.srcs=[];LV.t=0}
 function vPlay(d){const L=LV,bin=atob(d),n=bin.length>>1,f=new Float32Array(n);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;f[i]=v/32768}
   const bf=L.oc.createBuffer(1,n,24000);bf.copyToChannel(f,0);const sn=L.oc.createBufferSource();sn.buffer=bf;sn.connect(L.oc.destination);
   L.t=Math.max(L.t,L.oc.currentTime+.04);sn.start(L.t);L.t+=bf.duration;L.srcs.push(sn);
   sn.onended=()=>{if(LV!==L)return;L.srcs=L.srcs.filter(x=>x!==sn);if(!L.srcs.length&&VS==='speak')vSet('listen')};if(VS!=='speak')vSet('speak')}
-function vLine(role,tx){const m=VM[VM.length-1];if(m&&m.role===role&&m.open)m.content+=tx;else{VM.forEach(x=>x.open=0);VM.push({role,content:tx,open:1})}vLog()}
+function vLine(role,tx){let m=VM[VM.length-1];if(m&&m.role===role&&m.open)m.content+=tx;else{VM.forEach(x=>x.open=0);VM.push(m={role,content:tx,open:1})}if(role==='assistant'&&/^\W{0,3}thought\b/.test(m.content)){const k=m.content.search(/[a-z0-9.]-(?=[A-Z])/);m.content=k>0?m.content.slice(k+2):m.content.replace(/^\W{0,3}thought\s*/,'')}vLog()}
 function vEnd(msg){const L=LV;if(!L)return;LV=null;try{L.ws.onclose=null;L.ws.close()}catch(e){}L.mic.getTracks().forEach(x=>x.stop());L.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{L.ac.close()}catch(e){}try{L.oc.close()}catch(e){}VM.forEach(x=>x.open=0);if(VON)vSet('idle',msg)}
 async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWorkletNode&&window.WebSocket))return SR?vListen():(vSet('idle'),$('#vi').focus());
   vSet('think','Connecting…');let mic,j;
@@ -1277,7 +1277,7 @@ async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWor
     if(m.toolCall){const out=[];   // the model asked to diagnose a change, or to put a table on screen
       for(const f of m.toolCall.functionCalls||[]){let res;const a=f.args||{};
         if(f.name==='show_on_screen'){VM.forEach(x=>x.open=0);VM.push({role:'assistant',rich:1,content:String(a.markdown||'')});vLog();res={ok:true}}
-        else{vSet('think','Diagnosing…');vLog();try{res=await(await fetch(WX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event_key:a.event_key})})).json()}catch(x){res={error:'could not diagnose this one'}}}
+        else{vSet('think',f.name==='payment_methods'?'Checking Shopify…':'Diagnosing…');vLog();try{res=await(await fetch(WX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.name,args:a})})).json()}catch(x){res={error:'could not do that just now'}}}
         out.push({id:f.id,name:f.name,response:res})}
       if(LV===L&&ws.readyState===1)ws.send(JSON.stringify({toolResponse:{functionResponses:out}}));if(LV===L&&VS==='think')vSet('listen');return}
     const c=m.serverContent;if(!c)return;
