@@ -436,7 +436,7 @@ body.dash .hl .ht{padding:12px 18px;gap:4px}body.dash .hl .ht b{font-size:clamp(
 #alb,#theme{border:0;padding:5px 4px;min-height:0;color:var(--mute);font-weight:500;font-size:14px;transition:color .15s}#alb:hover,#theme:hover{color:var(--ink)}#alb i{display:none}
 @media(max-width:1320px){#asof{display:none}}
 @media(max-width:1020px){.top-in{flex-wrap:wrap;height:auto;padding:6px 14px}.fb{flex-wrap:wrap}.sg[aria-label=View] button{height:40px}}
-body.dash .hl{gap:0;margin:10px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+body.dash .hl{grid-template-columns:auto auto 1fr;gap:0;margin:10px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
 body.dash .hl .ht,body.dash .hl .ht.acc{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 32px;gap:6px;animation:none}
 body.dash .hl .ht:first-child{padding-left:0;border-left:0}
 body.dash .hl .ht>span,body.dash .hl .ht.acc>span{color:var(--mute);font-size:14px;font-weight:500;text-transform:none;letter-spacing:0}
@@ -1116,9 +1116,9 @@ function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],gr
   if(!CAT||!by[CAT].length)CAT='all';
   const tot=it.reduce((t,i)=>t+itVal(i),0),L=[...by[CAT]].sort(SORTS[HSORT]),show=HALL?L:L.slice(0,5);
   const hd=(k,n)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${n}"><span>${ML[k]} · ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
-  return `<div class="hl">${hd('net',0)}${hd('conv',1)}<div class="ht acc" style="--i:2"><span>Money on the table</span><div><b>~${inr(tot)}</b><small>a month</small></div></div></div>
+  return `<div class="hl">${hd('net',0)}${hd('conv',1)}</div>
    <section class="pn big" style="--i:2"><div class="bh"><div><div class="bt" style="margin:0">Revenue vs conversion</div><div class="bd">Bars: revenue per day. Line: conversion. Click a day for what happened.</div></div><button type="button" class="all" data-view="explore">Explore</button></div>${rcChart()}</section>
-   <div class="srt" style="margin-top:26px"><h3 class="hsec" style="margin:0">What to do</h3><span class="sp"></span>${sg('cat',CAT,['all','sustain','save','grow'].filter(k=>by[k].length).map(k=>[k,`${CATL[k][0]} ${by[k].length}`]),'Group')}${sg('hsort',HSORT,[['impact','Impact'],['effort','Effort'],['conf','Confidence']],'Sort by')}</div>
+   <div class="srt" style="margin-top:26px"><h3 class="hsec" style="margin:0">What to do <small>worth about ${inr(tot)} a month</small></h3><span class="sp"></span>${sg('cat',CAT,['all','sustain','save','grow'].filter(k=>by[k].length).map(k=>[k,`${CATL[k][0]} ${by[k].length}`]),'Group')}${sg('hsort',HSORT,[['impact','Impact'],['effort','Effort'],['conf','Confidence']],'Sort by')}</div>
    <div class="arl"><div class="ar-h"><span>Action</span><span>₹ / month</span><span>Effort</span><span>Confidence</span><span></span></div>${show.map(acard).join('')||'<p class="emp">Nothing here right now.</p>'}</div>
    ${L.length>5?`<button type="button" class="all armore" data-hall>${HALL?'Show less':`Show all ${L.length}`}</button>`:''}${homeMore()}`}
 function drawDash(){
