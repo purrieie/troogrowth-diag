@@ -478,11 +478,21 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 /* voice assistant */
 #vb{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:9px;padding:13px 18px 13px 15px;border-radius:99px;border:0;background:var(--btn);color:#fff;font:600 15px var(--f-ui);cursor:pointer;box-shadow:0 6px 24px rgba(60,0,110,.35);transition:transform .15s}
 #vb:hover{transform:translateY(-1px)}#vb:active{transform:scale(.97)}#vb[hidden],#vp[hidden]{display:none}
-#vp{position:fixed;right:24px;bottom:24px;z-index:41;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 48px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(10,0,30,.4);overflow:hidden}
+#vp{position:fixed;right:24px;bottom:24px;z-index:41;width:min(440px,calc(100vw - 24px));max-height:min(700px,calc(100vh - 48px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(10,0,30,.4);overflow:hidden}
 #vp header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px 20px}#vp header b{font:650 17px var(--f-dis)}
 #vx{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}#vx:hover{color:var(--ink)}
 #vlog{flex:1;min-height:90px;overflow-y:auto;padding:8px 20px;display:flex;flex-direction:column;gap:12px}
-#vlog p{margin:0;font-size:16px;line-height:1.5}#vlog .u{color:var(--mute);font-size:14.5px}#vlog .a{color:var(--ink)}#vlog .e{color:var(--bad);font-size:14.5px}#vlog .h{color:var(--mute);font-size:15px}
+#vlog>.h{margin:0;color:var(--mute);font-size:15px;line-height:1.5}
+#vlog .u{align-self:flex-end;max-width:85%;background:var(--btn);color:#fff;padding:9px 14px;border-radius:16px 16px 4px 16px;font-size:15px;line-height:1.45}#vlog .u.dim{opacity:.6}
+#vlog .a,#vlog .e{align-self:flex-start;max-width:100%;min-width:0;font-size:15.5px;line-height:1.55;color:var(--ink)}#vlog .e{color:var(--bad);font-size:14.5px}
+#vlog .a p,#vlog .e p{margin:0 0 8px}#vlog .a>:last-child{margin-bottom:0}#vlog .a b{font-weight:650}#vlog .a h5{margin:10px 0 6px;font:650 15px var(--f-dis)}
+#vlog .a ul,#vlog .a ol{margin:0 0 8px;padding-left:20px}#vlog .a li{margin:3px 0}#vlog .a li::marker{color:var(--acc)}
+#vlog .a code{font:13.5px ui-monospace,Menlo,monospace;background:var(--panel2);padding:1px 5px;border-radius:5px}
+#vlog .mt{overflow-x:auto;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px}#vlog table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+#vlog th{text-align:left;font-weight:600;color:var(--mute);background:var(--panel2);padding:7px 9px;line-height:1.25;vertical-align:bottom}#vlog td{padding:7px 9px;border-top:1px solid var(--line);vertical-align:top}#vlog td:not(:first-child),#vlog th:not(:first-child){text-align:right;white-space:nowrap}
+#vlog .tk{display:flex;gap:5px;padding:6px 0}#vlog .tk i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:vdot 1.1s ease-in-out infinite}#vlog .tk i:nth-child(2){animation-delay:.15s}#vlog .tk i:nth-child(3){animation-delay:.3s}
+.vsg{display:flex;flex-wrap:wrap;gap:8px}.vsg button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:7px 13px;font:14px var(--f-ui);cursor:pointer}.vsg button:hover{border-color:var(--acc);color:var(--acc)}
+#vorb[data-m="1"]{animation:none;background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--line)}#vorb[data-m="1"] i{display:none}#vorb[data-m="1"]::after{content:"🤫";font-size:38px;line-height:1}
 #vorb{align-self:center;margin:14px 0 6px;width:84px;height:84px;border-radius:50%;border:0;background:var(--btn);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex:none;transition:transform .2s,background .2s}
 #vorb i{width:5px;height:10px;border-radius:9px;background:#fff;transition:height .2s}
 #vorb[data-s=idle]{background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--line)}#vorb[data-s=idle] i{background:var(--acc)}
@@ -1214,8 +1224,20 @@ document.addEventListener('submit',ev=>{const f=ev.target.closest&&ev.target.clo
 // voice assistant: speak or type a question, the answer is spoken back, then it listens again
 const CX=DX.replace('diag-diagnose','diag-chat')+'?t=',SY=window.speechSynthesis;let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let VM=[],VS='idle',VR=null,VON=false,VH='';
-const vSet=(st,tx)=>{VS=st;$('#vorb').dataset.s=st;$('#vst').textContent=tx||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Speaking. Talk or tap to interrupt'}[st]};
-function vLog(){const L=$('#vlog');L.innerHTML=(VM.length?'':`<p class="h">Ask anything about ${esc((DATA.brand&&DATA.brand.name)||'your store')}. Try “What should I fix first?” or “Why did orders fall last month?”</p>`)+VM.slice(-6).map(m=>`<p class="${m.role==='user'?'u':m.err?'e':'a'}">${esc(m.content)}</p>`).join('')+(VH?`<p class="u">${esc(VH)}</p>`:'');L.scrollTop=L.scrollHeight}
+const vSet=(st,tx)=>{VS=st;const mu=!!(LV&&LV.muted&&st==='listen');$('#vorb').dataset.s=st;$('#vorb').dataset.m=mu?1:0;$('#vorb').setAttribute('aria-label',mu?'Muted. Tap to talk':'Ask Pulse');$('#vst').textContent=tx||(mu?'Shhh… muted. Tap to talk':0)||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Speaking. Talk or tap to interrupt'}[st];if(VON&&$('#vlog .tk')&&st!=='think')vLog()};
+// small markdown for written answers: bold, code, bullets, numbered lists, tables. Everything is escaped first.
+function md(src){const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?]|$)/g,'$1<em>$2</em>');
+  const L=String(src).replace(/\r/g,'').split('\n'),o=[];let i=0;const row=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  while(i<L.length){const l=L[i];
+    if(/^\s*\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1])&&L[i+1].includes('-')){const h=row(l);i+=2;const R=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i]))R.push(row(L[i++]));
+      o.push(`<div class="mt"><table><thead><tr>${h.map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);continue}
+    if(/^\s*[-*•]\s+/.test(l)){const it=[];while(i<L.length&&/^\s*[-*•]\s+/.test(L[i]))it.push(L[i++].replace(/^\s*[-*•]\s+/,''));o.push(`<ul>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`);continue}
+    if(/^\s*\d+[.)]\s+/.test(l)){const it=[];while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i]))it.push(L[i++].replace(/^\s*\d+[.)]\s+/,''));o.push(`<ol>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</ol>`);continue}
+    if(/^\s*#{1,6}\s+/.test(l)){o.push(`<h5>${inl(l.replace(/^\s*#{1,6}\s+/,''))}</h5>`);i++;continue}
+    if(!l.trim()){i++;continue}
+    const pa=[];while(i<L.length&&L[i].trim()&&!/^\s*([-*•]\s+|\d+[.)]\s+|#{1,6}\s+|\|.*\|\s*$)/.test(L[i]))pa.push(L[i++]);o.push(`<p>${inl(pa.join(' '))}</p>`)}
+  return o.join('')}
+function vLog(){const L=$('#vlog');L.innerHTML=(VM.length?'':`<p class="h">Ask anything about ${esc((DATA.brand&&DATA.brand.name)||'your store')}. Speak, or type for a written answer with tables.</p><div class="vsg">${['What should I fix first?','Why did traffic fall in November?','Compare my traffic sources'].map(x=>`<button type="button" data-vq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`)+VM.slice(-14).map(m=>m.role==='user'?`<div class="u">${esc(m.content)}</div>`:`<div class="${m.err?'e':'a'}">${m.rich?md(m.content):`<p>${esc(m.content)}</p>`}</div>`).join('')+(VS==='think'?'<div class="a tk"><i></i><i></i><i></i></div>':'')+(VH?`<div class="u dim">${esc(VH)}</div>`:'');L.scrollTop=L.scrollHeight}
 function vListen(){if(!SR||!VON)return vSet('idle');try{SY&&SY.cancel()}catch(e){}
   if(VR)try{VR.onend=null;VR.abort()}catch(e){}
   const r=VR=new SR();r.lang='en-IN';r.interimResults=true;r.continuous=false;let fin='';
@@ -1225,11 +1247,11 @@ function vListen(){if(!SR||!VON)return vSet('idle');try{SY&&SY.cancel()}catch(e)
   try{r.start();vSet('listen')}catch(e){vSet('idle')}}
 function vSay(tx){if(!SY||!VON)return vSet('idle');const u=new SpeechSynthesisUtterance(tx),vs=SY.getVoices(),v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.lang=v?v.lang:'en-IN';u.rate=1.04;
   u.onend=u.onerror=()=>{if(VS==='speak')SR?vListen():vSet('idle')};vSet('speak');SY.cancel();SY.speak(u)}
-async function vAsk(q){VM.push({role:'user',content:q});vLog();vSet('think');
-  try{const r=await fetch(CX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:VM.filter(m=>!m.err).map(({role,content})=>({role,content}))})}),j=await r.json();
-    if(!VON)return;if(!r.ok||!j.reply){VM.push({role:'assistant',err:1,content:j.error||'Could not answer just now. Try again.'});vLog();return vSet('idle')}
-    VM.push({role:'assistant',content:j.reply});vLog();vSay(j.reply)}
-  catch(e){VM.push({role:'assistant',err:1,content:'Could not reach the assistant. Check your connection.'});vLog();vSet('idle')}}
+async function vAsk(q,rich){VM.push({role:'user',content:q});vSet('think');vLog();
+  try{const r=await fetch(CX+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rich:!!rich,messages:VM.filter(m=>!m.err).map(({role,content})=>({role,content}))})}),j=await r.json();
+    if(!VON)return;if(!r.ok||!j.reply){VM.push({role:'assistant',err:1,content:j.error||'Could not answer just now. Try again.'});vLog();return vSet(LV?'listen':'idle')}
+    VM.push({role:'assistant',content:j.reply,rich:rich?1:0});vLog();rich?vSet(LV?'listen':'idle'):vSay(j.reply)}
+  catch(e){VM.push({role:'assistant',err:1,content:'Could not reach the assistant. Check your connection.'});vLog();vSet(LV?'listen':'idle')}}
 // live voice: one speech-to-speech session (Gemini Live). The mic streams in, audio streams back, either side can interrupt.
 // If the mic or the live session is not available, the older listen / answer / speak path above is used.
 const LX=DX.replace('diag-diagnose','diag-chat/live')+'?t=';let LV=null;
@@ -1238,7 +1260,7 @@ function vFlush(){if(!LV)return;LV.srcs.forEach(x=>{try{x.onended=null;x.stop()}
 function vPlay(d){const L=LV,bin=atob(d),n=bin.length>>1,f=new Float32Array(n);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;f[i]=v/32768}
   const bf=L.oc.createBuffer(1,n,24000);bf.copyToChannel(f,0);const sn=L.oc.createBufferSource();sn.buffer=bf;sn.connect(L.oc.destination);
   L.t=Math.max(L.t,L.oc.currentTime+.04);sn.start(L.t);L.t+=bf.duration;L.srcs.push(sn);
-  sn.onended=()=>{if(LV!==L)return;L.srcs=L.srcs.filter(x=>x!==sn);if(!L.srcs.length&&VS==='speak')vSet('listen',L.muted?'Muted. Tap to talk':null)};if(VS!=='speak')vSet('speak')}
+  sn.onended=()=>{if(LV!==L)return;L.srcs=L.srcs.filter(x=>x!==sn);if(!L.srcs.length&&VS==='speak')vSet('listen')};if(VS!=='speak')vSet('speak')}
 function vLine(role,tx){const m=VM[VM.length-1];if(m&&m.role===role&&m.open)m.content+=tx;else{VM.forEach(x=>x.open=0);VM.push({role,content:tx,open:1})}vLog()}
 function vEnd(msg){const L=LV;if(!L)return;LV=null;try{L.ws.onclose=null;L.ws.close()}catch(e){}L.mic.getTracks().forEach(x=>x.stop());L.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{L.ac.close()}catch(e){}try{L.oc.close()}catch(e){}VM.forEach(x=>x.open=0);if(VON)vSet('idle',msg)}
 async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWorkletNode&&window.WebSocket))return SR?vListen():(vSet('idle'),$('#vi').focus());
@@ -1265,8 +1287,9 @@ async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWor
   catch(e){vEnd('Mic could not start. Type your question below.')}}
 function vOpen(on){VON=on;$('#vp').hidden=!on;$('#vb').hidden=on;if(on){vLog();vLive()}else{vEnd();try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
 $('#vb').onclick=()=>vOpen(true);$('#vx').onclick=()=>vOpen(false);
-$('#vorb').onclick=()=>{if(VS==='think')return;if(LV){if(VS==='speak'){vFlush();return vSet('listen')}LV.muted=!LV.muted;return vSet('listen',LV.muted?'Muted. Tap to talk':null)}if(!VR&&VS==='idle'&&navigator.mediaDevices)return vLive();if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
-$('#vf').onsubmit=e=>{e.preventDefault();const q=$('#vi').value.trim();if(!q||VS==='think')return;$('#vi').value='';if(LV&&LV.ready){vFlush();VM.forEach(x=>x.open=0);VM.push({role:'user',content:q});vLog();return LV.ws.send(JSON.stringify({realtimeInput:{text:q}}))}try{SY&&SY.cancel()}catch(x){}if(VR)try{VR.onend=null;VR.abort()}catch(x){}VR=null;VH='';vAsk(q)};
+$('#vorb').onclick=()=>{if(VS==='think')return;if(LV){if(VS==='speak'){vFlush();return vSet('listen')}LV.muted=!LV.muted;return vSet('listen')}if(!VR&&VS==='idle'&&navigator.mediaDevices)return vLive();if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
+$('#vlog').onclick=e=>{const b=e.target.closest('[data-vq]');if(b){$('#vi').value=b.dataset.vq;$('#vf').requestSubmit()}};
+$('#vf').onsubmit=e=>{e.preventDefault();const q=$('#vi').value.trim();if(!q||VS==='think')return;$('#vi').value='';if(LV)vFlush();VM.forEach(x=>x.open=0);try{SY&&SY.cancel()}catch(x){}if(VR)try{VR.onend=null;VR.abort()}catch(x){}VR=null;VH='';vAsk(q,1)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VON&&!$('#dw').classList.contains('on'))vOpen(false)});
 if(SY)SY.getVoices();
 function drawDash(){
