@@ -1214,7 +1214,7 @@ document.addEventListener('submit',ev=>{const f=ev.target.closest&&ev.target.clo
 // voice assistant: speak or type a question, the answer is spoken back, then it listens again
 const CX=DX.replace('diag-diagnose','diag-chat')+'?t=',SY=window.speechSynthesis;let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let VM=[],VS='idle',VR=null,VON=false,VH='';
-const vSet=(st,tx)=>{VS=st;$('#vorb').dataset.s=st;$('#vst').textContent=tx||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Tap to interrupt'}[st]};
+const vSet=(st,tx)=>{VS=st;$('#vorb').dataset.s=st;$('#vst').textContent=tx||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Speaking. Talk or tap to interrupt'}[st]};
 function vLog(){const L=$('#vlog');L.innerHTML=(VM.length?'':`<p class="h">Ask anything about ${esc((DATA.brand&&DATA.brand.name)||'your store')}. Try “What should I fix first?” or “Why did orders fall last month?”</p>`)+VM.slice(-6).map(m=>`<p class="${m.role==='user'?'u':m.err?'e':'a'}">${esc(m.content)}</p>`).join('')+(VH?`<p class="u">${esc(VH)}</p>`:'');L.scrollTop=L.scrollHeight}
 function vListen(){if(!SR||!VON)return vSet('idle');try{SY&&SY.cancel()}catch(e){}
   if(VR)try{VR.onend=null;VR.abort()}catch(e){}
@@ -1230,10 +1230,43 @@ async function vAsk(q){VM.push({role:'user',content:q});vLog();vSet('think');
     if(!VON)return;if(!r.ok||!j.reply){VM.push({role:'assistant',err:1,content:j.error||'Could not answer just now. Try again.'});vLog();return vSet('idle')}
     VM.push({role:'assistant',content:j.reply});vLog();vSay(j.reply)}
   catch(e){VM.push({role:'assistant',err:1,content:'Could not reach the assistant. Check your connection.'});vLog();vSet('idle')}}
-function vOpen(on){VON=on;$('#vp').hidden=!on;$('#vb').hidden=on;if(on){vLog();SR?vListen():(vSet('idle'),$('#vi').focus())}else{try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
+// live voice: one speech-to-speech session (Gemini Live). The mic streams in, audio streams back, either side can interrupt.
+// If the mic or the live session is not available, the older listen / answer / speak path above is used.
+const LX=DX.replace('diag-diagnose','diag-chat/live')+'?t=';let LV=null;
+const b64=u8=>{let x='';for(let i=0;i<u8.length;i+=8192)x+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(x)};
+function vFlush(){if(!LV)return;LV.srcs.forEach(x=>{try{x.onended=null;x.stop()}catch(e){}});LV.srcs=[];LV.t=0}
+function vPlay(d){const L=LV,bin=atob(d),n=bin.length>>1,f=new Float32Array(n);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8;if(v>32767)v-=65536;f[i]=v/32768}
+  const bf=L.oc.createBuffer(1,n,24000);bf.copyToChannel(f,0);const sn=L.oc.createBufferSource();sn.buffer=bf;sn.connect(L.oc.destination);
+  L.t=Math.max(L.t,L.oc.currentTime+.04);sn.start(L.t);L.t+=bf.duration;L.srcs.push(sn);
+  sn.onended=()=>{if(LV!==L)return;L.srcs=L.srcs.filter(x=>x!==sn);if(!L.srcs.length&&VS==='speak')vSet('listen',L.muted?'Muted. Tap to talk':null)};if(VS!=='speak')vSet('speak')}
+function vLine(role,tx){const m=VM[VM.length-1];if(m&&m.role===role&&m.open)m.content+=tx;else{VM.forEach(x=>x.open=0);VM.push({role,content:tx,open:1})}vLog()}
+function vEnd(msg){const L=LV;if(!L)return;LV=null;try{L.ws.onclose=null;L.ws.close()}catch(e){}L.mic.getTracks().forEach(x=>x.stop());L.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{L.ac.close()}catch(e){}try{L.oc.close()}catch(e){}VM.forEach(x=>x.open=0);if(VON)vSet('idle',msg)}
+async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWorkletNode&&window.WebSocket))return SR?vListen():(vSet('idle'),$('#vi').focus());
+  vSet('think','Connecting…');let mic,j;
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){SR=null;vSet('idle','Mic is blocked here. Type your question below.');return $('#vi').focus()}
+  const stop=()=>mic.getTracks().forEach(x=>x.stop());if(!VON)return stop();
+  try{const r=await fetch(LX+encodeURIComponent(t),{method:'POST'});j=await r.json();if(!r.ok||!j.token)throw 0}catch(e){stop();return VON&&(SR?vListen():vSet('idle'))}
+  if(!VON||LV)return stop();
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC({sampleRate:16000}),oc=new AC(),ws=new WebSocket(j.ws+'?access_token='+encodeURIComponent(j.token)),L=LV={ws,mic,ac,oc,srcs:[],t:0,muted:false,ready:false};
+  ws.onopen=()=>ws.send(JSON.stringify({setup:j.setup}));
+  ws.onclose=()=>{if(LV===L)vEnd(L.ready?'Session ended. Tap to talk again':'Could not connect. Tap to try again')};
+  ws.onmessage=async e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch(x){return}if(LV!==L)return;
+    if(m.setupComplete){L.ready=true;vSet('listen');return}
+    const c=m.serverContent;if(!c)return;
+    if(c.interrupted){vFlush();vSet('listen')}
+    if(c.inputTranscription&&c.inputTranscription.text)vLine('user',c.inputTranscription.text);
+    if(c.outputTranscription&&c.outputTranscription.text)vLine('assistant',c.outputTranscription.text);
+    for(const p of (c.modelTurn&&c.modelTurn.parts)||[])if(p.inlineData&&p.inlineData.data)vPlay(p.inlineData.data);
+    if(c.turnComplete)VM.forEach(x=>x.open=0)};
+  try{await ac.audioWorklet.addModule(URL.createObjectURL(new Blob(["class P extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('pcm',P)"],{type:'application/javascript'})));
+    const node=new AudioWorkletNode(ac,'pcm'),buf=new Int16Array(1600);let n=0;ac.createMediaStreamSource(mic).connect(node);
+    node.port.onmessage=e=>{if(LV!==L||!L.ready||L.muted||ws.readyState!==1)return;const f=e.data;for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));buf[n++]=v<0?v*32768:v*32767;
+      if(n===buf.length){ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(buf.buffer)),mimeType:'audio/pcm;rate=16000'}}}));n=0}}}}
+  catch(e){vEnd('Mic could not start. Type your question below.')}}
+function vOpen(on){VON=on;$('#vp').hidden=!on;$('#vb').hidden=on;if(on){vLog();vLive()}else{vEnd();try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
 $('#vb').onclick=()=>vOpen(true);$('#vx').onclick=()=>vOpen(false);
-$('#vorb').onclick=()=>{if(VS==='think')return;if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
-$('#vf').onsubmit=e=>{e.preventDefault();const q=$('#vi').value.trim();if(!q||VS==='think')return;$('#vi').value='';try{SY&&SY.cancel()}catch(x){}if(VR)try{VR.onend=null;VR.abort()}catch(x){}VR=null;VH='';vAsk(q)};
+$('#vorb').onclick=()=>{if(VS==='think')return;if(LV){if(VS==='speak'){vFlush();return vSet('listen')}LV.muted=!LV.muted;return vSet('listen',LV.muted?'Muted. Tap to talk':null)}if(!VR&&VS==='idle'&&navigator.mediaDevices)return vLive();if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
+$('#vf').onsubmit=e=>{e.preventDefault();const q=$('#vi').value.trim();if(!q||VS==='think')return;$('#vi').value='';if(LV&&LV.ready){vFlush();VM.forEach(x=>x.open=0);VM.push({role:'user',content:q});vLog();return LV.ws.send(JSON.stringify({realtimeInput:{text:q}}))}try{SY&&SY.cancel()}catch(x){}if(VR)try{VR.onend=null;VR.abort()}catch(x){}VR=null;VH='';vAsk(q)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VON&&!$('#dw').classList.contains('on'))vOpen(false)});
 if(SY)SY.getVoices();
 function drawDash(){
