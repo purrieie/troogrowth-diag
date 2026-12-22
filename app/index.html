@@ -419,8 +419,38 @@ body.dash .hl .ht{padding:12px 18px;gap:4px}body.dash .hl .ht b{font-size:clamp(
 .sess{font-family:var(--f-num);font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:nowrap;letter-spacing:-.02em}.sess.low{color:var(--warn);border-color:var(--warn)}
 #gone{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}
 #gone div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px;text-align:center;box-shadow:var(--shadow)}#gone h2{font-family:var(--f-dis);margin:0 0 6px;font-size:22px}#gone p{margin:0;color:var(--mute)}
+
+/* calmer chrome: no boxed controls, no pulsing dot, hairlines instead of cards on the home view */
+.top{background:var(--bg)}
+.top-in{flex-wrap:nowrap;gap:20px;height:56px;min-height:0;padding-top:0;padding-bottom:0}
+.fb{flex-wrap:nowrap;gap:18px}
+.sg{background:none;border:0;padding:0;border-radius:0;gap:2px}
+.sg button{color:var(--mute);font-weight:500;padding:5px 10px;border-radius:6px;transition:color .15s}
+.sg button:hover{color:var(--ink)}.sg button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.sg>i{top:0;bottom:0;background:var(--hover);box-shadow:none;border-radius:6px}
+.sg[aria-label=View]{gap:18px;align-self:stretch}.sg[aria-label=View]>i{display:none}
+.sg[aria-label=View] button{font-size:15px;padding:0 2px;border-radius:0;height:56px;box-shadow:inset 0 -2px 0 transparent;transition:color .15s,box-shadow .15s}
+.sg[aria-label=View] button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--acc)}
+.live::before{display:none}
+#asof,.sess,.sess.low{border:0;padding:0;font-family:inherit;font-size:13px;letter-spacing:0;color:var(--mute)}.sess.low{color:var(--warn)}
+#alb,#theme{border:0;padding:5px 4px;min-height:0;color:var(--mute);font-weight:500;font-size:14px;transition:color .15s}#alb:hover,#theme:hover{color:var(--ink)}#alb i{display:none}
+@media(max-width:1320px){#asof{display:none}}
+@media(max-width:1020px){.top-in{flex-wrap:wrap;height:auto;padding:6px 14px}.fb{flex-wrap:wrap}.sg[aria-label=View] button{height:40px}}
+body.dash .hl{gap:0;margin:10px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+body.dash .hl .ht,body.dash .hl .ht.acc{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 32px;gap:6px;animation:none}
+body.dash .hl .ht:first-child{padding-left:0;border-left:0}
+body.dash .hl .ht>span,body.dash .hl .ht.acc>span{color:var(--mute);font-size:14px;font-weight:500;text-transform:none;letter-spacing:0}
+body.dash .hl .ht b{font-size:36px;color:var(--ink);transition:color .15s}body.dash .hl .ht.acc b{color:var(--acc)}body.dash .hl .ht.acc small{color:var(--mute)}
+body.dash .hl .ht[role=button]:hover b{color:var(--acc)}
+body.dash .hl .dl,body.dash .hl .dl.g,body.dash .hl .dl.b{background:none;border:0;padding:0;font-size:15px}
+.srt .hsec{color:var(--ink)}
+body.dash #dash>.pn.big{background:none;border:0;padding:0;animation:none}
+.arl{background:none;border:0;border-radius:0;border-top:1px solid var(--line)}
+.ar,.ar-h{padding-left:6px;padding-right:6px}.ar{animation:none;border-radius:0}.ar:last-child{border-bottom:1px solid var(--line)}
+.ar-h{border-bottom:1px solid var(--line)}
+.hsec{font-size:19px}
 </style></head><body>
-<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="View"><button type="button" data-view="home" aria-pressed="true">Actions</button><button type="button" data-view="explore" aria-pressed="false">Explore</button><i></i></div><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="90" aria-pressed="false">90 days</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
+<header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="View"><button type="button" data-view="home" aria-pressed="true">Actions</button><button type="button" data-view="explore" aria-pressed="false">Explore</button><i></i></div><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7d</button><button type="button" data-r="30" aria-pressed="true">30d</button><button type="button" data-r="90" aria-pressed="false">90d</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
 <h1 id="h">TrooPulse</h1><p class="sub" id="sub">Loading…</p>
 <div class="conn" id="conn" hidden></div>
