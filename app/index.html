@@ -442,7 +442,9 @@ body.dash .hl .ht{padding:12px 18px;gap:4px}body.dash .hl .ht b{font-size:clamp(
 #alb,#theme{border:0;padding:5px 4px;min-height:0;color:var(--mute);font-weight:500;font-size:14px;transition:color .15s}#alb:hover,#theme:hover{color:var(--ink)}#alb i{display:none}
 @media(max-width:1320px){#asof{display:none}}
 @media(max-width:1020px){.top-in{flex-wrap:wrap;height:auto;padding:6px 14px}.fb{flex-wrap:wrap}.sg[aria-label=View] button{height:40px}}
-body.dash .hl{grid-template-columns:auto auto 1fr;gap:0;margin:10px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+body.dash .hl .ht.hm{cursor:default}body.dash .hl .ht b{white-space:nowrap}@media(max-width:560px){body.dash .hl .ht b{font-size:27px}body.dash .hl .ht{padding:2px 14px}}body.dash .hl .ht.hm b.neg{color:var(--bad)}body.dash .hl .ht.hm b.pos{color:var(--ok)}
+@media(max-width:900px){body.dash .hl{grid-template-columns:1fr 1fr!important;row-gap:20px}body.dash .hl .ht:nth-child(odd){padding-left:0;border-left:0}}
+body.dash .hl{grid-template-columns:repeat(4,auto) 1fr;gap:0;margin:10px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
 body.dash .hl .ht,body.dash .hl .ht.acc{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 32px;gap:6px;animation:none}
 body.dash .hl .ht:first-child{padding-left:0;border-left:0}
 body.dash .hl .ht>span,body.dash .hl .ht.acc>span{color:var(--mute);font-size:14px;font-weight:500;text-transform:none;letter-spacing:0}
@@ -476,10 +478,20 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 .howd{margin-top:16px}.howd summary{cursor:pointer;color:var(--mute);font-size:14px}.howd p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.55}
 .sr b{text-transform:capitalize;min-width:0}.sr b small,.sr .srcv small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;text-transform:none}.sr .srcv{font-weight:600;text-align:right;white-space:nowrap}
 /* voice assistant */
-#vb{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;gap:9px;padding:13px 18px 13px 15px;border-radius:99px;border:0;background:var(--btn);color:#fff;font:600 15px var(--f-ui);cursor:pointer;box-shadow:0 6px 24px rgba(60,0,110,.35);transition:transform .15s}
-#vb:hover{transform:translateY(-1px)}#vb:active{transform:scale(.97)}#vb[hidden],#vp[hidden]{display:none}
-#vp{position:fixed;right:24px;bottom:24px;z-index:41;width:min(440px,calc(100vw - 24px));max-height:min(700px,calc(100vh - 48px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(10,0,30,.4);overflow:hidden}
-#vp header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px 20px}#vp header b{font:650 17px var(--f-dis)}
+#vb,#vp{--gl:rgba(255,255,255,.58);--gll:rgba(4,0,16,.10);--glh:rgba(255,255,255,.7)}[data-theme=dark] #vb,[data-theme=dark] #vp{--gl:rgba(34,27,50,.55);--gll:rgba(255,255,255,.13);--glh:rgba(255,255,255,.10)}
+#vb{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:40;width:66px;height:46px;padding:0;border-radius:15px;border:1px solid var(--gll);background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);display:grid;place-items:center;cursor:pointer;overflow:hidden;isolation:isolate;box-shadow:inset 0 1px 0 var(--glh),0 8px 28px rgba(30,0,60,.18);transition:width .38s cubic-bezier(.3,1.35,.5,1),height .38s cubic-bezier(.3,1.35,.5,1),border-radius .3s,box-shadow .3s,border-color .3s}
+#vb::before,#vb::after{content:"";position:absolute;inset:-35%;z-index:-1;opacity:0;transition:opacity .35s;border-radius:50%;filter:blur(9px)}
+#vb::before{background:conic-gradient(from 0deg,#9100DF,#FF4FB8,#FF9A5A,#4FA8FF,#35E0D0,#9100DF);animation:vspin 5s linear infinite}
+#vb::after{background:radial-gradient(circle at 30% 30%,#FF4FB8 0,transparent 45%),radial-gradient(circle at 72% 64%,#35C8FF 0,transparent 48%),radial-gradient(circle at 45% 80%,#7A2BFF 0,transparent 50%);mix-blend-mode:screen;animation:vspin 3.4s linear infinite reverse}
+#vb:hover,#vb:focus-visible{width:60px;height:60px;border-radius:50%;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 6px rgba(145,0,223,.10),0 10px 36px rgba(145,0,223,.45);outline:0}
+#vb:hover::before,#vb:focus-visible::before{opacity:1}#vb:hover::after,#vb:focus-visible::after{opacity:.9}#vb:active{scale:.94}#vb[hidden],#vp[hidden]{display:none}
+.vw{display:flex;align-items:center;gap:3px;height:24px}.vw i{width:3px;height:var(--h);border-radius:3px;background:var(--acc);transform-origin:center;animation:vwave 2.6s ease-in-out infinite;transition:background .3s}
+.vw i:nth-child(1){--h:7px}.vw i:nth-child(2){--h:11px;animation-delay:-.4s}.vw i:nth-child(3){--h:17px;animation-delay:-.8s}.vw i:nth-child(4){--h:23px;animation-delay:-1.2s}.vw i:nth-child(5){--h:15px;animation-delay:-1.6s}.vw i:nth-child(6){--h:9px;animation-delay:-2s}
+#vb:hover .vw i,#vb:focus-visible .vw i{background:#fff;animation-duration:1s}
+@keyframes vwave{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}@keyframes vspin{to{rotate:360deg}}@keyframes vrise{from{opacity:0;transform:translateY(18px) scale(.94)}}
+#vp{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:41;width:min(560px,calc(100vw - 24px));max-height:min(680px,calc(100vh - 44px));display:flex;flex-direction:column;background:var(--gl);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--gll);border-radius:22px;box-shadow:inset 0 1px 0 var(--glh),0 24px 70px rgba(10,0,30,.32);overflow:hidden;transform-origin:50% 100%;animation:vrise .32s cubic-bezier(.2,.9,.3,1.15)}
+#vp header .vw{height:20px;gap:2.5px}#vp header .vw i{width:2.5px;height:calc(var(--h)*.8)}
+#vp header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px 20px}
 #vx{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}#vx:hover{color:var(--ink)}
 #vlog{flex:1;min-height:90px;overflow-y:auto;padding:8px 20px;display:flex;flex-direction:column;gap:12px}
 #vlog>.h{margin:0;color:var(--mute);font-size:15px;line-height:1.5}
@@ -505,7 +517,8 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 #vst{margin:0 0 10px;text-align:center;color:var(--mute);font-size:14px}
 #vf{display:flex;gap:8px;padding:0 14px 14px}#vi{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:10px 16px;color:var(--ink);font:15px var(--f-ui)}#vi:focus{outline:2px solid var(--acc);outline-offset:1px}
 #vf button{width:40px;height:40px;border-radius:50%;border:0;background:var(--btn);color:#fff;font-size:18px;cursor:pointer;flex:none}
-@media(max-width:560px){#vb span{display:none}#vb{padding:15px;right:14px;bottom:14px}#vp{right:12px;bottom:12px}}
+@media(max-width:560px){#vb{bottom:14px}#vp{bottom:12px;border-radius:18px}}
+main.wrap{padding-bottom:96px}
 </style></head><body>
 <header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="View"><button type="button" data-view="home" aria-pressed="true">Actions</button><button type="button" data-view="explore" aria-pressed="false">Explore</button><i></i></div><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7d</button><button type="button" data-r="30" aria-pressed="true">30d</button><button type="button" data-r="90" aria-pressed="false">90d</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
@@ -516,8 +529,8 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 <div id="main"></div>
 <p class="note" style="margin-top:32px">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html">Data processing terms</a> · <a href="legal/privacy.html">Privacy</a> · <a href="legal/security.html">Security</a></p>
 </main>
-<button type="button" id="vb" aria-label="Ask Pulse" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Ask Pulse</span></button>
-<section id="vp" aria-label="Ask Pulse" hidden><header><b>Ask Pulse</b><button type="button" id="vx" aria-label="Close">×</button></header>
+<button type="button" id="vb" aria-label="Open voice chat" hidden><span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<section id="vp" aria-label="Voice chat" hidden><header><span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" id="vx" aria-label="Close">×</button></header>
 <div id="vlog" aria-live="polite"></div>
 <button type="button" id="vorb" data-s="idle" aria-label="Tap to talk"><i></i><i></i><i></i><i></i><i></i></button><p id="vst">Tap to talk</p>
 <form id="vf"><input id="vi" autocomplete="off" maxlength="500" placeholder="or type a question" aria-label="Type a question"><button type="submit" aria-label="Send">↑</button></form></section>
@@ -1215,7 +1228,8 @@ function homeHtml(){const it=OPP.items||[],by={all:[...it],sustain:[],save:[],gr
   if(!CAT||!by[CAT].length)CAT='all';
   const tot=it.reduce((t,i)=>t+itVal(i),0),L=[...by[CAT]].sort(SORTS[HSORT]),show=HALL?L:L.slice(0,5);
   const hd=(k,n)=>`<div class="ht" role="button" tabindex="0" data-k="${k}" style="--i:${n}"><span>${ML[k]} · ${R} days</span><div><b data-cu="h-${k}" data-v="${cur(k)}" data-f="${k}">${MF[k](cur(k))}</b>${dl(cur(k),prv(k))}</div></div>`;
-  return `<div class="hl">${hd('net',0)}${hd('conv',1)}</div>
+  const hm=(L,lab,c,w)=>L.length?`<div class="ht hm"><span>${lab}</span><div><b class="${c}">~${inr(L.reduce((t,i)=>t+itVal(i),0))}</b><small>${L.length} ${w}${L.length>1?'s':''}</small></div></div>`:'';
+  return `<div class="hl">${hd('net',0)}${hd('conv',1)}${hm([...by.sustain,...by.save],'Leaking now · a month','neg','fix')}${hm(by.grow,'Growth available · a month','pos','idea')}</div>
    <section class="pn big" style="--i:2"><div class="bh"><div><div class="bt" style="margin:0">Revenue vs conversion</div><div class="bd">Bars: revenue per day. Line: conversion. Click a day for what happened.</div></div><button type="button" class="all" data-view="explore">Explore</button></div>${rcChart()}</section>
    <div class="srt" style="margin-top:26px"><h3 class="hsec" style="margin:0">What to do <small>worth about ${inr(tot)} a month</small></h3><span class="sp"></span>${sg('cat',CAT,['all','sustain','save','grow'].filter(k=>by[k].length).map(k=>[k,`${CATL[k][0]} ${by[k].length}`]),'Group')}${sg('hsort',HSORT,[['impact','Impact'],['effort','Effort'],['conf','Confidence']],'Sort by')}</div>
    <div class="arl"><div class="ar-h"><span></span><span>Action</span><span>₹ / month</span><span>Effort</span><span>Confidence</span><span>Relevant?</span></div>${show.map(acard).join('')||'<p class="emp">Nothing here right now.</p>'}</div>
@@ -1224,7 +1238,7 @@ document.addEventListener('submit',ev=>{const f=ev.target.closest&&ev.target.clo
 // voice assistant: speak or type a question, the answer is spoken back, then it listens again
 const CX=DX.replace('diag-diagnose','diag-chat')+'?t=',SY=window.speechSynthesis;let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let VM=[],VS='idle',VR=null,VON=false,VH='';
-const vSet=(st,tx)=>{VS=st;const mu=!!(LV&&LV.muted&&st==='listen');$('#vorb').dataset.s=st;$('#vorb').dataset.m=mu?1:0;$('#vorb').setAttribute('aria-label',mu?'Muted. Tap to talk':'Ask Pulse');$('#vst').textContent=tx||(mu?'Shhh… muted. Tap to talk':0)||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Speaking. Talk or tap to interrupt'}[st];if(VON&&$('#vlog .tk')&&st!=='think')vLog()};
+const vSet=(st,tx)=>{VS=st;const mu=!!(LV&&LV.muted&&st==='listen');$('#vorb').dataset.s=st;$('#vorb').dataset.m=mu?1:0;$('#vorb').setAttribute('aria-label',mu?'Muted. Tap to talk':'Tap to talk');$('#vst').textContent=tx||(mu?'Shhh… muted. Tap to talk':0)||{idle:SR?'Tap to talk':'Type your question below',listen:'Listening…',think:'Thinking…',speak:'Speaking. Talk or tap to interrupt'}[st];if(VON&&$('#vlog .tk')&&st!=='think')vLog()};
 // small markdown for written answers: bold, code, bullets, numbered lists, tables. Everything is escaped first.
 function md(src){const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?]|$)/g,'$1<em>$2</em>');
   const L=String(src).replace(/\r/g,'').split('\n'),o=[];let i=0;const row=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
