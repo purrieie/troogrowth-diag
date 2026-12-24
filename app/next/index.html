@@ -480,20 +480,19 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 .sr b{text-transform:capitalize;min-width:0}.sr b small,.sr .srcv small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;text-transform:none}.sr .srcv{font-weight:600;text-align:right;white-space:nowrap}
 /* voice assistant */
 #vb,#vp{--gl:rgba(255,255,255,.58);--gll:rgba(4,0,16,.10);--glh:rgba(255,255,255,.7)}[data-theme=dark] #vb,[data-theme=dark] #vp{--gl:rgba(34,27,50,.55);--gll:rgba(255,255,255,.13);--glh:rgba(255,255,255,.10)}
-#vb{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:40;width:74px;height:50px;padding:0;border-radius:17px;border:0;background:radial-gradient(130% 90% at 50% -25%,var(--glh),transparent 62%),var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);display:grid;place-items:center;cursor:pointer;overflow:hidden;isolation:isolate;box-shadow:inset 0 1px 0 var(--glh),inset 0 -10px 18px -12px rgba(145,0,223,.35),0 0 26px rgba(145,0,223,.20),0 10px 30px rgba(20,0,50,.26);transition:width .38s cubic-bezier(.3,1.35,.5,1),height .38s cubic-bezier(.3,1.35,.5,1),border-radius .3s,box-shadow .3s,border-color .3s}
-#vb::before,#vb::after{content:"";position:absolute;inset:-35%;z-index:-1;opacity:0;transition:opacity .35s;border-radius:50%;filter:blur(9px)}
+#vb{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:40;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;overflow:hidden;isolation:isolate;opacity:.6;transition:opacity .25s,box-shadow .3s,scale .15s}
+#vb .vw{scale:.74;filter:drop-shadow(0 1px 6px var(--bg))}
+#vb::before,#vb::after{content:"";position:absolute;inset:-35%;z-index:-1;opacity:0;transition:opacity .35s;border-radius:50%;filter:blur(8px)}
 #vb::before{background:conic-gradient(from 0deg,#9100DF,#FF4FB8,#FF9A5A,#4FA8FF,#35E0D0,#9100DF);animation:vspin 5s linear infinite}
 #vb::after{background:radial-gradient(circle at 30% 30%,#FF4FB8 0,transparent 45%),radial-gradient(circle at 72% 64%,#35C8FF 0,transparent 48%),radial-gradient(circle at 45% 80%,#7A2BFF 0,transparent 50%);mix-blend-mode:screen;animation:vspin 3.4s linear infinite reverse}
-#vb:hover,#vb:focus-visible{width:62px;height:62px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 6px rgba(145,0,223,.10),0 10px 36px rgba(145,0,223,.45);outline:0}
-#vb:hover::before,#vb:focus-visible::before{opacity:1}#vb:hover::after,#vb:focus-visible::after{opacity:.9}#vb:active{scale:.94}#vb[hidden],#vp[hidden]{display:none}
+#vb:hover,#vb:focus-visible{opacity:1;outline:0;box-shadow:0 0 0 5px rgba(145,0,223,.10),0 6px 26px rgba(145,0,223,.42)}
+#vb:hover::before,#vb:focus-visible::before{opacity:1}#vb:hover::after,#vb:focus-visible::after{opacity:.9}#vb:active{scale:.92}#vb[hidden],#vp[hidden]{display:none}
 .vw{display:flex;align-items:center;gap:3px;height:24px}.vw i{width:3px;height:var(--h);border-radius:3px;background:linear-gradient(180deg,var(--w1),var(--w2));transform-origin:center}
 .vw{--w1:#9100DF;--w2:#3B7BFF}[data-theme=dark] .vw{--w1:#D29BFF;--w2:#5FB4FF}
-.vr{position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(166,64,240,.6) 35%,rgba(79,168,255,.55) 68%,rgba(255,255,255,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .vw i:nth-child(1){--h:7px}.vw i:nth-child(2){--h:11px;animation-delay:-.15s}.vw i:nth-child(3){--h:17px;animation-delay:-.3s}.vw i:nth-child(4){--h:23px;animation-delay:-.45s}.vw i:nth-child(5){--h:15px;animation-delay:-.6s}.vw i:nth-child(6){--h:9px;animation-delay:-.75s}
 #vb:hover .vw i,#vb:focus-visible .vw i{background:#fff;animation:vwave 1s ease-in-out infinite}
 @keyframes vwave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}@keyframes vspin{to{rotate:360deg}}@keyframes vrise{from{opacity:0;transform:translateY(18px) scale(.94)}}
 #vp{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:41;width:min(560px,calc(100vw - 24px));max-height:min(680px,calc(100vh - 44px));display:flex;flex-direction:column;background:var(--gl);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--gll);border-radius:22px;box-shadow:inset 0 1px 0 var(--glh),0 24px 70px rgba(10,0,30,.32);overflow:hidden;transform-origin:50% 100%;animation:vrise .32s cubic-bezier(.2,.9,.3,1.15)}
-#vp header .vw{height:20px;gap:2.5px}#vp header .vw i{width:2.5px;height:calc(var(--h)*.8)}
 #vp header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px 20px}
 #vx{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}#vx:hover{color:var(--ink)}
 #vlog{flex:1;min-height:90px;overflow-y:auto;padding:8px 20px;display:flex;flex-direction:column;gap:12px}
@@ -522,6 +521,22 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 #vf button{width:40px;height:40px;border-radius:50%;border:0;background:var(--btn);color:#fff;font-size:18px;cursor:pointer;flex:none}
 @media(max-width:560px){#vb{bottom:14px}#vp{bottom:12px;border-radius:18px}}
 main.wrap{padding-bottom:96px}
+#vp{width:min(500px,calc(100vw - 24px));max-height:min(600px,76vh);bottom:16px;border-radius:20px;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto auto;align-items:center;padding:8px 10px 10px;background:var(--gl);box-shadow:inset 0 1px 0 var(--glh),0 10px 36px rgba(10,0,30,.20)}
+#vp,[data-theme=dark] #vp{--gl:color-mix(in srgb,var(--panel) 62%,transparent)}
+#vp header{display:contents}#vx{position:absolute;top:8px;right:8px;z-index:3;font-size:20px;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%}#vx:hover{background:var(--hover)}
+#vlog{grid-row:1;grid-column:1/-1;min-height:0;padding:10px 34px 4px 8px;gap:10px}#vlog:empty{display:none}
+#vlog>.h{font-size:14px}.vsg{gap:6px}.vsg button{font-size:13px;padding:5px 11px}
+#vorb{grid-row:2;grid-column:1/-1;justify-self:center;margin:12px 0 6px;width:72px;height:72px}
+#vst{grid-row:3;grid-column:1/-1;margin:0 8px 10px;font-size:13px}
+#vf{grid-row:4;grid-column:1;padding:0;gap:6px}
+#vp{animation:vbloom .52s cubic-bezier(.2,.85,.25,1) both}#vp.out{animation:vfold .22s cubic-bezier(.5,0,.8,.4) both}
+#vp::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 50% calc(100% - 22px),#fff 0 6px,transparent 30px),conic-gradient(from 0deg at 50% calc(100% - 22px),#9100DF,#FF4FB8,#FF9A5A,#4FA8FF,#35E0D0,#9100DF);opacity:0;animation:vveil .5s ease-out both}
+#vp>*,#vp header>*{animation:vin .34s cubic-bezier(.2,.8,.3,1) both;animation-delay:.2s}#vp #vorb{animation:vpop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:.12s}#vp #vf{animation-delay:.28s}#vp.out>*,#vp.out::before{animation:none}
+#vp #vorb[data-s=listen][data-t="1"]{animation:vpulse 1.6s ease-in-out infinite}
+@keyframes vbloom{from{clip-path:circle(22px at 50% calc(100% - 22px))}to{clip-path:circle(150% at 50% calc(100% - 22px))}}
+@keyframes vfold{from{clip-path:circle(150% at 50% calc(100% - 22px));opacity:1}to{clip-path:circle(18px at 50% calc(100% - 22px));opacity:0}}
+@keyframes vveil{0%{opacity:1}100%{opacity:0}}@keyframes vin{from{opacity:0;transform:translateY(8px)}}@keyframes vpop{from{opacity:0;transform:translateY(60px) scale(.45)}}#vi{background:none;border-color:var(--gll);padding:8px 14px;font-size:14.5px}#vf button{width:34px;height:34px;font-size:16px}
+
 </style></head><body>
 <header class="top"><div class="top-in"><span class="brand"><b>Troo</b>Pulse</span><span id="store"></span><span class="sp"></span><div class="fb"><div class="sg" role="group" aria-label="View"><button type="button" data-view="home" aria-pressed="true">Actions</button><button type="button" data-view="explore" aria-pressed="false">Explore</button><i></i></div><div class="sg" role="group" aria-label="Date range"><button type="button" data-r="7" aria-pressed="false">7d</button><button type="button" data-r="30" aria-pressed="true">30d</button><button type="button" data-r="90" aria-pressed="false">90d</button><i></i></div><div class="sg" role="group" aria-label="Compare with"><button type="button" data-cmp="prev" aria-pressed="true">vs previous</button><button type="button" data-cmp="year" aria-pressed="false">vs last year</button><i></i></div></div><span class="sess" id="sess" hidden title="This session lasts 1 hour from when you opened the app in Shopify admin. After that, open it again from there."></span><span class="live" id="asof"></span><button id="alb" type="button" data-al title="Email alerts"><i></i>Alerts</button><button id="theme" type="button">Dark</button></div></header>
 <main class="wrap">
@@ -532,8 +547,8 @@ main.wrap{padding-bottom:96px}
 <div id="main"></div>
 <p class="note" style="margin-top:32px">Read-only: daily totals (orders, visitors, add to cart) and the store’s change history, never customer or order data. New data every morning at 06:00 IST (yesterday’s full day). Every link is “coincides with”, never “caused by”.<br><a href="legal/terms.html">Data processing terms</a> · <a href="legal/privacy.html">Privacy</a> · <a href="legal/security.html">Security</a></p>
 </main>
-<button type="button" id="vb" aria-label="Open voice chat" hidden><span class="vr"></span><span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-<section id="vp" aria-label="Voice chat" hidden><header><span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" id="vx" aria-label="Close">×</button></header>
+<button type="button" id="vb" aria-label="Open voice chat" hidden><span class="vw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<section id="vp" aria-label="Voice chat" hidden><header><button type="button" id="vx" aria-label="Close">×</button></header>
 <div id="vlog" aria-live="polite"></div>
 <button type="button" id="vorb" data-s="idle" aria-label="Tap to talk"><i></i><i></i><i></i><i></i><i></i></button><p id="vst">Tap to talk</p>
 <form id="vf"><input id="vi" autocomplete="off" maxlength="500" placeholder="or type a question" aria-label="Type a question"><button type="submit" aria-label="Send">↑</button></form></section>
@@ -1266,7 +1281,7 @@ function vPlay(d){const L=LV,bin=atob(d),n=bin.length>>1,f=new Float32Array(n);f
   sn.onended=()=>{if(LV!==L)return;L.srcs=L.srcs.filter(x=>x!==sn);if(!L.srcs.length&&VS==='speak')vSet('listen')};if(VS!=='speak')vSet('speak')}
 function vLine(role,tx){let m=VM[VM.length-1];if(m&&m.role===role&&m.open)m.raw=(m.raw||m.content)+tx;else{VM.forEach(x=>x.open=0);VM.push(m={role,raw:tx,content:'',open:1})}m.content=m.raw;if(role==='assistant'&&/^\W{0,3}thought\b/.test(m.raw)){const k=m.raw.search(/[a-z0-9.]-(?=[A-Z])/);m.content=k>0?m.raw.slice(k+2):''}vLog()}
 function vEnd(msg){const L=LV;if(!L)return;LV=null;try{L.ws.onclose=null;L.ws.close()}catch(e){}L.mic.getTracks().forEach(x=>x.stop());L.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{L.ac.close()}catch(e){}try{L.oc.close()}catch(e){}VM.forEach(x=>x.open=0);$('#vorb').dataset.t=0;if(VON)vSet('idle',msg)}
-async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWorkletNode&&window.WebSocket))return SR?vListen():(vSet('idle'),$('#vi').focus());
+async function vLive(){if(LV)return;if(window.TP_DEMO){vSet('idle','Voice runs in the live app. Type a question below.');return}if(!(navigator.mediaDevices&&window.AudioWorkletNode&&window.WebSocket))return SR?vListen():(vSet('idle'),$('#vi').focus());
   vSet('think','Connecting…');let mic,j;
   try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){SR=null;vSet('idle','Mic is blocked here. Type your question below.');return $('#vi').focus()}
   const stop=()=>mic.getTracks().forEach(x=>x.stop());if(!VON)return stop();
@@ -1294,7 +1309,7 @@ async function vLive(){if(LV)return;if(!(navigator.mediaDevices&&window.AudioWor
     node.port.onmessage=e=>{if(LV!==L)return;const f=e.data;{let q=0;for(let i=0;i<f.length;i++)q+=f[i]*f[i];const now=performance.now();if(Math.sqrt(q/f.length)>.03)L.tk=now;const on=!L.muted&&L.ready&&now-(L.tk||0)<400;if(on!==L.on){L.on=on;$('#vorb').dataset.t=on?1:0}}if(!L.ready||L.muted||ws.readyState!==1)return;for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));buf[n++]=v<0?v*32768:v*32767;
       if(n===buf.length){ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(buf.buffer)),mimeType:'audio/pcm;rate=16000'}}}));n=0}}}}
   catch(e){vEnd('Mic could not start. Type your question below.')}}
-function vOpen(on){VON=on;$('#vp').hidden=!on;$('#vb').hidden=on;if(on){vLog();vLive()}else{vEnd();try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
+let VT=0;function vOpen(on){VON=on;const P=$('#vp');clearTimeout(VT);P.classList.toggle('out',!on);if(on){P.hidden=false;$('#vb').hidden=true}else VT=setTimeout(()=>{P.hidden=true;P.classList.remove('out');$('#vb').hidden=false},230);if(on){vLog();vLive()}else{vEnd();try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
 $('#vb').onclick=()=>vOpen(true);$('#vx').onclick=()=>vOpen(false);
 $('#vorb').onclick=()=>{if(VS==='think')return;if(LV){if(VS==='speak'){vFlush();return vSet('listen')}LV.muted=!LV.muted;return vSet('listen')}if(!VR&&VS==='idle'&&navigator.mediaDevices)return vLive();if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
 $('#vlog').onclick=e=>{const b=e.target.closest('[data-vq]');if(b){$('#vi').value=b.dataset.vq;$('#vf').requestSubmit()}};
