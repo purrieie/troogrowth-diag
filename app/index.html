@@ -480,15 +480,15 @@ button.ar-t{background:none;border:0;padding:0;text-align:left;color:inherit;fon
 .sr b{text-transform:capitalize;min-width:0}.sr b small,.sr .srcv small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;text-transform:none}.sr .srcv{font-weight:600;text-align:right;white-space:nowrap}
 /* voice assistant */
 #vb,#vp{--gl:rgba(255,255,255,.58);--gll:rgba(4,0,16,.10);--glh:rgba(255,255,255,.7)}[data-theme=dark] #vb,[data-theme=dark] #vp{--gl:rgba(34,27,50,.55);--gll:rgba(255,255,255,.13);--glh:rgba(255,255,255,.10)}
-#vb{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:40;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;overflow:hidden;isolation:isolate;opacity:.6;transition:opacity .25s,box-shadow .3s,scale .15s}
-#vb .vw{scale:.74;filter:drop-shadow(0 1px 6px var(--bg))}
+#vb{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:40;width:54px;height:54px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;overflow:hidden;isolation:isolate;opacity:.85;transition:opacity .25s,box-shadow .3s,scale .15s}
+#vb .vw{scale:.95;filter:drop-shadow(0 1px 6px var(--bg))}
 #vb::before,#vb::after{content:"";position:absolute;inset:-35%;z-index:-1;opacity:0;transition:opacity .35s;border-radius:50%;filter:blur(8px)}
 #vb::before{background:conic-gradient(from 0deg,#9100DF,#FF4FB8,#FF9A5A,#4FA8FF,#35E0D0,#9100DF);animation:vspin 5s linear infinite}
 #vb::after{background:radial-gradient(circle at 30% 30%,#FF4FB8 0,transparent 45%),radial-gradient(circle at 72% 64%,#35C8FF 0,transparent 48%),radial-gradient(circle at 45% 80%,#7A2BFF 0,transparent 50%);mix-blend-mode:screen;animation:vspin 3.4s linear infinite reverse}
 #vb:hover,#vb:focus-visible{opacity:1;outline:0;box-shadow:0 0 0 5px rgba(145,0,223,.10),0 6px 26px rgba(145,0,223,.42)}
 #vb:hover::before,#vb:focus-visible::before{opacity:1}#vb:hover::after,#vb:focus-visible::after{opacity:.9}#vb:active{scale:.92}#vb[hidden],#vp[hidden]{display:none}
-.vw{display:flex;align-items:center;gap:3px;height:24px}.vw i{width:3px;height:var(--h);border-radius:3px;background:linear-gradient(180deg,var(--w1),var(--w2));transform-origin:center}
-.vw{--w1:#9100DF;--w2:#3B7BFF}[data-theme=dark] .vw{--w1:#D29BFF;--w2:#5FB4FF}
+.vw{display:flex;align-items:center;gap:3px;height:24px}.vw i{width:3px;height:var(--h);border-radius:3px;background:var(--acc);transform-origin:center}
+#vb:not(.seen) .vw i{animation:vwave 1.9s ease-in-out infinite}
 .vw i:nth-child(1){--h:7px}.vw i:nth-child(2){--h:11px;animation-delay:-.15s}.vw i:nth-child(3){--h:17px;animation-delay:-.3s}.vw i:nth-child(4){--h:23px;animation-delay:-.45s}.vw i:nth-child(5){--h:15px;animation-delay:-.6s}.vw i:nth-child(6){--h:9px;animation-delay:-.75s}
 #vb:hover .vw i,#vb:focus-visible .vw i{background:#fff;animation:vwave 1s ease-in-out infinite}
 @keyframes vwave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}@keyframes vspin{to{rotate:360deg}}@keyframes vrise{from{opacity:0;transform:translateY(18px) scale(.94)}}
@@ -1310,7 +1310,7 @@ async function vLive(){if(LV)return;if(window.TP_DEMO){vSet('idle','Voice runs i
       if(n===buf.length){ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(new Uint8Array(buf.buffer)),mimeType:'audio/pcm;rate=16000'}}}));n=0}}}}
   catch(e){vEnd('Mic could not start. Type your question below.')}}
 let VT=0;function vOpen(on){VON=on;const P=$('#vp');clearTimeout(VT);P.classList.toggle('out',!on);if(on){P.hidden=false;$('#vb').hidden=true}else VT=setTimeout(()=>{P.hidden=true;P.classList.remove('out');$('#vb').hidden=false},230);if(on){vLog();vLive()}else{vEnd();try{SY&&SY.cancel()}catch(e){}if(VR)try{VR.onend=null;VR.abort()}catch(e){}VR=null;VH='';VS='idle'}}
-$('#vb').onclick=()=>vOpen(true);$('#vx').onclick=()=>vOpen(false);
+try{if(localStorage.getItem('tp-vseen'))$('#vb').classList.add('seen')}catch(e){}$('#vb').onclick=()=>{$('#vb').classList.add('seen');try{localStorage.setItem('tp-vseen','1')}catch(e){}vOpen(true)};$('#vx').onclick=()=>vOpen(false);
 $('#vorb').onclick=()=>{if(VS==='think')return;if(LV){if(VS==='speak'){vFlush();return vSet('listen')}LV.muted=!LV.muted;return vSet('listen')}if(!VR&&VS==='idle'&&navigator.mediaDevices)return vLive();if(VS==='listen'){if(VR)VR.stop();return}if(VS==='speak')try{SY.cancel()}catch(e){}SR?vListen():$('#vi').focus()};
 $('#vlog').onclick=e=>{const b=e.target.closest('[data-vq]');if(b){$('#vi').value=b.dataset.vq;$('#vf').requestSubmit()}};
 $('#vf').onsubmit=e=>{e.preventDefault();const q=$('#vi').value.trim();if(!q||VS==='think')return;$('#vi').value='';if(LV)vFlush();VM.forEach(x=>x.open=0);try{SY&&SY.cancel()}catch(x){}if(VR)try{VR.onend=null;VR.abort()}catch(x){}VR=null;VH='';vAsk(q,1)};
